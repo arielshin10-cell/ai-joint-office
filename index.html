@@ -322,7 +322,7 @@ input,textarea,select{font-family:inherit;color:inherit}
 .status-main{flex:1;min-width:0}
 .status-top{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .status-top b{font-size:13px;font-weight:900}
-.status-model{font-size:9.5px;font-weight:800;color:#A38F79;background:#F7EDDD;padding:2px 6px;border-radius:6px;word-break:break-all}
+.status-model{font-size:9.5px;font-weight:800;color:#A38F79;background:#F7EDDD;padding:2px 6px;border-radius:6px;word-break:break-all;overflow-wrap:anywhere;max-width:100%}
 .status-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
 .s-tag{
   font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px;
@@ -3098,7 +3098,7 @@ function agentLocationText(a) {
 /* 이 비서의 답변이 가는 텔레그램 방 */
 function agentRoomText(id) {
   var sel = normTgSel((cfg.agentRooms && cfg.agentRooms[id]) || []);
-  if (!sel.length) return '텔레그램 방 없음';
+  if (!sel.length) return '방 없음';
   return sel.map(function (rid) {
     return rid ? (tgRoomName(rid) || ('방 ' + rid)) : '기본 1:1';
   }).join(' · ');
@@ -3117,9 +3117,11 @@ function renderStatusPanel() {
     '<span class="sum-pill demo">🎬 데모 ' + demo + '</span>' +
     '<span class="sum-note">' + (demo > 0 ? '데모 비서는 ☕ 휴게실에서 쉬는 중' : '모두 💻 업무 데스크에서 일하는 중') + '</span>';
   var sub = $('#statusSub');
-  if (sub) sub.textContent = demo > 0
-    ? '데모 모드 ' + demo + '명은 휴게실에서, 실제 API ' + live + '명은 데스크에서 일해요'
-    : '누가 어디서 어떤 모드로 일하는지 한눈에 봐요';
+  if (sub) sub.textContent = demo > 0 && live > 0
+    ? '데모 ' + demo + '명은 ☕ 휴게실에서, 실제 API ' + live + '명은 💻 데스크에서 일해요'
+    : (demo > 0
+        ? '데모 모드 ' + demo + '명이 ☕ 휴게실(셀프 카페)에서 쉬고 있어요'
+        : '모든 비서가 실제 API로 💻 업무 데스크에서 일하고 있어요');
   if (!total) {
     list.innerHTML = '<div class="status-empty">아직 등록된 비서가 없어요 🌱<br>⚙️ 설정에서 비서를 추가해 주세요.</div>';
     return;
