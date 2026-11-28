@@ -591,7 +591,7 @@ input,textarea,select{font-family:inherit;color:inherit}
           <div class="key-wrap"><input type="password" id="keyAnthropic" autocomplete="off" spellcheck="false" placeholder="비워두면 데모로 답해요">
             <button type="button" class="eye-btn" data-eye="keyAnthropic" aria-label="키 보기">👁</button></div>
         </label>
-        <label class="field"><span>Google Gemini <em>AIza…</em></span>
+        <label class="field"><span>Google Gemini <em>AQ.… / AIza…</em></span>
           <div class="key-wrap"><input type="password" id="keyGemini" autocomplete="off" spellcheck="false" placeholder="비워두면 데모로 답해요">
             <button type="button" class="eye-btn" data-eye="keyGemini" aria-label="키 보기">👁</button></div>
         </label>
@@ -766,7 +766,9 @@ var SHELF_BOX = { x: 596, y: 516, w: 244, h: 118 };
 /* ---------------- config & storage ---------------- */
 var CFG_KEY = 'jointOffice.cfg.v1';
 var SHELF_KEY = 'jointOffice.shelf.v1';
-var PROVIDER_DEFAULTS = { openai: 'gpt-4o-mini', anthropic: 'claude-sonnet-4-5', gemini: 'gemini-2.0-flash' };
+var PROVIDER_DEFAULTS = { openai: 'gpt-4o-mini', anthropic: 'claude-sonnet-4-5', gemini: 'gemini-3.5-flash' };
+/* 더 이상 제공되지 않는 예전 Gemini 기본 모델 — 저장된 설정을 새 기본값으로 옮겨요 */
+var RETIRED_GEMINI_MODELS = ['gemini-2.0-flash'];
 var PROVIDER_LABEL = { openai: 'GPT', anthropic: 'Claude', gemini: 'Gemini' };
 var DEFAULT_CFG = {
   names: { a: '루나', b: '마루' },
@@ -791,6 +793,9 @@ function loadCfg() {
     c.names[id] = (parsed.names && parsed.names[id]) || DEFAULT_CFG.names[id];
     c.providers[id] = (parsed.providers && parsed.providers[id]) || DEFAULT_CFG.providers[id];
     c.models[id] = (parsed.models && parsed.models[id]) || DEFAULT_CFG.models[id];
+    if (c.providers[id] === 'gemini' && RETIRED_GEMINI_MODELS.indexOf(c.models[id]) !== -1) {
+      c.models[id] = PROVIDER_DEFAULTS.gemini;
+    }
   });
   ['openai', 'anthropic', 'gemini'].forEach(function (p) {
     c.keys[p] = (parsed.keys && parsed.keys[p]) || '';
@@ -1076,6 +1081,8 @@ function openSettings() {
   $('#provB').value = cfg.providers.b;
   $('#modelA').value = cfg.models.a;
   $('#modelB').value = cfg.models.b;
+  $('#modelA').placeholder = PROVIDER_DEFAULTS[cfg.providers.a];
+  $('#modelB').placeholder = PROVIDER_DEFAULTS[cfg.providers.b];
   $('#keyOpenai').value = cfg.keys.openai;
   $('#keyAnthropic').value = cfg.keys.anthropic;
   $('#keyGemini').value = cfg.keys.gemini;
@@ -1366,6 +1373,7 @@ function wireSettings() {
       var modelInput = $(isA ? '#modelA' : '#modelB');
       var prevDefault = PROVIDER_DEFAULTS[isA ? cfg.providers.a : cfg.providers.b];
       var cur = (modelInput.value || '').trim();
+      modelInput.placeholder = PROVIDER_DEFAULTS[this.value];
       if (!cur || cur === prevDefault) modelInput.value = PROVIDER_DEFAULTS[this.value];
     });
   });
@@ -3214,7 +3222,7 @@ function callAnthropic(key, model, sys, msgs) {
 
 function callGemini(key, model, sys, msgs) {
   var url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
-    encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key);
+    encodeURIComponent(model) + ':generateContent';
   var body = {
     systemInstruction: { parts: [{ text: sys }] },
     contents: toProviderMessages(msgs, 'model').map(function (m) {
@@ -3224,7 +3232,8 @@ function callGemini(key, model, sys, msgs) {
   };
   return fetchJSON(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    /* 신형 AQ. 키와 구형 AIza… 키 모두 x-goog-api-key 헤더로만 통과해요 */
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
     body: JSON.stringify(body)
   }).then(function (j) {
     var cand = j && j.candidates && j.candidates[0];
