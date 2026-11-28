@@ -2779,7 +2779,11 @@ function closeAllModals() {
 /* ---------------- agent status / header ---------------- */
 function statusOf(a) {
   var demo = agentMode(a.id) === 'demo';
-  if (a.state === 'walking') return { t: demo ? '☕ 휴게실로 이동 중 🐾' : '이동 중 🐾', c: 'away' };
+  if (a.state === 'walking') {
+    var dz = a.destZone || a.zone;
+    var where = dz === 'meeting' ? '회의실' : (dz === 'desk' ? '데스크' : (dz === 'cafe' ? '휴게실' : (ZONES[dz] ? ZONES[dz].label : '')));
+    return { t: (where ? where + '로 ' : '') + '이동 중 🐾', c: 'away' };
+  }
   if (a.state === 'meeting') return { t: '회의 중 💬', c: 'busy' };
   if (a.state === 'coffee') {
     if (demo) return { t: a.busy ? '답변 중 ☕' : '☕ 휴게실 · 데모', c: 'demo' };
