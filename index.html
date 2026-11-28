@@ -571,6 +571,24 @@ body.crowded .mini-name{max-width:64px}
 .agent-card textarea{resize:vertical;min-height:44px;line-height:1.45}
 .agent-key-field{margin-top:-2px}
 .agent-key-field .key-wrap input{font-size:11.5px}
+/* 🔄 예비 Gemini 키 (한도 초과 시 자동 전환) */
+.gemini-backup{margin:-1px 0 10px;padding:10px 11px;border:1.5px dashed #C9BEF0;border-radius:14px;background:#FBF9FF}
+.gb-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:0 0 7px}
+.gb-head b{font-size:11.5px;font-weight:900;color:#5F4BA8}
+.gb-head .gb-sub{font-size:9.5px;font-weight:700;color:var(--ink-faint)}
+.gb-list{display:flex;flex-direction:column;gap:6px}
+.gb-row{display:flex;gap:6px;align-items:center}
+.gb-row .gb-no{flex:none;width:26px;font-size:10px;font-weight:900;color:#7A66B8}
+.gb-row .key-wrap{flex:1;min-width:0}
+.gb-row .key-wrap input{font-size:11.5px}
+.gb-del{flex:none;width:34px;height:34px;border:1.5px solid var(--line);border-radius:10px;background:#FFFBF2;font-size:13px;cursor:pointer}
+.gb-del:hover{background:#FFF0E6;border-color:#F2C49E}
+.gb-empty{font-size:10.5px;font-weight:700;color:var(--ink-faint);padding:1px 0}
+.gb-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.gb-actions .btn{padding:7px 11px;font-size:11.5px;box-shadow:0 2px 0 var(--line)}
+.gb-state{margin-top:7px;font-size:10.5px;font-weight:800;color:#6B55A8;overflow-wrap:anywhere}
+.sum-pill.key{background:#F6F1FF;border-color:#D6CBF6;color:#5F4BA8}
+.status-key{font-weight:800;color:#6B55A8}
 .field > span em.key-state{background:#E8F7EF;color:#2E8160}
 .field > span em[hidden]{display:none}
 /* 📲 비서 카드의 “텔레그램 보낼 방” 칩 — 공통 방 칩보다 한 단계 작게 */
@@ -915,12 +933,25 @@ body.crowded .mini-name{max-width:64px}
           <div class="key-wrap"><input type="password" id="keyGemini" autocomplete="off" spellcheck="false" placeholder="비워두면 데모로 답해요">
             <button type="button" class="eye-btn" data-eye="keyGemini" aria-label="키 보기">👁</button></div>
         </label>
+        <div class="gemini-backup" id="geminiBackupBox">
+          <div class="gb-head">
+            <b>🔄 예비 Gemini 키</b>
+            <span class="gb-sub">한도 초과(429)·키 오류가 나면 다음 키로 자동 전환해요</span>
+          </div>
+          <div class="gb-list" id="geminiBackupList"></div>
+          <div class="gb-actions">
+            <button type="button" class="btn" id="btnAddGeminiBackup">＋ 예비 키 추가</button>
+            <button type="button" class="btn" id="btnRotateGeminiKey">🔄 다음 Gemini 키로 지금 전환</button>
+          </div>
+          <div class="gb-state" id="geminiKeyState">지금 쓰는 키: 기본 키</div>
+        </div>
         <div class="note-box">
           <b>🔒 키는 이 브라우저(localStorage)에만 저장돼요.</b> 서버로 보내지 않고, 입력한 제공사 API로만 호출해요.
           <span class="n">🌐 브라우저에서 직접 호출하므로 제공사가 CORS를 막으면 오류가 날 수 있어요. 그럴 땐 프록시 서버를 두거나 데모 모드를 써 주세요.</span>
           <span class="n">💰 실제 API 모드에서는 제공사 요금이 발생할 수 있어요.</span>
           <span class="n">🧪 키가 없는 비서는 자동으로 데모 모드로 답해요.</span>
           <span class="n">🔑 아래 비서 프로필에서 비서별 개별 키를 넣으면, 그 비서는 공통 키 대신 개별 키로 답해요.</span>
+          <span class="n">🔄 예비 Gemini 키를 넣어두면 한도 초과(429)·키 오류(401/403) 때 다음 키로 자동 전환하고, 모든 키가 막히면 그때만 데모로 바뀌어요.</span>
         </div>
       </div>
 
@@ -1191,6 +1222,10 @@ var DEFAULT_CFG = {
     { id: 'b', name: '마루', char: 'bunny', theme: 'mint', persona: '자료 조사와 요약을 차분하고 꼼꼼하게 도와주는 비서', provider: 'anthropic', model: 'claude-sonnet-4-5' }
   ],
   keys: { openai: '', anthropic: '', gemini: '' },
+  /* 🔄 예비 Gemini 키: ['AQ…', 'AIza…'] — 기본 키가 429/401/403 이면 이 순서로 자동 전환 */
+  geminiBackupKeys: [],
+  /* 지금 쓰는 Gemini 키: 0 = 기본 키, n = 예비 키 #n */
+  geminiActiveIdx: 0,
   /* 비서별 개별 API 키: { [agentId]: 'key' } — 비어 있으면 공통 keys[provider]를 쓴다 */
   agentKeys: {},
   /* 📲 비서별 텔레그램 전용 방: { [agentId]: ['', '-100…'] }
@@ -1312,6 +1347,9 @@ function loadCfg() {
   ['openai', 'anthropic', 'gemini'].forEach(function (p) {
     c.keys[p] = (parsed.keys && parsed.keys[p]) || '';
   });
+  /* 🔄 예비 Gemini 키 목록과 지금 쓰는 키 번호(없거나 형식이 다르면 기본값) */
+  c.geminiBackupKeys = normGeminiBackups(parsed.geminiBackupKeys);
+  c.geminiActiveIdx = Math.max(0, Math.floor(Number(parsed.geminiActiveIdx) || 0));
   c.syncKeys = !!parsed.syncKeys;
   /* 비서별 개별 키 (없거나 형식이 다르면 빈 값) */
   if (parsed.agentKeys && typeof parsed.agentKeys === 'object') {
@@ -2608,6 +2646,9 @@ function applyRemoteKeys(keys) {
   ['openai', 'anthropic', 'gemini'].forEach(function (p) {
     if (typeof keys[p] === 'string') cfg.keys[p] = keys[p];
   });
+  /* 🔄 예비 Gemini 키·지금 쓰는 키 번호도 다른 기기와 맞춘다 */
+  if (Array.isArray(keys.geminiBackupKeys)) cfg.geminiBackupKeys = normGeminiBackups(keys.geminiBackupKeys);
+  if (typeof keys.geminiActiveIdx === 'number') cfg.geminiActiveIdx = Math.max(0, Math.floor(keys.geminiActiveIdx));
   safeSet(CFG_KEY, JSON.stringify(cfg));
   refreshModesFromKeys();
   if ($('#settingsModal') && $('#settingsModal').classList.contains('open')) {
@@ -2615,6 +2656,7 @@ function applyRemoteKeys(keys) {
     if ($('#keyAnthropic')) $('#keyAnthropic').value = cfg.keys.anthropic;
     if ($('#keyGemini')) $('#keyGemini').value = cfg.keys.gemini;
   }
+  renderGeminiKeyState();
 }
 
 /* 다른 기기에서 온 비서별 개별 키를 반영한다 */
@@ -2733,7 +2775,12 @@ function pushSettings() {
 
 function pushKeys() {
   if (!SYNC.on || !SYNC.api || !cfg.syncKeys) return;
-  SYNC.api.setKeys({ keys: cfg.keys, agentKeys: cfg.agentKeys || {} }).catch(onSyncWriteError);
+  SYNC.api.setKeys({
+    keys: cfg.keys,
+    agentKeys: cfg.agentKeys || {},
+    geminiBackupKeys: normGeminiBackups(cfg.geminiBackupKeys),
+    geminiActiveIdx: geminiActiveIdx()
+  }).catch(onSyncWriteError);
 }
 
 function pushShelfItem(it) {
@@ -2910,12 +2957,20 @@ function agentKeyOf(c) {
   var own = (cfg.agentKeys && cfg.agentKeys[c.id]) || '';
   own = String(own).trim();
   if (own) return own;
-  return String((cfg.keys && cfg.keys[c.provider]) || '').trim();
+  var shared = String((cfg.keys && cfg.keys[c.provider]) || '').trim();
+  if (shared) return shared;
+  /* Gemini 는 기본 키가 비어 있어도 예비 키만 있으면 실제 API로 시도한다 */
+  if (c.provider === 'gemini') {
+    var act = geminiActiveEntry();
+    if (act) return act.key;
+  }
+  return '';
 }
 function agentKeySource(c) {
   if (!c) return '';
   if (String((cfg.agentKeys && cfg.agentKeys[c.id]) || '').trim()) return 'agent';
   if (String((cfg.keys && cfg.keys[c.provider]) || '').trim()) return 'shared';
+  if (c.provider === 'gemini' && geminiActiveEntry()) return 'backup';
   return '';
 }
 function hasKey(provider) { return !!(cfg.keys[provider] && cfg.keys[provider].trim()); }
@@ -3108,6 +3163,13 @@ function agentRoomText(id) {
   }).join(' · ');
 }
 
+/* 이 비서가 지금 쓰는 Gemini 키 이름(개별 키 / 기본 키 / 예비 키 #N) */
+function agentGeminiKeyLabel(c) {
+  if (!c || c.provider !== 'gemini') return '';
+  if (String((cfg.agentKeys && cfg.agentKeys[c.id]) || '').trim()) return '개별 키';
+  return geminiActiveLabel();
+}
+
 function renderStatusPanel() {
   var list = $('#statusList');
   var sum = $('#statusSummary');
@@ -3119,6 +3181,7 @@ function renderStatusPanel() {
     '<span class="sum-pill count">👥 비서 ' + total + '명</span>' +
     '<span class="sum-pill live">🟢 실제 ' + live + '</span>' +
     '<span class="sum-pill demo">🎬 데모 ' + demo + '</span>' +
+    (geminiKeyPool().length ? '<span class="sum-pill key">🔑 Gemini ' + esc(geminiActiveLabel()) + '</span>' : '') +
     '<span class="sum-note">' + (demo > 0 ? '데모 비서는 ☕ 휴게실에서 쉬는 중' : '모두 💻 업무 데스크에서 일하는 중') + '</span>';
   var sub = $('#statusSub');
   if (sub) sub.textContent = demo > 0 && live > 0
@@ -3151,6 +3214,7 @@ function renderStatusPanel() {
         '<div class="status-meta">' +
           '<span>🕘 마지막 확인 ' + esc(statusClock(info.at)) + '</span>' +
           '<span>💬 텔레그램: ' + esc(cfg.telegramNotify ? agentRoomText(c.id) : '알림 꺼짐') + '</span>' +
+          (c.provider === 'gemini' ? '<span class="status-key">🔑 Gemini 키: ' + esc(agentGeminiKeyLabel(c)) + '</span>' : '') +
         '</div>' +
       '</div>' +
     '</div>';
@@ -3463,6 +3527,104 @@ function wireAgentCards() {
   if (addBtn) addBtn.addEventListener('click', addDraftAgent);
 }
 
+/* ---------------- 🔄 예비 Gemini 키 UI ---------------- */
+function renderGeminiKeyState() {
+  var el = $('#geminiKeyState');
+  if (!el) return;
+  var pool = geminiKeyPool();
+  if (!pool.length) { el.textContent = '지금 쓰는 키: 없음 (키를 넣으면 실제 API로 답해요)'; return; }
+  var backups = pool.filter(function (p) { return p.idx > 0; }).length;
+  el.textContent = '지금 쓰는 키: ' + geminiActiveLabel() +
+    (backups ? ' · 예비 키 ' + backups + '개 대기' : ' · 예비 키 없음');
+}
+
+function geminiBackupRowValues() {
+  return $$('#geminiBackupList input[data-gb]').map(function (inp) { return String(inp.value || ''); });
+}
+
+function renderGeminiBackupRows(list) {
+  var box = $('#geminiBackupList');
+  if (!box) return;
+  var keys = Array.isArray(list) ? list : [];
+  box.innerHTML = '';
+  if (!keys.length) {
+    var empty = document.createElement('div');
+    empty.className = 'gb-empty';
+    empty.textContent = '아직 예비 키가 없어요. ＋ 예비 키 추가로 넣어 주세요.';
+    box.appendChild(empty);
+    renderGeminiKeyState();
+    return;
+  }
+  keys.forEach(function (k, i) {
+    var row = document.createElement('div');
+    row.className = 'gb-row';
+    row.innerHTML =
+      '<span class="gb-no">#' + (i + 1) + '</span>' +
+      '<div class="key-wrap"><input type="password" data-gb="' + i + '" autocomplete="off" spellcheck="false" placeholder="예비 Gemini 키 (429 때 자동 사용)">' +
+      '<button type="button" class="eye-btn" data-gb-eye="' + i + '" aria-label="키 보기">👁</button></div>' +
+      '<button type="button" class="gb-del" data-gb-del="' + i + '" aria-label="예비 키 삭제" title="예비 키 삭제">🗑</button>';
+    box.appendChild(row);
+    var inp = row.querySelector('input');
+    if (inp) inp.value = k || '';
+  });
+  renderGeminiKeyState();
+}
+
+function addGeminiBackupRow() {
+  var vals = geminiBackupRowValues();
+  vals.push('');
+  renderGeminiBackupRows(vals);
+  renderGeminiKeyState();
+  var inputs = $$('#geminiBackupList input[data-gb]');
+  var last = inputs[inputs.length - 1];
+  if (last) { try { last.focus(); } catch (e) {} }
+}
+
+function removeGeminiBackupRow(i) {
+  var vals = geminiBackupRowValues();
+  if (i < 0 || i >= vals.length) return;
+  vals.splice(i, 1);
+  renderGeminiBackupRows(vals);
+  renderGeminiKeyState();
+}
+
+/* 설정 창에 입력된 Gemini 키(기본+예비)를 지금 설정에 반영한다(전환 버튼용) */
+function applyGeminiDraftFromInputs() {
+  var modal = $('#settingsModal');
+  if (!modal || !modal.classList.contains('open')) return false;
+  var main = $('#keyGemini');
+  if (main) cfg.keys.gemini = String(main.value || '').trim();
+  var vals = geminiBackupRowValues();
+  if (vals.length || $$('#geminiBackupList .gb-empty').length) {
+    cfg.geminiBackupKeys = normGeminiBackups(vals.filter(function (v) { return String(v || '').trim(); }));
+  }
+  var ok = geminiKeyPool().some(function (p) { return p.idx === geminiActiveIdx(); });
+  if (!ok) cfg.geminiActiveIdx = 0;
+  safeSet(CFG_KEY, JSON.stringify(cfg));
+  return true;
+}
+
+/* 🔄 다음 Gemini 키로 지금 전환(기본 → 예비 #1 → #2 → … → 기본) */
+function rotateGeminiKeyNow(showToast) {
+  var applied = applyGeminiDraftFromInputs();
+  if (applied) renderGeminiBackupRows(cfg.geminiBackupKeys);
+  var pool = geminiKeyPool();
+  if (!pool.length) { if (showToast) toast('Gemini 키가 없어요. 먼저 키를 넣어 주세요.'); return; }
+  if (pool.length < 2) { if (showToast) toast('예비 Gemini 키를 먼저 추가해 주세요'); return; }
+  var cur = geminiActiveEntry();
+  var pos = 0;
+  for (var i = 0; i < pool.length; i++) if (cur && pool[i].key === cur.key) { pos = i; break; }
+  var next = pool[(pos + 1) % pool.length];
+  cfg.geminiActiveIdx = Math.max(0, next.idx);
+  safeSet(CFG_KEY, JSON.stringify(cfg));
+  pushKeys();
+  renderGeminiKeyState();
+  refreshModesFromKeys();
+  if (showToast) {
+    toast(next.origin === 'backup' ? ('예비 키 #' + next.idx + '으로 전환했어요') : '기본 키로 전환했어요');
+  }
+}
+
 function openSettings() {
   draftAgents = cloneAgents(cfg.agents);
   draftAgentKeys = {};
@@ -3475,6 +3637,7 @@ function openSettings() {
   $('#keyOpenai').value = cfg.keys.openai;
   $('#keyAnthropic').value = cfg.keys.anthropic;
   $('#keyGemini').value = cfg.keys.gemini;
+  renderGeminiBackupRows(cfg.geminiBackupKeys);
   renderSyncPanel();
   renderUsage();
   refreshUsageCounts();
@@ -3501,6 +3664,13 @@ function saveSettings() {
     anthropic: ($('#keyAnthropic').value || '').trim(),
     gemini: ($('#keyGemini').value || '').trim()
   };
+  /* 🔄 예비 Gemini 키: 화면의 입력칸(빈 칸 제외)을 그대로 저장 */
+  cfg.geminiBackupKeys = normGeminiBackups(geminiBackupRowValues()
+    .map(function (v) { return String(v || '').trim(); })
+    .filter(function (v) { return !!v; }));
+  /* 예전에 고른 번호가 사라졌으면 기본 키로 되돌린다 */
+  var activeOk = geminiKeyPool().some(function (p) { return p.idx === geminiActiveIdx(); });
+  if (!activeOk) cfg.geminiActiveIdx = 0;
   /* 비서별 개별 키: 지금 남아 있는 비서의 키만 보관한다 */
   cfg.agentKeys = {};
   cfg.agents.forEach(function (c) {
@@ -3535,6 +3705,11 @@ function saveSettings() {
 function clearKeys() {
   ['keyOpenai', 'keyAnthropic', 'keyGemini'].forEach(function (id) { $('#' + id).value = ''; });
   cfg.keys = { openai: '', anthropic: '', gemini: '' };
+  /* 🔄 예비 Gemini 키도 함께 지운다 */
+  cfg.geminiBackupKeys = [];
+  cfg.geminiActiveIdx = 0;
+  renderGeminiBackupRows([]);
+  renderGeminiKeyState();
   cfg.agentKeys = {};
   draftAgentKeys = {};
   /* 열려 있는 설정 카드의 개별 키 입력칸도 비운다 */
@@ -3837,6 +4012,26 @@ function wireSettings() {
   $('#modeChip').addEventListener('click', openSettings);
   $('#btnSaveSettings').addEventListener('click', saveSettings);
   $('#btnClearKeys').addEventListener('click', clearKeys);
+  /* 🔄 예비 Gemini 키: 추가·삭제·보기·지금 전환 */
+  if ($('#btnAddGeminiBackup')) $('#btnAddGeminiBackup').addEventListener('click', addGeminiBackupRow);
+  if ($('#btnRotateGeminiKey')) {
+    $('#btnRotateGeminiKey').addEventListener('click', function () { rotateGeminiKeyNow(true); });
+  }
+  if ($('#geminiBackupList')) {
+    $('#geminiBackupList').addEventListener('click', function (e) {
+      var t = e.target;
+      var del = t.closest ? t.closest('[data-gb-del]') : null;
+      if (del) { removeGeminiBackupRow(Number(del.dataset.gbDel)); return; }
+      var eye = t.closest ? t.closest('[data-gb-eye]') : null;
+      if (eye) {
+        var inp = eye.parentNode ? eye.parentNode.querySelector('input') : null;
+        if (!inp) return;
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+        eye.textContent = inp.type === 'password' ? '👁' : '🙈';
+        return;
+      }
+    });
+  }
 
   /* ☁️ 동기화 */
   if ($('#syncChip')) {
@@ -5894,6 +6089,114 @@ function callAnthropic(key, model, sys, msgs) {
   });
 }
 
+/* ============================================================
+   🔄 Gemini 다중 키 — 예비 키 자동 전환
+   · 후보 순서: [비서 개별 키] → [지금 쓰는 공통/예비 키] → [나머지 예비 키]
+   · 429(한도 초과)·401/403(키 오류)이면 다음 후보 키로 자동 재시도
+   · 모든 후보가 실패해야만 데모 모드로 내려간다
+   ============================================================ */
+function normGeminiBackups(list) {
+  if (!Array.isArray(list)) return [];
+  return list.map(function (k) { return String(k == null ? '' : k).trim().slice(0, 300); });
+}
+
+/* 쓸 수 있는 Gemini 키 후보(빈 칸·중복 제외). idx: 0 = 기본 키, n = 예비 키 #n */
+function geminiKeyPool() {
+  var out = [], seen = {};
+  function push(key, idx, label) {
+    if (!key || seen[key]) return;
+    seen[key] = 1;
+    out.push({ key: key, idx: idx, label: label, origin: idx === 0 ? 'main' : 'backup' });
+  }
+  push(String((cfg.keys && cfg.keys.gemini) || '').trim(), 0, '기본 키');
+  normGeminiBackups(cfg.geminiBackupKeys).forEach(function (k, i) {
+    push(k, i + 1, '예비 키 #' + (i + 1));
+  });
+  return out;
+}
+function geminiActiveIdx() {
+  var n = Number(cfg.geminiActiveIdx);
+  return isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+}
+function geminiActiveEntry() {
+  var pool = geminiKeyPool();
+  if (!pool.length) return null;
+  var idx = geminiActiveIdx();
+  for (var i = 0; i < pool.length; i++) if (pool[i].idx === idx) return pool[i];
+  return pool[0];
+}
+function geminiActiveLabel() {
+  var e = geminiActiveEntry();
+  return e ? e.label : '키 없음';
+}
+/* 지금 쓰는 키부터 시작해 나머지 후보를 도는 순서 */
+function geminiPoolFromActive() {
+  var pool = geminiKeyPool();
+  if (!pool.length) return [];
+  var active = geminiActiveEntry();
+  var start = 0;
+  for (var i = 0; i < pool.length; i++) {
+    if (active && pool[i].key === active.key) { start = i; break; }
+  }
+  return pool.slice(start).concat(pool.slice(0, start));
+}
+/* 이 비서가 쓸 수 있는 Gemini 키 후보(개별 키 → 공통/예비 키) */
+function geminiCandidatesFor(c) {
+  var own = String((cfg.agentKeys && cfg.agentKeys[c.id]) || '').trim();
+  var list = [];
+  if (own) list.push({ key: own, idx: -1, label: '개별 키', origin: 'agent' });
+  geminiPoolFromActive().forEach(function (p) {
+    if (p.key !== own) list.push(p);
+  });
+  return list;
+}
+/* 성공한 키를 '지금 쓰는 키'로 기억(다음 호출부터 그 키로 시작) */
+function useGeminiKey(entry, notify) {
+  if (!entry || entry.origin === 'agent') return false;
+  if (entry.idx === geminiActiveIdx()) return false;
+  cfg.geminiActiveIdx = Math.max(0, entry.idx);
+  safeSet(CFG_KEY, JSON.stringify(cfg));
+  pushKeys();
+  renderGeminiKeyState();
+  refreshModesFromKeys();
+  if (notify) toast('🔄 ' + entry.label + (entry.origin === 'backup' ? '으로 전환했어요' : '로 돌아왔어요'));
+  return true;
+}
+function geminiFailCode(err) {
+  var m = String((err && err.message) || err || '');
+  if (/\b429\b/.test(m) || /quota|rate limit|too many requests|한도/i.test(m)) return '429';
+  if (/\b401\b/.test(m)) return '401';
+  if (/\b403\b/.test(m)) return '403';
+  return '';
+}
+
+function callGeminiWithFallback(a, c, model, sys, msgs) {
+  var cands = geminiCandidatesFor(c);
+  if (!cands.length) return Promise.reject(new Error('API 키가 없어요.'));
+  if (cands.length === 1) return callGemini(cands[0].key, model, sys, msgs);
+  var lastErr = null;
+  function attempt(i) {
+    if (i >= cands.length) return Promise.reject(lastErr || new Error('API 키가 없어요.'));
+    var cand = cands[i];
+    return callGemini(cand.key, model, sys, msgs).then(function (txt) {
+      useGeminiKey(cand, true);
+      return txt;
+    }).catch(function (err) {
+      lastErr = err;
+      var code = geminiFailCode(err);
+      /* 429·401·403 → 다음 후보 키로 자동 재시도 */
+      if (code && i + 1 < cands.length) return attempt(i + 1);
+      /* 모두 실패: 어느 키가 마지막이었는지 알 수 있게 사유를 덧붙인다 */
+      if (i + 1 >= cands.length && i > 0) {
+        throw new Error(String((err && err.message) || err) +
+          ' · Gemini 키 ' + cands.length + '개 모두 실패');
+      }
+      throw err;
+    });
+  }
+  return attempt(0);
+}
+
 function callGemini(key, model, sys, msgs) {
   var url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
     encodeURIComponent(model) + ':generateContent';
@@ -5931,7 +6234,7 @@ function callModel(a, text, opts) {
   msgs.push({ role: 'user', content: text });
   if (provider === 'openai') return callOpenAI(key, model, sys, msgs);
   if (provider === 'anthropic') return callAnthropic(key, model, sys, msgs);
-  if (provider === 'gemini') return callGemini(key, model, sys, msgs);
+  if (provider === 'gemini') return callGeminiWithFallback(a, c, model, sys, msgs);
   return Promise.reject(new Error('알 수 없는 AI 제공사예요.'));
 }
 
