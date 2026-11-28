@@ -1809,7 +1809,7 @@ function renderTgRoomSelect() {
   var hint = $('#tgRoomsHint');
   if (hint) {
     hint.textContent = '그룹 방을 연결하려면 방에 @hoya_BB_bot을 초대하고 /id를 쳐서 나온 번호를 위 칸에 추가하세요.' +
-      (want ? ' 지금은 ' + (tgRoomName(want) || want) + ' 방으로 보내요.' : '');
+      (want ? ' 지금은 「' + (tgRoomName(want) || want) + '」 방으로 보내요.' : '');
   }
 }
 
@@ -1845,7 +1845,7 @@ function addTgRoom() {
   idEl.value = '';
   if (nameEl) nameEl.value = '';
   saveTgRooms();
-  toast('💬 ' + name + ' 방을 연결했어요');
+  toast('💬 「' + name + '」 방을 연결했어요');
 }
 
 function removeTgRoom(id) {
@@ -1862,7 +1862,7 @@ function pickTgRoom(id) {
   safeSet(CFG_KEY, JSON.stringify(cfg));
   renderTgRoomSelect();
   toast(cfg.telegramRoomId
-    ? '💬 웹 대화를 ' + (tgRoomName(cfg.telegramRoomId) || cfg.telegramRoomId) + ' 방으로 보낼게요'
+    ? '💬 웹 대화를 「' + (tgRoomName(cfg.telegramRoomId) || cfg.telegramRoomId) + '」 방으로 보낼게요'
     : '💬 웹 대화를 기본 1:1 봇방으로 보낼게요');
 }
 
