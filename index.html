@@ -151,8 +151,6 @@ input,textarea,select{font-family:inherit;color:inherit}
 .tg-room-add input{width:100%;min-width:0;border:1.5px solid var(--line);border-radius:9px;padding:7px 9px;font-size:11px;font-weight:700;background:#fff;outline:none}
 .tg-room-add input:focus{border-color:#F5B9C9;box-shadow:0 0 0 3px rgba(255,190,206,.2)}
 .tg-room-add .btn{padding:7px 10px;font-size:11px;white-space:nowrap;box-shadow:none}
-.tg-room-pick{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;color:var(--ink-soft);flex-wrap:wrap}
-.tg-room-pick>span{white-space:nowrap}
 .tg-pick-chips{display:flex;flex-wrap:wrap;gap:5px;min-width:0;flex:1}
 
 /* 💬 방 토글 칩 — 설정 모달과 비서창 바가 같은 모양·같은 상태를 쓴다 */
@@ -172,32 +170,41 @@ input,textarea,select{font-family:inherit;color:inherit}
 .tg-chip.on .ck{background:#4C90D2;border-color:#4C90D2}
 .tg-chip.on:hover{background:linear-gradient(160deg,#E3F2FF,#D0E6FF)}
 
-/* 📲 비서창 텔레그램 방 바 (입력창 바로 위) */
-.tg-bar{display:flex;align-items:center;gap:6px;padding:0 1px 7px;flex-wrap:wrap}
-.tg-bar-title{font-size:10.5px;font-weight:800;color:#A08A70;white-space:nowrap;letter-spacing:-.2px}
-.tg-bar-chips{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
-.tg-bar-add{
-  border:1.5px dashed #E2CFB2;background:#FFFCF5;border-radius:999px;padding:3px 9px;font-size:10.5px;
-  font-weight:800;color:#A98455;cursor:pointer;white-space:nowrap;line-height:1.6;font-family:inherit;
+/* 📥 텔레그램 수신 ON/OFF — 비서창 헤더와 ⚙️ 설정이 같은 모양·같은 상태를 쓴다 */
+.tg-recv-chip{
+  flex:none;display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-family:inherit;
+  font-size:10.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;line-height:1.5;
+  padding:5px 10px;border-radius:999px;border:1.5px solid #BFE7D3;
+  background:linear-gradient(160deg,#EFFCF6,#DFF6EA);color:#2E7D5B;
+  box-shadow:0 2px 0 #BFE7D3;transition:transform .12s,background .15s,border-color .15s,box-shadow .12s;
 }
-.tg-bar-add:hover{background:#FFF4DF}
-.tg-bar-add[aria-expanded="true"]{background:#FFF1D6;border-style:solid}
-.tg-bar-form{display:grid;grid-template-columns:1fr 1.15fr auto auto;gap:5px;padding:0 1px 7px}
-.tg-bar-form[hidden]{display:none}
-.tg-bar-form input{width:100%;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:6px 9px;font-size:11px;font-weight:700;background:#fff;outline:none}
-.tg-bar-form input:focus{border-color:#F5B9C9;box-shadow:0 0 0 3px rgba(255,190,206,.2)}
-.tg-bar-form button{border:none;border-radius:10px;padding:6px 10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;font-family:inherit}
-.tg-bar-ok{background:linear-gradient(160deg,#4C90D2,#3D7CBB);color:#fff;box-shadow:0 2px 0 #2F6A9E}
-.tg-bar-ok:active{box-shadow:none;transform:translateY(2px)}
-.tg-bar-cancel{background:#F6EFE3;color:#96754E}
-.tg-bar-note{font-size:10px;font-weight:700;color:#A08A70;line-height:1.45;padding:0 2px 7px}
-.tg-bar-note[hidden]{display:none}
-.tg-bar-note.warn{color:#C4674E}
+.tg-recv-chip:hover{background:#E9FAF2}
+.tg-recv-chip:active{transform:translateY(1px);box-shadow:none}
+.tg-recv-chip.off{
+  border-color:#F3C6D3;background:linear-gradient(160deg,#FFEDF3,#FFE1EA);color:#B9526C;
+  box-shadow:0 2px 0 #F3C6D3;
+}
+.tg-recv-chip.off:hover{background:#FFE9F0}
+.tg-recv-btn{
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-family:inherit;
+  font-size:11.5px;font-weight:800;padding:8px 13px;border-radius:999px;
+  border:1.5px solid #BFE7D3;background:linear-gradient(160deg,#EFFCF6,#DFF6EA);color:#2E7D5B;
+  box-shadow:0 2px 0 #BFE7D3;white-space:nowrap;align-self:flex-start;
+  transition:transform .12s,background .15s,border-color .15s;
+}
+.tg-recv-btn:hover{background:#E9FAF2}
+.tg-recv-btn:active{transform:translateY(1px);box-shadow:none}
+.tg-recv-btn.off{
+  border-color:#F3C6D3;background:linear-gradient(160deg,#FFEDF3,#FFE1EA);color:#B9526C;
+  box-shadow:0 2px 0 #F3C6D3;
+}
+.tg-recv-btn.off:hover{background:#FFE9F0}
+.tg-recv-row{display:flex;flex-direction:column;gap:5px;margin-top:2px}
+.tg-recv-help{font-size:10.5px;font-weight:700;color:#A08A70;line-height:1.5;padding-left:2px}
+.tg-recv-notice .sys-pill{border-color:#F3C6D3;background:#FFF4F7;color:#B9526C}
 @media (max-width:620px){
   .tg-room-add{grid-template-columns:1fr 1fr}
   .tg-room-add .btn{grid-column:1 / -1}
-  .tg-room-pick{flex-direction:column;align-items:stretch;gap:4px}
-  .tg-bar-form{grid-template-columns:1fr 1fr}
 }
 .usage-panel{display:flex;flex-direction:column;gap:10px}
 .usage-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -654,6 +661,7 @@ body.crowded .mini-name{max-width:64px}
   .mini-name{font-size:10.5px;max-width:62px}
   .mini-status{font-size:8.5px}
   .live-dot{display:none}
+  .tg-recv-chip{font-size:9.5px;padding:4px 9px;gap:4px}
   .chat-log{padding:10px 9px 6px;gap:9px}
   .bubble{font-size:12.8px;padding:8px 11px}
   .ava{width:26px;height:26px;font-size:14px;margin-bottom:12px}
@@ -675,6 +683,7 @@ body.crowded .mini-name{max-width:64px}
 @media (max-width:400px){
   .brand h1{font-size:14.5px}
   .action-btn{font-size:11px;padding:6px 9px}
+  .tg-recv-chip{font-size:9px;padding:4px 8px}
 }
 @media (max-height:520px) and (orientation:landscape){
   .app{padding:6px;gap:6px}
@@ -729,6 +738,8 @@ body.crowded .mini-name{max-width:64px}
     <section class="chat-card" aria-label="실시간 채팅과 지시">
       <div class="chat-head">
         <div class="agents-mini" id="agentsMini"></div>
+        <button type="button" class="tg-recv-chip on" id="btnTgRecv" aria-pressed="false"
+          title="텔레그램에서 온 메시지를 받고 있어요 · 눌러서 끄기">📥 텔레그램 수신 ON</button>
         <div class="live-dot"><i></i> 실시간</div>
       </div>
       <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
@@ -736,18 +747,6 @@ body.crowded .mini-name{max-width:64px}
         <div class="target-row" id="targetRow">
           <button type="button" class="target-chip active" data-target="all">👥 전체</button>
         </div>
-        <div class="tg-bar" id="tgBar">
-          <span class="tg-bar-title">📲 텔레그램 방</span>
-          <div class="tg-bar-chips" id="tgBarChips" role="group" aria-label="텔레그램으로 함께 보낼 방"></div>
-          <button type="button" class="tg-bar-add" id="btnTgBarAdd" aria-expanded="false" aria-controls="tgBarForm">＋ 방 추가</button>
-        </div>
-        <div class="tg-bar-form" id="tgBarForm" hidden>
-          <input type="text" id="tgBarId" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="chat_id (-100…)" aria-label="추가할 방의 chat_id">
-          <input type="text" id="tgBarName" maxlength="40" autocomplete="off" placeholder="방 이름 (선택)" aria-label="추가할 방 이름">
-          <button type="button" class="tg-bar-ok" id="btnTgBarSave">추가</button>
-          <button type="button" class="tg-bar-cancel" id="btnTgBarCancel">취소</button>
-        </div>
-        <div class="tg-bar-note" id="tgBarNote" hidden></div>
         <div class="input-row">
           <textarea id="msgInput" rows="1" placeholder="비서들에게 지시를…" enterkeyhint="send"></textarea>
           <button class="send-btn" id="btnSend" type="submit" aria-label="보내기">↑</button>
@@ -789,9 +788,14 @@ body.crowded .mini-name{max-width:64px}
           </label>
           <label class="sync-opt">
             <input type="checkbox" id="optTgNotify">
-            <span>📲 웹 대화도 텔레그램으로 보내기</span>
+            <span>📲 비서 답변을 텔레그램으로도 보내기</span>
           </label>
-          <div class="tg-hint" id="tgNotifyHint">구글 로그인 중이면 웹에서 보낸 메시지·비서 답변·회의 결과가 텔레그램(@hoya_BB_bot)으로도 와요.</div>
+          <div class="tg-hint" id="tgNotifyHint">구글 로그인 중이면 비서 답변을 그 비서가 고른 방으로도 보내요.</div>
+          <div class="tg-recv-row">
+            <button type="button" class="tg-recv-btn on" id="btnTgRecvSettings" aria-pressed="false"
+              title="텔레그램에서 온 메시지를 받고 있어요 · 눌러서 끄기">📥 텔레그램 수신 ON</button>
+            <div class="tg-recv-help" id="tgRecvHelp">텔레그램에서 온 메시지를 이 비서실 채팅에 받아요. 끄면 받지 않아요.</div>
+          </div>
           <div class="tg-rooms" id="tgRooms">
             <div class="tg-rooms-head">
               <b>💬 연결된 텔레그램 방</b>
@@ -803,12 +807,8 @@ body.crowded .mini-name{max-width:64px}
               <input type="text" id="tgRoomName" autocomplete="off" placeholder="방 이름 (선택)" maxlength="40" aria-label="방 이름">
               <button type="button" class="btn" id="btnAddTgRoom">추가</button>
             </div>
-            <div class="tg-room-pick">
-              <span>웹 대화 보낼 방</span>
-              <div class="tg-pick-chips" id="tgRoomPick" role="group" aria-label="웹 대화를 보낼 텔레그램 방 (여러 개 선택 가능)"></div>
-            </div>
             <div class="tg-hint" id="tgRoomsHint">그룹 방을 연결하려면 방에 @hoya_BB_bot을 초대하고 /id를 쳐서 나온 번호를 위 칸에 추가하세요.</div>
-            <div class="tg-hint">여러 방을 함께 켜면 같은 대화가 그 방들로 모두 가요. 끄고 싶은 방은 칩을 다시 눌러 주세요.</div>
+            <div class="tg-hint">여기 등록한 방 중에서 비서마다 보낼 방을 골라요. 아무 방도 고르지 않은 비서는 텔레그램으로 보내지 않아요.</div>
             <div class="tg-hint">그룹에서는 @hoya_BB_bot 을 붙이거나 봇 메시지에 답장해야 봇이 읽어요.</div>
           </div>
           <div class="note-box">
@@ -1109,17 +1109,16 @@ var DEFAULT_CFG = {
   /* 비서별 개별 API 키: { [agentId]: 'key' } — 비어 있으면 공통 keys[provider]를 쓴다 */
   agentKeys: {},
   /* 📲 비서별 텔레그램 전용 방: { [agentId]: ['', '-100…'] }
-     — 1개 이상이면 그 비서의 답변은 그 방들로만, 비어 있으면 비서창 공통 선택을 따른다 */
+     — 1개 이상이면 그 비서의 답변만 그 방들로 보낸다. 비어 있으면 텔레그램으로 보내지 않는다 */
   agentRooms: {},
   syncKeys: false,
   telegramNotify: true,
+  /* 🔕 텔레그램 수신 정지(기본 false): true 면 텔레그램에서 온 메시지를 화면에 받지 않는다
+     — localStorage + settings/main.telegramReceivePaused 에 함께 저장한다 */
+  telegramReceivePaused: false,
   /* 💬 연결된 텔레그램 방: 서버 ENV 기본 방 + 사용자가 추가한 방 [{ id, name }]
-     — settings/main.telegramRooms 에 저장되고, 서버가 그것만 허용한다 */
-  telegramRooms: [],
-  /* 웹 대화를 보낼 방(빈 값이면 기본 1:1 봇방) — 이 기기 localStorage, 여러 개 고를 수 있다 */
-  telegramRoomIds: [''],
-  /* 예전 단일 선택값(구버전 호환) — telegramRoomIds 의 첫 번째 실제 방과 같게 유지한다 */
-  telegramRoomId: ''
+     — settings/main.telegramRooms 에 저장되고, 서버가 그것만 허용한다. 비서별 방 선택의 후보 목록 */
+  telegramRooms: []
 };
 
 /* 제공사별 키 접두사 힌트 */
@@ -1220,7 +1219,7 @@ function loadCfg() {
     });
     list = normalizeAgents(legacy);
   }
-  var c = { agents: list, keys: {}, agentKeys: {}, agentRooms: {}, syncKeys: false, telegramNotify: true };
+  var c = { agents: list, keys: {}, agentKeys: {}, agentRooms: {}, syncKeys: false, telegramNotify: true, telegramReceivePaused: false };
   var legacyFields = legacyFieldsFromAgents(list);
   c.names = legacyFields.names;
   c.providers = legacyFields.providers;
@@ -1237,22 +1236,15 @@ function loadCfg() {
       if (typeof v === 'string' && v.trim()) c.agentKeys[id] = v.trim().slice(0, 300);
     });
   }
-  /* 📲 비서별 전용 방 (없거나 형식이 다르면 빈 값 = 공통 따르기) */
+  /* 📲 비서별 전용 방 (없거나 형식이 다르면 빈 값 = 텔레그램으로 보내지 않음) */
   c.agentRooms = normAgentRooms(parsed.agentRooms);
-  /* 웹 → 텔레그램 알림은 기본 켜짐(이 기기 localStorage 에만 저장) */
+  /* 웹 → 텔레그램 알림은 기본 켜짐(이 기기 localStorage + 계정 동기화) */
   c.telegramNotify = parsed.telegramNotify === undefined ? true : !!parsed.telegramNotify;
-  /* 💬 연결된 방 목록(계정 동기화) + 이 기기에서 고른 발신 방들(localStorage, 다중 선택) */
+  /* 🔕 텔레그램 수신 정지 — 기본 false(받음) */
+  c.telegramReceivePaused = parsed.telegramReceivePaused === true;
+  /* 💬 연결된 방 목록(계정 동기화) — 비서별로 보낼 방을 고르는 후보 */
   c.telegramRooms = normTgRooms(parsed.telegramRooms);
-  if (Array.isArray(parsed.telegramRoomIds)) {
-    c.telegramRoomIds = normTgSel(parsed.telegramRoomIds);
-  } else {
-    /* 예전 단일 선택(telegramRoomId)이 남아 있으면 그 방 하나를 선택 상태로 옮긴다 */
-    var legacyPick = String(parsed.telegramRoomId || '').trim();
-    c.telegramRoomIds = /^-?\d{3,}$/.test(legacyPick) ? [legacyPick] : [''];
-  }
-  pruneTgSelection(c);
   pruneAgentRooms(c);
-  c.telegramRoomId = c.telegramRoomIds.filter(Boolean)[0] || '';
   return c;
 }
 function loadShelves() {
@@ -1537,6 +1529,8 @@ var SYNC = {
   unsubs: [],
   lastSync: 0,
   startedAt: 0,
+  /* 마지막으로 받은 대화 목록 — 수신 ON/OFF 때 화면을 다시 그리는 데 쓴다 */
+  lastMessages: null,
   justSignedIn: false,
   authError: '',
   errAt: 0
@@ -1620,6 +1614,7 @@ function renderSyncPanel() {
   if (opt) opt.checked = !!cfg.syncKeys;
   if (optTg) optTg.checked = cfg.telegramNotify !== false;
   renderTgHint();
+  renderTgRecvChip();
   renderTgRooms();
 }
 
@@ -1677,7 +1672,8 @@ function toggleSyncKeys(on) {
 }
 
 /* --- 📲 웹 → 텔레그램 알림 ---------------------------------------------------
-   웹 비서실에서 내가 보낸 메시지·비서 답변·회의 결과를 텔레그램으로도 보낸다.
+   비서 답변만, 그 비서 카드에서 고른 방(agentRooms)으로 보낸다.
+   내가 쓴 메시지·회의 결과·시스템 안내는 보내지 않는다.
    인증은 Firebase ID Token(Bearer)으로 하고, 봇 토큰은 Vercel 서버에만 있다.
    텔레그램에서 온 메시지를 화면에 그리는 경로(rebuildChat)는 여기를 부르지 않는다 → 무한 루프 없음. */
 var TG_NOTIFY_URL = 'https://telegram-bridge-ashy.vercel.app/api/notify';
@@ -1695,11 +1691,11 @@ function renderTgHint() {
   if (!el) return;
   el.classList.remove('ok', 'err');
   if (cfg.telegramNotify === false) {
-    el.textContent = '지금은 꺼져 있어요. 켜면 웹에서 나눈 대화가 텔레그램으로도 와요.';
+    el.textContent = '지금은 꺼져 있어요. 켜면 비서 답변을 그 비서가 고른 방으로 보내요.';
     return;
   }
   if (!SYNC.on) {
-    el.textContent = '구글 로그인 중이면 웹에서 보낸 메시지·비서 답변·회의 결과가 텔레그램(@hoya_BB_bot)으로도 와요.';
+    el.textContent = '구글 로그인 중이면 비서 답변을 그 비서가 고른 방으로도 보내요.';
     return;
   }
   var last = TG.last;
@@ -1708,7 +1704,7 @@ function renderTgHint() {
     el.classList.add(last.state === 'ok' ? 'ok' : 'err');
     return;
   }
-  el.textContent = '로그인됐어요. 웹 대화가 텔레그램(@hoya_BB_bot)으로도 와요.';
+  el.textContent = '로그인됐어요. 비서 답변이 고른 방으로도 가요.';
 }
 
 function tgStatus(state, msg) {
@@ -1771,7 +1767,7 @@ function tgPost(item) {
     return Promise.resolve();
   }
   var rooms = tgRoomsForItem(item);
-  if (!rooms.length) { tgBlocked(); return Promise.resolve(); }
+  if (!rooms.length) return Promise.resolve(); /* 이 비서가 고른 방이 없으면 조용히 보내지 않는다 */
   var sent = 0, failed = [];
   return Promise.resolve()
     .then(function () { return SYNC.api.getIdToken(); })
@@ -1818,25 +1814,18 @@ function tgPost(item) {
     });
 }
 
-/* 고른 방이 하나도 없을 때: 보내지 않고 바로 안내만 한다 */
-function tgBlocked() {
-  renderTgBar();
-  if (Date.now() - TG.lastToastAt > 20000) {
-    TG.lastToastAt = Date.now();
-    toast('📲 텔레그램으로 보낼 방을 하나 이상 골라 주세요');
-  }
-}
-
-/* kind 'agent' 이면 agentId 를 함께 넘긴다 — 그 비서에 전용 방이 지정돼 있으면 그 방으로만 간다 */
+/* 비서 답변(kind 'agent')만 텔레그램으로 보낸다.
+   내가 쓴 메시지·회의 결과·시스템 안내는 보내지 않고, 그 비서에 방이 하나도 없으면 조용히 건너뛴다. */
 function tgNotify(kind, name, text, emoji, agentId) {
+  if (kind !== 'agent' || !agentId) return;
   if (!tgNotifyReady()) return;
   var body = String(text == null ? '' : text);
   if (!body.trim()) return;
   var item = {
-    kind: kind, name: name || '', emoji: emoji || '', text: body,
-    agentId: kind === 'agent' ? String(agentId || '') : ''
+    kind: 'agent', name: name || '', emoji: emoji || '', text: body,
+    agentId: String(agentId)
   };
-  if (!tgRoomsForItem(item).length) { tgBlocked(); return; }
+  if (!tgRoomsForItem(item).length) return; /* 방을 고르지 않은 비서는 텔레그램으로 보내지 않는다 */
   if (body.length > 3400) body = item.text = body.slice(0, 3400) + ' …';
   /* 여러 비서가 동시에 답해도 순서대로 하나씩(도배·한도 초과 방지) */
   TG.queue = TG.queue.then(
@@ -1849,10 +1838,74 @@ function toggleTgNotify(on) {
   cfg.telegramNotify = !!on;
   safeSet(CFG_KEY, JSON.stringify(cfg));
   renderTgHint();
-  if (!cfg.telegramNotify) { toast('📲 웹 대화는 이제 텔레그램으로 보내지 않아요'); return; }
-  if (!SYNC.on) { toast('📲 구글 로그인하면 웹 대화가 텔레그램으로도 와요'); return; }
-  toast('📲 웹 대화를 텔레그램으로도 보낼게요');
-  tgNotify('system', '', '웹 비서실 알림을 켰어요. 이제 웹에서 나눈 대화가 이쪽으로도 와요.');
+  if (!cfg.telegramNotify) { toast('📲 이제 비서 답변을 텔레그램으로 보내지 않아요'); return; }
+  if (!SYNC.on) { toast('📲 구글 로그인하면 비서 답변을 텔레그램으로도 보내요'); return; }
+  toast('📲 비서 답변을 그 비서가 고른 방으로 보낼게요');
+}
+
+/* --- 🔕 텔레그램 수신 ON/OFF ------------------------------------------------
+   켜 두면 텔레그램에서 온 메시지가 이 채팅에 보이고, 끄면 화면에 받지 않는다.
+   값은 localStorage + settings/main.telegramReceivePaused 에 함께 저장해 폰·PC 가 같은 상태를 쓴다. */
+var tgRecvTouchedAt = 0;
+
+function tgRecvPaused() { return cfg.telegramReceivePaused === true; }
+
+/* 텔레그램에서 들어온 기록인지 — 서버가 tg<updateId>… 로 저장하고, source 를 붙인 경우도 받아 준다 */
+function isTgMessage(d) {
+  if (!d) return false;
+  if (d.source === 'telegram') return true;
+  return String(d.id || '').indexOf('tg') === 0;
+}
+
+/* 수신이 꺼져 있을 때 채팅 아래에 붙는 안내 */
+function tgRecvNoticeEl(n) {
+  var el = document.createElement('div');
+  el.className = 'msg system tg-recv-notice';
+  el.innerHTML = '<div class="sys-pill">🔕 텔레그램 수신이 꺼져 있어 텔레그램 메시지를 받지 않아요' +
+    (n > 0 ? ' · ' + n + '개 숨김' : '') + '</div>';
+  return el;
+}
+
+function renderTgRecvChip() {
+  var paused = tgRecvPaused();
+  var label = paused ? '🔕 텔레그램 수신 꺼짐' : '📥 텔레그램 수신 ON';
+  var title = paused
+    ? '지금은 텔레그램에서 온 메시지를 받지 않아요 · 눌러서 켜기'
+    : '텔레그램에서 온 메시지를 받고 있어요 · 눌러서 끄기';
+  ['#btnTgRecv', '#btnTgRecvSettings'].forEach(function (sel) {
+    var b = $(sel);
+    if (!b) return;
+    b.classList.toggle('off', paused);
+    b.classList.toggle('on', !paused);
+    b.setAttribute('aria-pressed', paused ? 'true' : 'false');
+    b.textContent = label;
+    b.title = title;
+  });
+  var help = $('#tgRecvHelp');
+  if (help) {
+    help.textContent = paused
+      ? '지금은 텔레그램에서 온 메시지를 이 비서실에 받지 않아요. 눌러서 다시 켤 수 있어요.'
+      : '텔레그램에서 온 메시지를 이 비서실 채팅에 받아요. 끄면 받지 않아요.';
+  }
+}
+
+/* 저장된 대화 목록으로 채팅을 다시 그린다(수신 상태가 바뀌었을 때) */
+function renderChatFromCache() {
+  if (SYNC.lastMessages && SYNC.lastMessages.length) rebuildChat(SYNC.lastMessages);
+}
+
+function toggleTgReceive(force) {
+  var next = (typeof force === 'boolean') ? force : !tgRecvPaused();
+  if (next === tgRecvPaused()) return;
+  cfg.telegramReceivePaused = next;
+  tgRecvTouchedAt = Date.now();
+  safeSet(CFG_KEY, JSON.stringify(cfg));
+  renderTgRecvChip();
+  pushSettings();
+  toast(next
+    ? '📥 텔레그램 수신을 켰어요. 텔레그램 메시지도 여기로 와요'
+    : '🔕 텔레그램 수신을 껐어요. 텔레그램 메시지는 받지 않아요');
+  renderChatFromCache();
 }
 
 /* --- 💬 연결된 텔레그램 방 ---------------------------------------------------
@@ -1890,21 +1943,9 @@ function normTgSel(input) {
   return out;
 }
 
-/* 목록에서 사라진 방은 선택에서도 뺀다. 고른 게 전부 사라졌으면 기본 1:1로 돌아간다 */
-function pruneTgSelection(target) {
-  var obj = target || cfg;
-  var rooms = obj.telegramRooms || [];
-  var pick = normTgSel(obj.telegramRoomIds);
-  var kept = pick.filter(function (id) {
-    return id === '' || rooms.some(function (r) { return r.id === id; });
-  });
-  obj.telegramRoomIds = (pick.length && !kept.length) ? [''] : kept;
-  return obj.telegramRoomIds;
-}
-
 /* 📲 비서별 전용 방 { [agentId]: [chatId…] } 를 다듬는다.
    · 비서 id 는 a~z 한 글자, 방은 기본 1:1('') 또는 숫자 chat_id
-   · 고른 방이 없으면 항목 자체를 두지 않는다(= 공통 방 설정 따르기) */
+   · 고른 방이 없으면 항목 자체를 두지 않는다(= 그 비서는 텔레그램으로 보내지 않음) */
 function normAgentRooms(input) {
   var out = {};
   if (!input || typeof input !== 'object' || typeof input.length === 'number') return out;
@@ -1916,7 +1957,7 @@ function normAgentRooms(input) {
   return out;
 }
 
-/* 등록 목록에서 빠진 방·없는 비서의 전용 설정을 걷어낸다(남는 게 없으면 공통 따르기) */
+/* 등록 목록에서 빠진 방·없는 비서의 전용 설정을 걷어낸다(남는 게 없으면 텔레그램으로 보내지 않음) */
 function pruneAgentRoomMap(map, rooms, agentIds) {
   var src = normAgentRooms(map), next = {};
   rooms = rooms || [];
@@ -1942,11 +1983,7 @@ function tgRoomExists(id) {
   return id === '' || (cfg.telegramRooms || []).some(function (r) { return r.id === id; });
 }
 
-function tgActiveRooms() {
-  return normTgSel(cfg.telegramRoomIds).filter(tgRoomExists);
-}
-
-/* 그 비서에 지정된 전용 방들(없거나 모두 목록에서 빠졌으면 빈 배열 = 공통 따르기) */
+/* 그 비서 카드에서 고른 방들(없거나 모두 목록에서 빠졌으면 빈 배열 = 텔레그램으로 보내지 않음) */
 function tgAgentRooms(agentId) {
   if (!agentId) return [];
   var raw = (cfg.agentRooms || {})[agentId];
@@ -1954,19 +1991,9 @@ function tgAgentRooms(agentId) {
   return normTgSel(raw).filter(tgRoomExists);
 }
 
-/* 이 글을 보낼 방: 비서 답변이고 그 비서에 전용 방이 있으면 그 방들만, 아니면 비서창 공통 선택 */
+/* 이 글을 보낼 방: 비서 답변이고 그 비서에 방이 골라져 있으면 그 방들만. 그 밖에는 보내지 않는다 */
 function tgRoomsForItem(item) {
-  if (item && item.kind === 'agent') {
-    var own = tgAgentRooms(item.agentId);
-    if (own.length) return own;
-  }
-  return tgActiveRooms();
-}
-
-function tgActiveRoomLabels() {
-  return tgActiveRooms().map(function (id) {
-    return id ? (tgRoomName(id) || id) : '기본 1:1 봇방';
-  });
+  return (item && item.kind === 'agent') ? tgAgentRooms(item.agentId) : [];
 }
 
 function tgRoomName(id) {
@@ -2032,96 +2059,8 @@ function renderTgRooms() {
 
   var cnt = $('#tgRoomsCount');
   if (cnt) cnt.textContent = rooms.length + '개';
-  renderTgRoomPick();
-  renderTgBar();
   /* 설정 창이 열려 있으면 비서 카드들의 방 칩도 새 목록으로 맞춘다 */
   refreshAgentRoomChips();
-}
-
-/* 방 하나를 켜고/끄는 칩 — 설정 모달과 비서창 바가 똑같은 모양·상태를 쓴다 */
-function tgChip(id, label) {
-  var on = normTgSel(cfg.telegramRoomIds).indexOf(id) !== -1;
-  var b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'tg-chip' + (on ? ' on' : '');
-  b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  var ck = document.createElement('span');
-  ck.className = 'ck';
-  ck.textContent = on ? '✓' : '';
-  var nm = document.createElement('span');
-  nm.className = 'nm';
-  nm.textContent = label;
-  b.appendChild(ck);
-  b.appendChild(nm);
-  b.title = (id ? label + ' · ' + id : '서버 기본 1:1 봇방') + ' — 눌러서 켜고 끄기';
-  b.addEventListener('click', function () { toggleTgRoomSel(id); });
-  return b;
-}
-
-/* 설정 모달의 “웹 대화 보낼 방” */
-function renderTgRoomPick() {
-  var box = $('#tgRoomPick');
-  if (!box) return;
-  box.innerHTML = '';
-  box.appendChild(tgChip('', '기본 1:1'));
-  (cfg.telegramRooms || []).forEach(function (r) {
-    box.appendChild(tgChip(r.id, r.name || ('방 ' + r.id)));
-  });
-
-  var hint = $('#tgRoomsHint');
-  if (hint) {
-    var picked = tgActiveRoomLabels();
-    hint.textContent = '그룹 방을 연결하려면 방에 @hoya_BB_bot을 초대하고 /id를 쳐서 나온 번호를 위 칸에 추가하세요.' +
-      (picked.length ? ' 지금은 ' + picked.join(' · ') + ' 으로 보내요.' : ' 보낼 방이 하나도 안 켜져 있어서 텔레그램으로는 안 보내요.');
-  }
-}
-
-/* 비서창(입력창 바로 위) 텔레그램 방 바 — 칩을 켜고 끄면 바로 저장된다 */
-function renderTgBar() {
-  var bar = $('#tgBar'), chips = $('#tgBarChips'), note = $('#tgBarNote');
-  if (!bar || !chips) return;
-  chips.innerHTML = '';
-  chips.appendChild(tgChip('', '기본 1:1'));
-  (cfg.telegramRooms || []).forEach(function (r) {
-    chips.appendChild(tgChip(r.id, r.name || ('방 ' + r.id)));
-  });
-
-  var active = tgActiveRooms();
-  var warn = false, msg = '';
-  if (cfg.telegramNotify === false) {
-    msg = '텔레그램 보내기가 꺼져 있어요 · ⚙️ 설정에서 켜면 고른 방으로도 가요';
-  } else if (!active.length) {
-    warn = true;
-    msg = '방을 하나 이상 골라야 텔레그램으로 보내요';
-  } else if (!SYNC.on) {
-    msg = '구글 로그인하면 고른 방으로도 보내요';
-  } else if (active.length > 1) {
-    msg = active.length + '개 방으로 함께 보내요';
-  }
-  if (note) {
-    note.textContent = msg;
-    note.className = 'tg-bar-note' + (warn ? ' warn' : '');
-    note.hidden = !msg;
-  }
-}
-
-/* 방 선택을 토글하고 이 기기에 저장한다(계정 동기화 대상 아님 — 기기별 선택) */
-function toggleTgRoomSel(id) {
-  var sel = normTgSel(cfg.telegramRoomIds);
-  var at = sel.indexOf(id);
-  if (at === -1) sel.push(id);
-  else sel.splice(at, 1);
-  cfg.telegramRoomIds = sel;
-  saveTgSelection();
-}
-
-function saveTgSelection() {
-  cfg.telegramRoomIds = normTgSel(cfg.telegramRoomIds);
-  /* 구버전·다른 코드가 보는 단일 값도 맞춰 둔다 */
-  cfg.telegramRoomId = cfg.telegramRoomIds.filter(Boolean)[0] || '';
-  safeSet(CFG_KEY, JSON.stringify(cfg));
-  renderTgBar();
-  renderTgRoomPick();
 }
 
 function saveTgRooms() {
@@ -2152,10 +2091,8 @@ function tgAddRoom(idValue, nameValue) {
   }
   var name = String(nameValue || '').trim().slice(0, 40) || ('방 ' + ((cfg.telegramRooms || []).length + 1));
   cfg.telegramRooms = (cfg.telegramRooms || []).concat([{ id: raw, name: name }]);
-  /* 방금 추가한 방은 바로 보낼 방으로도 켜 둔다 */
-  cfg.telegramRoomIds = normTgSel((cfg.telegramRoomIds || []).concat([raw]));
   saveTgRooms();
-  toast('💬 「' + name + '」 방을 연결하고 보낼 방으로 켰어요');
+  toast('💬 「' + name + '」 방을 연결했어요 · 비서 카드에서 이 방을 골라 주세요');
   return { id: raw, name: name };
 }
 
@@ -2172,11 +2109,8 @@ function removeTgRoom(id) {
   var rooms = [];
   (cfg.telegramRooms || []).forEach(function (r) { if (r.id !== id) rooms.push(r); });
   cfg.telegramRooms = rooms;
-  cfg.telegramRoomIds = normTgSel(cfg.telegramRoomIds).filter(function (x) { return x !== id; });
-  pruneTgSelection();
-  /* 비서별 전용 방에서도 이 방을 빼고, 남는 게 없으면 공통 따르기로 돌린다 */
+  /* 비서별 전용 방에서도 이 방을 빼고, 남는 게 없으면 그 비서는 텔레그램으로 보내지 않는다 */
   pruneAgentRooms();
-  saveTgSelection();
   saveTgRooms();
   toast('이 방 연결을 목록에서 뺐어요. 이제 그 방에는 답하지 않아요');
 }
@@ -2486,6 +2420,10 @@ function initialPull() {
         cfg.agentRooms = localAgentRooms;
         needPush = true;
       }
+      /* 이 기기에서 꺼 둔 텔레그램 수신이 있는데 서버에 값이 없으면 이 기기 값을 올린다 */
+      if (cfg.telegramReceivePaused === true && typeof remote.telegramReceivePaused !== 'boolean') {
+        needPush = true;
+      }
       if (needPush) {
         safeSet(CFG_KEY, JSON.stringify(cfg));
         renderTgRooms();
@@ -2526,6 +2464,8 @@ function cfgDoc() {
     telegramRooms: normTgRooms(cfg.telegramRooms),
     /* 📲 비서별 전용 방 — 비밀값이 아니라서 settings/main 에 그대로 둔다 */
     agentRooms: normAgentRooms(cfg.agentRooms),
+    /* 🔕 텔레그램 수신 정지 — 서버(telegram.js)가 이 값을 보고 메시지를 받지 않는다 */
+    telegramReceivePaused: cfg.telegramReceivePaused === true,
     device: DEVICE_ID
   };
 }
@@ -2556,10 +2496,19 @@ function applyRemoteSettings(data) {
   /* 📲 비서별 전용 방도 함께 맞춘다(없는 방·없는 비서의 설정은 정리) */
   cfg.agentRooms = pruneAgentRoomMap(data.agentRooms, cfg.telegramRooms,
     cfg.agents.map(function (c) { return c.id; }));
-  pruneTgSelection();
-  cfg.telegramRoomId = normTgSel(cfg.telegramRoomIds).filter(Boolean)[0] || '';
+  /* 🔕 텔레그램 수신 정지도 계정 값으로 맞춘다.
+     방금 이 기기에서 눌렀으면(6초) 그 선택을 지키고, 그 뒤에는 서버 값을 따른다. */
+  var recvChanged = false;
+  if (typeof data.telegramReceivePaused === 'boolean' &&
+      Date.now() - tgRecvTouchedAt > 6000 &&
+      (cfg.telegramReceivePaused === true) !== data.telegramReceivePaused) {
+    cfg.telegramReceivePaused = data.telegramReceivePaused;
+    recvChanged = true;
+  }
   safeSet(CFG_KEY, JSON.stringify(cfg));
   renderTgRooms();
+  renderTgRecvChip();
+  if (recvChanged) renderChatFromCache();
   if (draftAgentRooms) refreshAgentRoomChips();
   /* 설정 창이 열려 있으면 지금 편집 중인 내용을 덮지 않는다 */
   SYNC.applying = false;
@@ -2630,13 +2579,18 @@ function applyRemoteShelf(list) {
 
 function rebuildChat(list) {
   if (!list || !chatLog) return;
+  SYNC.lastMessages = list;
   if (!list.length) return; /* 서버에 아직 기록이 없으면 지금 화면(환영 인사 등)을 그대로 둔다 */
   SYNC.applying = true;
   var remoteIds = {};
   var merged = [];
+  var paused = tgRecvPaused();
+  var blocked = 0;
   list.forEach(function (d) {
     if (!d || !d.id) return;
     remoteIds[d.id] = true;
+    /* 🔕 수신이 꺼져 있으면 텔레그램에서 들어온 기록은 화면에 올리지 않는다 */
+    if (paused && isTgMessage(d)) { blocked++; return; }
     merged.push({
       id: d.id,
       role: (typeof d.role === 'string' && d.role) ? d.role : 'system',
@@ -2656,6 +2610,7 @@ function rebuildChat(list) {
   messages = merged;
   chatLog.innerHTML = '';
   messages.forEach(function (m) { chatLog.appendChild(buildMsgEl(m)); });
+  if (paused) chatLog.appendChild(tgRecvNoticeEl(blocked));
   if (!chatScrollInit) {
     /* 첫 동기화 로드: 새로고침해도 늘 최신 대화부터 보이게 */
     chatScrollInit = true;
@@ -2835,9 +2790,8 @@ function applyCfg() {
   renderMeetingSub();
   var cnt = $('#agentCount');
   if (cnt) cnt.textContent = cfg.agents.length;
-  /* 📲 텔레그램 방 바도 지금 설정으로 그려 둔다(로그인 전·후 모두) */
-  renderTgBar();
-  renderTgRoomPick();
+  /* 📥 텔레그램 수신 ON/OFF 버튼 상태도 지금 설정으로 맞춘다(로그인 전·후 모두) */
+  renderTgRecvChip();
 }
 
 function renderMeetingSub() {
@@ -2938,12 +2892,12 @@ function renderAgentRoomChips(card, id) {
   var hint = card.querySelector('[data-role="roomhint"]');
   if (hint) {
     if (sel.length) {
-      hint.textContent = '이 비서의 답변은 ' + sel.map(function (rid) {
+      hint.textContent = '이 비서의 답변만 선택한 방(' + sel.map(function (rid) {
         return rid ? (tgRoomName(rid) || ('방 ' + rid)) : '기본 1:1';
-      }).join(' · ') + ' 으로만 가요. 모두 끄면 공통 방 설정을 따라요.';
+      }).join(' · ') + ')으로 보내요';
       hint.className = 'agent-room-hint on';
     } else {
-      hint.textContent = '아무것도 안 고르면 위 “웹 대화 보낼 방”을 그대로 따라요';
+      hint.textContent = '방을 고르지 않으면 텔레그램으로 보내지 않아요';
       hint.className = 'agent-room-hint';
     }
   }
@@ -3404,7 +3358,6 @@ function sendUserMessage() {
   if (!text) return;
   var ids = target === 'all' ? agentIds() : [target];
   addMsg('user', text);
-  tgNotify('user', '', text, '💬');
   input.value = '';
   autoGrow();
   if (meeting.active || cafeBusy) {
@@ -3498,42 +3451,6 @@ function burstAtShelf() {
 }
 
 /* ---------------- settings wiring ---------------- */
-/* 📲 비서창 텔레그램 방 바: ＋ 방 추가 인라인 폼 */
-function wireTgBar() {
-  var addBtn = $('#btnTgBarAdd'), form = $('#tgBarForm');
-  if (!addBtn || !form) return;
-  var setForm = function (open) {
-    form.hidden = !open;
-    addBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) {
-      var el = $('#tgBarId');
-      if (el) setTimeout(function () { try { el.focus(); } catch (e) {} }, 40);
-    } else {
-      var idEl = $('#tgBarId'), nameEl = $('#tgBarName');
-      if (idEl) idEl.value = '';
-      if (nameEl) nameEl.value = '';
-    }
-  };
-  addBtn.addEventListener('click', function () { setForm(form.hidden); });
-  if ($('#btnTgBarCancel')) $('#btnTgBarCancel').addEventListener('click', function () { setForm(false); });
-  var save = function () {
-    var idEl = $('#tgBarId'), nameEl = $('#tgBarName');
-    var added = tgAddRoom(idEl && idEl.value, nameEl && nameEl.value);
-    if (added) setForm(false);
-  };
-  if ($('#btnTgBarSave')) $('#btnTgBarSave').addEventListener('click', save);
-  ['#tgBarId', '#tgBarName'].forEach(function (sel) {
-    var el = $(sel);
-    if (!el) return;
-    el.addEventListener('keydown', function (e) {
-      /* 이 칸의 Enter 가 채팅 전송으로 새지 않게 한다 */
-      if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); save(); }
-      else if (e.key === 'Escape') { e.preventDefault(); setForm(false); }
-    });
-  });
-  renderTgBar();
-}
-
 function wireSettings() {
   $('#btnSettings').addEventListener('click', openSettings);
   $('#modeChip').addEventListener('click', openSettings);
@@ -3561,7 +3478,9 @@ function wireSettings() {
       if (e.key === 'Enter') { e.preventDefault(); addTgRoom(); }
     });
   }
-  wireTgBar();
+  /* 📥 텔레그램 수신 ON/OFF — 비서창 헤더와 ⚙️ 설정 두 곳에서 같은 값을 바꾼다 */
+  if ($('#btnTgRecv')) $('#btnTgRecv').addEventListener('click', function () { toggleTgReceive(); });
+  if ($('#btnTgRecvSettings')) $('#btnTgRecvSettings').addEventListener('click', function () { toggleTgReceive(); });
   if ($('#optSyncKeys')) {
     $('#optSyncKeys').addEventListener('change', function () { toggleSyncKeys(this.checked); });
     if ($('#optTgNotify')) {
@@ -5349,8 +5268,7 @@ function runMeeting(topic) {
     var it = addShelfItem({ title: '회의 메모 · ' + topic.slice(0, 24), content: memo, kind: 'note' });
     if (it) addMsg('system', '📌 회의 메모를 책꽂이에 꽂았어요.');
     addMsg('system', '✅ 회의 끝! 각자 자리로 돌아갈게요.');
-    /* 회의 결과(주제 + 발언 전체)를 텔레그램으로도 한 번 보낸다 */
-    tgNotify('meeting', topic, memo, '📣');
+    /* 회의 결과는 텔레그램으로 보내지 않는다(비서 답변만 발송) */
     var backMoves = staff.map(function (a, i) {
       return sleep(i * 380).then(function () { return moveAgent(a, 'desk'); });
     });
