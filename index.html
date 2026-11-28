@@ -1037,6 +1037,7 @@ var SYNC = {
   lastSync: 0,
   startedAt: 0,
   justSignedIn: false,
+  authError: '',
   errAt: 0
 };
 var DEVICE_ID = (function () {
@@ -1101,10 +1102,16 @@ function renderSyncPanel() {
     if (btnIn) btnIn.hidden = true;
     if (btnOut) btnOut.hidden = false;
   } else {
-    if (em) em.textContent = '☁️';
     if (stateEl) stateEl.classList.remove('on');
-    title.textContent = '아직 연결 안 됨 · 로컬 모드';
-    desc.textContent = '구글 로그인하면 채팅·책꽂이·비서 설정이 폰과 PC에서 실시간으로 맞춰져요.';
+    if (SYNC.authError) {
+      if (em) em.textContent = '⚠️';
+      title.textContent = '로그인하지 못했어요 · 로컬 모드';
+      desc.textContent = SYNC.authError + ' · 다시 눌러 시도해 주세요.';
+    } else {
+      if (em) em.textContent = '☁️';
+      title.textContent = '아직 연결 안 됨 · 로컬 모드';
+      desc.textContent = '구글 로그인하면 채팅·책꽂이·비서 설정이 폰과 PC에서 실시간으로 맞춰져요.';
+    }
     if (btnIn) btnIn.hidden = false;
     if (btnOut) btnOut.hidden = true;
   }
@@ -1112,22 +1119,40 @@ function renderSyncPanel() {
 }
 
 /* --- 로그인 --- */
+function authErrHelp(err) {
+  var c = (err && (err.code || err.message)) || String(err || '');
+  if (/unauthorized-domain/i.test(c)) return '이 사이트 주소가 Firebase 승인 도메인에 없어서 로그인할 수 없어요';
+  if (/popup-blocked/i.test(c)) return '브라우저가 로그인 팝업을 막았어요. 팝업 차단을 풀고 다시 시도해 주세요';
+  if (/operation-not-supported/i.test(c)) return '이 브라우저에서는 구글 로그인 창을 열 수 없어요. 크롬·사파리 같은 일반 브라우저에서 열어 주세요';
+  if (/web-storage-unsupported/i.test(c)) return '브라우저가 쿠키·저장소를 막고 있어 로그인할 수 없어요. 시크릿 모드가 아닌 일반 창에서 다시 시도해 주세요';
+  return syncErrText(err);
+}
+
+function showAuthError(err, toChat) {
+  var msg = authErrHelp(err);
+  SYNC.authError = msg;
+  setSyncStatus(SYNC.on ? 'on' : 'error');
+  renderSyncPanel();
+  if (toChat !== false) {
+    addMsg('system', '☁️ 구글 로그인 실패: ' + msg);
+  }
+  toast('☁️ ' + msg);
+}
+
 function startGoogleSignIn() {
   if (!SYNC.api) { toast('☁️ 동기화 서버를 아직 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요'); return; }
   SYNC.justSignedIn = true;
+  SYNC.authError = '';
   setSyncStatus('busy');
   SYNC.api.signIn().catch(function (err) {
     var c = (err && err.code) || '';
     setSyncStatus(SYNC.on ? 'on' : 'off');
     if (/popup-closed-by-user|cancelled-popup-request/i.test(c)) {
       toast('로그인 창을 닫았어요. 필요할 때 다시 눌러 주세요');
-    } else if (/unauthorized-domain/i.test(c)) {
-      toast('☁️ 이 주소가 Firebase 승인 도메인에 없어서 로그인할 수 없어요');
-    } else if (/popup-blocked|operation-not-supported/i.test(c)) {
-      toast('팝업이 막혀 있어요. 이 페이지를 새 탭에서 열어 다시 시도해 주세요');
-    } else {
-      toast('☁️ 로그인에 실패했어요: ' + (syncErrText(err)));
+      if (!SYNC.on) SYNC.justSignedIn = false;
+      return;
     }
+    showAuthError(err);
   });
 }
 
@@ -1169,8 +1194,7 @@ function bootSync() {
 
 function startSyncBinding() {
   SYNC.api.onAuthError(function (msg) {
-    setSyncStatus('error');
-    toast('☁️ 동기화 로그인 실패: ' + String(msg).slice(0, 90));
+    showAuthError({ code: String(msg) }, SYNC.justSignedIn);
   });
   SYNC.api.onAuth(function (user) {
     if (user) {
@@ -3947,18 +3971,29 @@ function publish(payload) {
     }
 
     let authErrorCb = null;
+    const authErrorQueue = [];
+    /* 페이지 로드 직후(리다이렉트 복귀 등)에 난 오류를 콜백이 붙기 전까지 보관한다 */
+    function reportAuthError(msg) {
+      if (authErrorCb) authErrorCb(msg);
+      else authErrorQueue.push(msg);
+    }
 
     const api = {
       onAuth(cb) { return A.onAuthStateChanged(auth, cb); },
-      onAuthError(cb) { authErrorCb = cb; },
+      onAuthError(cb) {
+        authErrorCb = cb;
+        while (authErrorQueue.length) cb(authErrorQueue.shift());
+      },
       currentUser() { return auth.currentUser; },
 
       signIn() {
-        const mobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-        if (mobile) return A.signInWithRedirect(auth, provider);
+        /* 모바일·PC 모두 팝업 로그인을 먼저 쓴다.
+           서드파티 스토리지가 차단된 브라우저(안드로이드 크롬·사파리)에서는
+           리다이렉트 로그인이 돌아와도 로그인 상태가 복원되지 않기 때문이다. */
         return A.signInWithPopup(auth, provider).catch(function (err) {
           const c = (err && err.code) || '';
-          if (/popup-blocked|popup-closed-by-user|operation-not-supported|web-storage-unsupported|cancelled-popup-request/.test(c)) {
+          /* 팝업 자체가 차단된 경우에만 리다이렉트로 폴백 */
+          if (/popup-blocked/i.test(c)) {
             return A.signInWithRedirect(auth, provider);
           }
           throw err;
@@ -4040,7 +4075,7 @@ function publish(payload) {
     /* 리다이렉트 로그인으로 돌아온 경우 결과 확인 */
     A.getRedirectResult(auth).catch(function (err) {
       const msg = (err && (err.code || err.message)) || String(err);
-      if (authErrorCb) authErrorCb(msg);
+      reportAuthError(msg);
     });
 
     publish({ api: api });
