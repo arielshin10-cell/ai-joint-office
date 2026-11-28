@@ -445,6 +445,10 @@ body.crowded .mini-name{max-width:64px}
 .theme-dot:hover{transform:scale(1.06)}
 .theme-dot.active{box-shadow:0 0 0 2.5px #A98CE6;transform:scale(1.08)}
 .agent-card textarea{resize:vertical;min-height:44px;line-height:1.45}
+.agent-key-field{margin-top:-2px}
+.agent-key-field .key-wrap input{font-size:11.5px}
+.field > span em.key-state{background:#E8F7EF;color:#2E8160}
+.field > span em[hidden]{display:none}
 .btn-add-agent{
   width:100%;border:2px dashed #D6CBF6;background:#FCFAFF;color:#6E56C0;
   border-radius:14px;padding:10px;font-size:12.5px;font-weight:900;cursor:pointer;
@@ -755,6 +759,7 @@ body.crowded .mini-name{max-width:64px}
           <span class="n">🌐 브라우저에서 직접 호출하므로 제공사가 CORS를 막으면 오류가 날 수 있어요. 그럴 땐 프록시 서버를 두거나 데모 모드를 써 주세요.</span>
           <span class="n">💰 실제 API 모드에서는 제공사 요금이 발생할 수 있어요.</span>
           <span class="n">🧪 키가 없는 비서는 자동으로 데모 모드로 답해요.</span>
+          <span class="n">🔑 아래 비서 프로필에서 비서별 개별 키를 넣으면, 그 비서는 공통 키 대신 개별 키로 답해요.</span>
         </div>
       </div>
 
@@ -999,9 +1004,14 @@ var DEFAULT_CFG = {
     { id: 'b', name: '마루', char: 'bunny', theme: 'mint', persona: '자료 조사와 요약을 차분하고 꼼꼼하게 도와주는 비서', provider: 'anthropic', model: 'claude-sonnet-4-5' }
   ],
   keys: { openai: '', anthropic: '', gemini: '' },
+  /* 비서별 개별 API 키: { [agentId]: 'key' } — 비어 있으면 공통 keys[provider]를 쓴다 */
+  agentKeys: {},
   syncKeys: false,
   telegramNotify: true
 };
+
+/* 제공사별 키 접두사 힌트 */
+var KEY_HINTS = { openai: 'sk-…', anthropic: 'sk-ant-…', gemini: 'AQ.… / AIza…' };
 
 function cloneAgents(list) {
   return (list || []).map(function (c) { return {
@@ -1098,7 +1108,7 @@ function loadCfg() {
     });
     list = normalizeAgents(legacy);
   }
-  var c = { agents: list, keys: {}, syncKeys: false, telegramNotify: true };
+  var c = { agents: list, keys: {}, agentKeys: {}, syncKeys: false, telegramNotify: true };
   var legacyFields = legacyFieldsFromAgents(list);
   c.names = legacyFields.names;
   c.providers = legacyFields.providers;
@@ -1107,6 +1117,14 @@ function loadCfg() {
     c.keys[p] = (parsed.keys && parsed.keys[p]) || '';
   });
   c.syncKeys = !!parsed.syncKeys;
+  /* 비서별 개별 키 (없거나 형식이 다르면 빈 값) */
+  if (parsed.agentKeys && typeof parsed.agentKeys === 'object') {
+    Object.keys(parsed.agentKeys).forEach(function (id) {
+      if (!/^[a-z]$/.test(id)) return;
+      var v = parsed.agentKeys[id];
+      if (typeof v === 'string' && v.trim()) c.agentKeys[id] = v.trim().slice(0, 300);
+    });
+  }
   /* 웹 → 텔레그램 알림은 기본 켜짐(이 기기 localStorage 에만 저장) */
   c.telegramNotify = parsed.telegramNotify === undefined ? true : !!parsed.telegramNotify;
   return c;
@@ -1933,7 +1951,9 @@ function initialPull() {
   }).then(function () {
     if (!cfg.syncKeys) return;
     return api.getKeys().then(function (k) {
-      if (k && k.keys) applyRemoteKeys(k.keys);
+      if (!k) return;
+      if (k.keys) applyRemoteKeys(k.keys);
+      if (k.agentKeys) applyRemoteAgentKeys(k.agentKeys);
     }).catch(function (e) {
       console.warn('[sync] 키 동기화는 건너뜀', e);
     });
@@ -1988,6 +2008,34 @@ function applyRemoteKeys(keys) {
     if ($('#keyOpenai')) $('#keyOpenai').value = cfg.keys.openai;
     if ($('#keyAnthropic')) $('#keyAnthropic').value = cfg.keys.anthropic;
     if ($('#keyGemini')) $('#keyGemini').value = cfg.keys.gemini;
+  }
+}
+
+/* 다른 기기에서 온 비서별 개별 키를 반영한다 */
+function applyRemoteAgentKeys(map) {
+  if (!map || typeof map !== 'object') return;
+  var next = {};
+  Object.keys(map).forEach(function (id) {
+    if (!/^[a-z]$/.test(id)) return;
+    var v = map[id];
+    if (typeof v === 'string' && v.trim()) next[id] = v.trim().slice(0, 300);
+  });
+  cfg.agentKeys = next;
+  safeSet(CFG_KEY, JSON.stringify(cfg));
+  updateModeChip();
+  if (draftAgentKeys) draftAgentKeys = Object.assign({}, next);
+  if ($('#settingsModal') && $('#settingsModal').classList.contains('open')) {
+    $$('.agent-card').forEach(function (card) {
+      var id = card.dataset.id;
+      var inp = card.querySelector('[data-f="key"]');
+      if (!inp || !id) return;
+      inp.value = next[id] || '';
+      var st = card.querySelector('[data-role="keystate"]');
+      if (st) {
+        if (inp.value) st.removeAttribute('hidden');
+        else st.setAttribute('hidden', '');
+      }
+    });
   }
 }
 
@@ -2067,7 +2115,7 @@ function pushSettings() {
 
 function pushKeys() {
   if (!SYNC.on || !SYNC.api || !cfg.syncKeys) return;
-  SYNC.api.setKeys({ keys: cfg.keys }).catch(onSyncWriteError);
+  SYNC.api.setKeys({ keys: cfg.keys, agentKeys: cfg.agentKeys || {} }).catch(onSyncWriteError);
 }
 
 function pushShelfItem(it) {
@@ -2220,9 +2268,23 @@ function renderMeetingSub() {
 }
 
 /* ---------------- mode chip ---------------- */
+/* 비서가 실제로 쓸 키: 개별 키(agentKeys[id]) → 공통 키(keys[provider]) 순서로 고른다 */
+function agentKeyOf(c) {
+  if (!c) return '';
+  var own = (cfg.agentKeys && cfg.agentKeys[c.id]) || '';
+  own = String(own).trim();
+  if (own) return own;
+  return String((cfg.keys && cfg.keys[c.provider]) || '').trim();
+}
+function agentKeySource(c) {
+  if (!c) return '';
+  if (String((cfg.agentKeys && cfg.agentKeys[c.id]) || '').trim()) return 'agent';
+  if (String((cfg.keys && cfg.keys[c.provider]) || '').trim()) return 'shared';
+  return '';
+}
 function hasKey(provider) { return !!(cfg.keys[provider] && cfg.keys[provider].trim()); }
-function agentIsLive(id) { var c = agentCfg(id); return !!c && hasKey(c.provider); }
-function anyLive() { return cfg.agents.some(function (c) { return hasKey(c.provider); }); }
+function agentIsLive(id) { var c = agentCfg(id); return !!c && !!agentKeyOf(c); }
+function anyLive() { return cfg.agents.some(function (c) { return !!agentKeyOf(c); }); }
 
 function updateModeChip() {
   var chip = $('#modeChip');
@@ -2240,6 +2302,12 @@ function updateModeChip() {
 
 /* ---------------- settings ---------------- */
 var draftAgents = null;
+var draftAgentKeys = null;
+
+function draftAgentKey(id) {
+  if (draftAgentKeys && typeof draftAgentKeys[id] === 'string') return draftAgentKeys[id];
+  return (cfg.agentKeys && cfg.agentKeys[id]) || '';
+}
 
 function provOptions(sel) {
   var labels = { openai: 'OpenAI (GPT)', anthropic: 'Anthropic (Claude)', gemini: 'Google (Gemini)' };
@@ -2285,6 +2353,12 @@ function renderAgentCards() {
       '<div class="field-row">' +
         '<label class="field"><span>AI 제공사</span><select data-f="provider">' + provOptions(c.provider) + '</select></label>' +
         '<label class="field"><span>모델명</span><input data-f="model" autocomplete="off" spellcheck="false" placeholder="' + (PROVIDER_DEFAULTS[c.provider] || '') + '" value="' + esc(c.model) + '"></label>' +
+      '</div>' +
+      '<div class="field agent-key-field">' +
+        '<span>🔑 개별 API 키 (선택) <em data-role="keyhint">' + (KEY_HINTS[c.provider] || '') + '</em>' +
+        '<em class="key-state" data-role="keystate"' + (draftAgentKey(c.id) ? '' : ' hidden') + '>이 비서만 개별 키</em></span>' +
+        '<div class="key-wrap"><input type="password" data-f="key" autocomplete="off" spellcheck="false" placeholder="비워두면 위의 공통 API 키를 사용해요" value="' + esc(draftAgentKey(c.id)) + '">' +
+        '<button type="button" class="eye-btn" data-eye-agent="' + esc(c.id) + '" aria-label="키 보기">👁</button></div>' +
       '</div>';
     box.appendChild(card);
   });
@@ -2371,6 +2445,14 @@ function wireAgentCards() {
       if (t) t.textContent = c.name || ('비서 ' + (agentIndexInDraft(c.id) + 1));
     } else if (el.dataset.f === 'model') {
       c.model = String(el.value || '');
+    } else if (el.dataset.f === 'key') {
+      if (!draftAgentKeys) draftAgentKeys = {};
+      draftAgentKeys[c.id] = String(el.value || '');
+      var st = card.querySelector('[data-role="keystate"]');
+      if (st) {
+        if (String(el.value || '').trim()) st.removeAttribute('hidden');
+        else st.setAttribute('hidden', '');
+      }
     } else if (el.dataset.f === 'persona') {
       c.persona = String(el.value || '').slice(0, 300);
     }
@@ -2393,6 +2475,18 @@ function wireAgentCards() {
         mi.value = c.model;
       }
     }
+    var kh = card.querySelector('[data-role="keyhint"]');
+    if (kh) kh.textContent = KEY_HINTS[c.provider] || '';
+    var ki = card.querySelector('[data-f="key"]');
+    if (ki) ki.placeholder = '비워두면 위의 공통 API 키를 사용해요';
+  });
+  box.addEventListener('click', function (e) {
+    var eye = e.target.closest ? e.target.closest('.eye-btn[data-eye-agent]') : null;
+    if (!eye) return;
+    var inp = eye.parentNode ? eye.parentNode.querySelector('input') : null;
+    if (!inp) return;
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    eye.textContent = inp.type === 'password' ? '👁' : '🙈';
   });
   box.addEventListener('click', function (e) {
     var btn = e.target.closest ? e.target.closest('[data-act]') : null;
@@ -2411,6 +2505,8 @@ function wireAgentCards() {
 
 function openSettings() {
   draftAgents = cloneAgents(cfg.agents);
+  draftAgentKeys = {};
+  Object.keys(cfg.agentKeys || {}).forEach(function (id) { draftAgentKeys[id] = cfg.agentKeys[id]; });
   renderAgentCards();
   $('#keyOpenai').value = cfg.keys.openai;
   $('#keyAnthropic').value = cfg.keys.anthropic;
@@ -2441,11 +2537,18 @@ function saveSettings() {
     anthropic: ($('#keyAnthropic').value || '').trim(),
     gemini: ($('#keyGemini').value || '').trim()
   };
+  /* 비서별 개별 키: 지금 남아 있는 비서의 키만 보관한다 */
+  cfg.agentKeys = {};
+  cfg.agents.forEach(function (c) {
+    var v = String((draftAgentKeys && draftAgentKeys[c.id]) || '').trim();
+    if (v) cfg.agentKeys[c.id] = v;
+  });
   safeSet(CFG_KEY, JSON.stringify(cfg));
   applyAgents();
   applyCfg();
   closeModal('settingsModal');
   draftAgents = null;
+  draftAgentKeys = null;
   toast('설정을 저장했어요 ✨');
   pushSettings();
   if (cfg.syncKeys) pushKeys();
@@ -2459,6 +2562,18 @@ function saveSettings() {
 function clearKeys() {
   ['keyOpenai', 'keyAnthropic', 'keyGemini'].forEach(function (id) { $('#' + id).value = ''; });
   cfg.keys = { openai: '', anthropic: '', gemini: '' };
+  cfg.agentKeys = {};
+  draftAgentKeys = {};
+  /* 열려 있는 설정 카드의 개별 키 입력칸도 비운다 */
+  $$('.agent-card [data-f="key"]').forEach(function (inp) {
+    inp.value = '';
+    inp.type = 'password';
+    var card = inp.closest ? inp.closest('.agent-card') : null;
+    var st = card ? card.querySelector('[data-role="keystate"]') : null;
+    if (st) st.setAttribute('hidden', '');
+    var eye = card ? card.querySelector('[data-eye-agent]') : null;
+    if (eye) eye.textContent = '👁';
+  });
   safeSet(CFG_KEY, JSON.stringify(cfg));
   updateModeChip();
   if (cfg.syncKeys) pushKeys();
@@ -4759,7 +4874,8 @@ function callModel(a, text, opts) {
   var c = agentCfg(a.id) || {};
   var provider = c.provider || 'openai';
   var model = c.model || PROVIDER_DEFAULTS[provider];
-  var key = (cfg.keys[provider] || '').trim();
+  /* 이 비서의 개별 키가 있으면 그것만 쓰고, 없으면 공통 키를 쓴다 */
+  var key = agentKeyOf(c);
   if (!key) return Promise.reject(new Error('API 키가 없어요.'));
   bumpUsage('calls');
   var sys = systemPrompt(a, opts);
