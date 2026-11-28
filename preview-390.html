@@ -57,7 +57,9 @@
   f.id = 'f';
   f.style.width = vw + 'px';
   f.style.height = vh + 'px';
-  f.src = './index.html?v=' + Date.now();
+  f.src = './index.html?v=' + Date.now() +
+    (q.get('pose') ? '&pose=' + q.get('pose') : '') +
+    (q.get('bubble') ? '&bubble=1' : '');
   phone.appendChild(f);
 
   f.addEventListener('load', function () {
