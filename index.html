@@ -151,12 +151,53 @@ input,textarea,select{font-family:inherit;color:inherit}
 .tg-room-add input{width:100%;min-width:0;border:1.5px solid var(--line);border-radius:9px;padding:7px 9px;font-size:11px;font-weight:700;background:#fff;outline:none}
 .tg-room-add input:focus{border-color:#F5B9C9;box-shadow:0 0 0 3px rgba(255,190,206,.2)}
 .tg-room-add .btn{padding:7px 10px;font-size:11px;white-space:nowrap;box-shadow:none}
-.tg-room-pick{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;color:var(--ink-soft)}
-.tg-room-pick select{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:9px;padding:7px 9px;font-size:11px;font-weight:700;background:#fff;cursor:pointer}
+.tg-room-pick{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;color:var(--ink-soft);flex-wrap:wrap}
+.tg-room-pick>span{white-space:nowrap}
+.tg-pick-chips{display:flex;flex-wrap:wrap;gap:5px;min-width:0;flex:1}
+
+/* 💬 방 토글 칩 — 설정 모달과 비서창 바가 같은 모양·같은 상태를 쓴다 */
+.tg-chip{
+  display:inline-flex;align-items:center;gap:4px;cursor:pointer;border:1.5px solid var(--line);
+  background:#fff;border-radius:999px;padding:3px 9px 3px 6px;font-size:10.5px;font-weight:800;
+  color:var(--ink-soft);line-height:1.6;max-width:160px;font-family:inherit;
+  transition:background .15s,border-color .15s,box-shadow .15s;
+}
+.tg-chip .ck{
+  width:12px;height:12px;border-radius:4px;border:1.5px solid #DCCDB6;background:#FFFDF8;
+  display:inline-flex;align-items:center;justify-content:center;font-size:8px;line-height:1;color:#fff;flex:none;
+}
+.tg-chip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tg-chip:hover{background:#FFFCF5}
+.tg-chip.on{background:linear-gradient(160deg,#EAF5FF,#DAEBFF);border-color:#A6CBF0;color:#2E6394;box-shadow:0 2px 0 #CFE3F7}
+.tg-chip.on .ck{background:#4C90D2;border-color:#4C90D2}
+.tg-chip.on:hover{background:linear-gradient(160deg,#E3F2FF,#D0E6FF)}
+
+/* 📲 비서창 텔레그램 방 바 (입력창 바로 위) */
+.tg-bar{display:flex;align-items:center;gap:6px;padding:0 1px 7px;flex-wrap:wrap}
+.tg-bar-title{font-size:10.5px;font-weight:800;color:#A08A70;white-space:nowrap;letter-spacing:-.2px}
+.tg-bar-chips{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+.tg-bar-add{
+  border:1.5px dashed #E2CFB2;background:#FFFCF5;border-radius:999px;padding:3px 9px;font-size:10.5px;
+  font-weight:800;color:#A98455;cursor:pointer;white-space:nowrap;line-height:1.6;font-family:inherit;
+}
+.tg-bar-add:hover{background:#FFF4DF}
+.tg-bar-add[aria-expanded="true"]{background:#FFF1D6;border-style:solid}
+.tg-bar-form{display:grid;grid-template-columns:1fr 1.15fr auto auto;gap:5px;padding:0 1px 7px}
+.tg-bar-form[hidden]{display:none}
+.tg-bar-form input{width:100%;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:6px 9px;font-size:11px;font-weight:700;background:#fff;outline:none}
+.tg-bar-form input:focus{border-color:#F5B9C9;box-shadow:0 0 0 3px rgba(255,190,206,.2)}
+.tg-bar-form button{border:none;border-radius:10px;padding:6px 10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;font-family:inherit}
+.tg-bar-ok{background:linear-gradient(160deg,#4C90D2,#3D7CBB);color:#fff;box-shadow:0 2px 0 #2F6A9E}
+.tg-bar-ok:active{box-shadow:none;transform:translateY(2px)}
+.tg-bar-cancel{background:#F6EFE3;color:#96754E}
+.tg-bar-note{font-size:10px;font-weight:700;color:#A08A70;line-height:1.45;padding:0 2px 7px}
+.tg-bar-note[hidden]{display:none}
+.tg-bar-note.warn{color:#C4674E}
 @media (max-width:620px){
   .tg-room-add{grid-template-columns:1fr 1fr}
   .tg-room-add .btn{grid-column:1 / -1}
   .tg-room-pick{flex-direction:column;align-items:stretch;gap:4px}
+  .tg-bar-form{grid-template-columns:1fr 1fr}
 }
 .usage-panel{display:flex;flex-direction:column;gap:10px}
 .usage-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -687,6 +728,18 @@ body.crowded .mini-name{max-width:64px}
         <div class="target-row" id="targetRow">
           <button type="button" class="target-chip active" data-target="all">👥 전체</button>
         </div>
+        <div class="tg-bar" id="tgBar">
+          <span class="tg-bar-title">📲 텔레그램 방</span>
+          <div class="tg-bar-chips" id="tgBarChips" role="group" aria-label="텔레그램으로 함께 보낼 방"></div>
+          <button type="button" class="tg-bar-add" id="btnTgBarAdd" aria-expanded="false" aria-controls="tgBarForm">＋ 방 추가</button>
+        </div>
+        <div class="tg-bar-form" id="tgBarForm" hidden>
+          <input type="text" id="tgBarId" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="chat_id (-100…)" aria-label="추가할 방의 chat_id">
+          <input type="text" id="tgBarName" maxlength="40" autocomplete="off" placeholder="방 이름 (선택)" aria-label="추가할 방 이름">
+          <button type="button" class="tg-bar-ok" id="btnTgBarSave">추가</button>
+          <button type="button" class="tg-bar-cancel" id="btnTgBarCancel">취소</button>
+        </div>
+        <div class="tg-bar-note" id="tgBarNote" hidden></div>
         <div class="input-row">
           <textarea id="msgInput" rows="1" placeholder="비서들에게 지시를…" enterkeyhint="send"></textarea>
           <button class="send-btn" id="btnSend" type="submit" aria-label="보내기">↑</button>
@@ -742,11 +795,12 @@ body.crowded .mini-name{max-width:64px}
               <input type="text" id="tgRoomName" autocomplete="off" placeholder="방 이름 (선택)" maxlength="40" aria-label="방 이름">
               <button type="button" class="btn" id="btnAddTgRoom">추가</button>
             </div>
-            <label class="tg-room-pick">
+            <div class="tg-room-pick">
               <span>웹 대화 보낼 방</span>
-              <select id="tgRoomSelect" aria-label="웹 대화를 보낼 텔레그램 방"></select>
-            </label>
+              <div class="tg-pick-chips" id="tgRoomPick" role="group" aria-label="웹 대화를 보낼 텔레그램 방 (여러 개 선택 가능)"></div>
+            </div>
             <div class="tg-hint" id="tgRoomsHint">그룹 방을 연결하려면 방에 @hoya_BB_bot을 초대하고 /id를 쳐서 나온 번호를 위 칸에 추가하세요.</div>
+            <div class="tg-hint">여러 방을 함께 켜면 같은 대화가 그 방들로 모두 가요. 끄고 싶은 방은 칩을 다시 눌러 주세요.</div>
             <div class="tg-hint">그룹에서는 @hoya_BB_bot 을 붙이거나 봇 메시지에 답장해야 봇이 읽어요.</div>
           </div>
           <div class="note-box">
@@ -1051,7 +1105,9 @@ var DEFAULT_CFG = {
   /* 💬 연결된 텔레그램 방: 서버 ENV 기본 방 + 사용자가 추가한 방 [{ id, name }]
      — settings/main.telegramRooms 에 저장되고, 서버가 그것만 허용한다 */
   telegramRooms: [],
-  /* 웹 대화를 보낼 방(빈 값이면 기본 1:1 봇방) — 이 기기 localStorage */
+  /* 웹 대화를 보낼 방(빈 값이면 기본 1:1 봇방) — 이 기기 localStorage, 여러 개 고를 수 있다 */
+  telegramRoomIds: [''],
+  /* 예전 단일 선택값(구버전 호환) — telegramRoomIds 의 첫 번째 실제 방과 같게 유지한다 */
   telegramRoomId: ''
 };
 
@@ -1172,12 +1228,17 @@ function loadCfg() {
   }
   /* 웹 → 텔레그램 알림은 기본 켜짐(이 기기 localStorage 에만 저장) */
   c.telegramNotify = parsed.telegramNotify === undefined ? true : !!parsed.telegramNotify;
-  /* 💬 연결된 방 목록(계정 동기화) + 이 기기에서 고른 발신 방(localStorage) */
+  /* 💬 연결된 방 목록(계정 동기화) + 이 기기에서 고른 발신 방들(localStorage, 다중 선택) */
   c.telegramRooms = normTgRooms(parsed.telegramRooms);
-  c.telegramRoomId = String(parsed.telegramRoomId || '').trim();
-  if (c.telegramRoomId && !c.telegramRooms.some(function (r) { return r.id === c.telegramRoomId; })) {
-    c.telegramRoomId = '';
+  if (Array.isArray(parsed.telegramRoomIds)) {
+    c.telegramRoomIds = normTgSel(parsed.telegramRoomIds);
+  } else {
+    /* 예전 단일 선택(telegramRoomId)이 남아 있으면 그 방 하나를 선택 상태로 옮긴다 */
+    var legacyPick = String(parsed.telegramRoomId || '').trim();
+    c.telegramRoomIds = /^-?\d{3,}$/.test(legacyPick) ? [legacyPick] : [''];
   }
+  pruneTgSelection(c);
+  c.telegramRoomId = c.telegramRoomIds.filter(Boolean)[0] || '';
   return c;
 }
 function loadShelves() {
@@ -1316,6 +1377,8 @@ function applyAgents() {
 /* ---------------- DOM ---------------- */
 var canvas, ctx, wrap;
 var chatLog, input, toastWrap;
+/* 동기화로 대화를 처음 불러온 순간인지 — 그때만 맨 아래로 확실히 내린다(그 뒤엔 읽던 위치 유지) */
+var chatScrollInit = false;
 var ui = { w: 0, h: 0, scale: 1, offX: 0, offY: 0, dpr: 1 };
 
 /* ---------------- chat ---------------- */
@@ -1419,6 +1482,23 @@ function scrollChat(force) {
   if (force || near) {
     chatLog.scrollTop = chatLog.scrollHeight;
   }
+}
+
+/* 맨 아래(최신 대화)로 내린다.
+   첫 진입·새로고침·동기화로 대화를 다시 그린 직후에는 레이아웃·글꼴 높이가 나중에 정해져서
+   한 번만 내리면 중간에서 멈출 수 있다 → 다음 프레임과 잠깐 뒤에 한 번 더 맞춰 준다 */
+function scrollChatToBottom() {
+  if (!chatLog) return;
+  var apply = function () {
+    if (!chatLog) return;
+    chatLog.scrollTop = chatLog.scrollHeight;
+  };
+  apply();
+  if (window.requestAnimationFrame) {
+    requestAnimationFrame(function () { apply(); requestAnimationFrame(apply); });
+  }
+  setTimeout(apply, 120);
+  setTimeout(apply, 400);
 }
 
 function refreshNamesInChat() {
@@ -1588,6 +1668,8 @@ function toggleSyncKeys(on) {
    텔레그램에서 온 메시지를 화면에 그리는 경로(rebuildChat)는 여기를 부르지 않는다 → 무한 루프 없음. */
 var TG_NOTIFY_URL = 'https://telegram-bridge-ashy.vercel.app/api/notify';
 var TG = { last: null, lastToastAt: 0, queue: Promise.resolve() };
+/* 서버의 중복 판단 창(4초)보다 조금 길게 — 같은 문장을 다음 방으로 다시 보낼 때의 간격 */
+var TG_RETRY_GAP_MS = 4200;
 
 function tgNotifyReady() {
   return cfg.telegramNotify !== false && SYNC.on && SYNC.api &&
@@ -1624,49 +1706,96 @@ function tgStatus(state, msg) {
   }
 }
 
+function tgPostRoom(item, chatId, token) {
+  var opts = {
+    method: 'POST',
+    mode: 'cors',
+    keepalive: true,
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+    body: JSON.stringify({
+      kind: item.kind,
+      senderName: item.name || '',
+      senderEmoji: item.emoji || '',
+      text: item.text,
+      /* 고른 방(빈 값이면 서버 기본 방). 서버가 등록된 방인지 확인한다 */
+      chatId: chatId || ''
+    })
+  };
+  var ctrl = null, timer = null;
+  if (window.AbortController) {
+    ctrl = new AbortController();
+    opts.signal = ctrl.signal;
+    timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 12000);
+  }
+  return fetch(TG_NOTIFY_URL, opts).then(function (res) {
+    if (timer) clearTimeout(timer);
+    return res.json().catch(function () { return null; }).then(function (data) {
+      if (res.ok && data && data.ok) {
+        bumpUsage('notify');
+        return { ok: true, duplicate: !!data.duplicate, why: '' };
+      }
+      var why = (data && (data.error || data.detail)) || ('HTTP ' + res.status);
+      return { ok: false, duplicate: false, why: String(why).slice(0, 40) };
+    });
+  }, function () {
+    if (timer) clearTimeout(timer);
+    return { ok: false, duplicate: false, why: '서버에 닿지 못했어요' };
+  });
+}
+
+function tgDelay(ms) {
+  return new Promise(function (resolve) { setTimeout(resolve, ms); });
+}
+
+/* 고른 방들로 보낸다(여러 방 동시 전송).
+   서버는 같은 글자를 4초 안에 또 받으면 '중복'으로 보고 건너뛰므로(재전송·도배 방지),
+   같은 문장을 여러 방에 보낼 때 한 방이 duplicate 로 돌아오면 4.2초 간격으로 한 방씩 다시 보낸다.
+   방이 하나뿐이거나 서버가 방별로 판단하면 기다림 없이 바로 간다. */
 function tgPost(item) {
   if (!SYNC.api || typeof SYNC.api.getIdToken !== 'function') {
     tgStatus('err', '동기화 로그인이 필요해요');
     return Promise.resolve();
   }
+  var rooms = tgActiveRooms();
+  if (!rooms.length) { tgBlocked(); return Promise.resolve(); }
+  var sent = 0, failed = [];
   return Promise.resolve()
     .then(function () { return SYNC.api.getIdToken(); })
     .then(function (token) {
       if (!token) { tgStatus('err', '로그인 토큰을 가져오지 못했어요'); return; }
-      var opts = {
-        method: 'POST',
-        mode: 'cors',
-        keepalive: true,
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-        body: JSON.stringify({
-          kind: item.kind,
-          senderName: item.name || '',
-          senderEmoji: item.emoji || '',
-          text: item.text,
-          /* 고른 방(빈 값이면 서버 기본 방). 서버가 등록된 방인지 확인한다 */
-          chatId: cfg.telegramRoomId || ''
-        })
-      };
-      var ctrl = null, timer = null;
-      if (window.AbortController) {
-        ctrl = new AbortController();
-        opts.signal = ctrl.signal;
-        timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 12000);
-      }
-      return fetch(TG_NOTIFY_URL, opts).then(function (res) {
-        if (timer) clearTimeout(timer);
-        return res.json().catch(function () { return null; }).then(function (data) {
-          if (res.ok && data && data.ok) {
-            bumpUsage('notify');
-            tgStatus('ok', data.duplicate ? '이미 보낸 메시지라 건너뛰었어요' : '텔레그램으로 보냈어요');
-          } else {
-            var why = (data && (data.error || data.detail)) || ('HTTP ' + res.status);
-            tgStatus('err', '텔레그램 전송 실패(' + String(why).slice(0, 40) + ')');
-          }
+      var jobs = rooms.map(function (chatId) { return tgPostRoom(item, chatId, token); });
+      var settle = Promise.allSettled
+        ? Promise.allSettled(jobs)
+        : Promise.all(jobs.map(function (p) {
+          return p.then(function (v) { return { status: 'fulfilled', value: v }; },
+            function () { return { status: 'rejected' }; });
+        }));
+      return settle.then(function (results) {
+        var retry = [];
+        results.forEach(function (r, i) {
+          var v = r && r.status === 'fulfilled' ? r.value : { ok: false, why: '전송 오류' };
+          if (v.ok && !v.duplicate) { sent++; return; }
+          if (v.duplicate) { retry.push(rooms[i]); return; }
+          failed.push(v.why || '전송 실패');
         });
-      }, function () {
-        if (timer) clearTimeout(timer);
-        tgStatus('err', '텔레그램 서버에 닿지 못했어요');
+        return retry.reduce(function (chain, chatId) {
+          return chain.then(function () {
+            return tgDelay(TG_RETRY_GAP_MS).then(function () {
+              return tgPostRoom(item, chatId, token);
+            }).then(function (res) {
+              if (res.ok && !res.duplicate) sent++;
+              else failed.push(res.why || '중복으로 건너뜀');
+            });
+          });
+        }, Promise.resolve());
+      }).then(function () {
+        if (!failed.length) {
+          tgStatus('ok', sent > 1 ? '텔레그램 ' + sent + '곳으로 보냈어요' : '텔레그램으로 보냈어요');
+          return;
+        }
+        tgStatus('err', sent
+          ? sent + '곳은 보냈고 ' + failed.length + '곳은 실패(' + failed[0] + ')'
+          : '텔레그램 전송 실패(' + failed[0] + ')');
       });
     })
     .catch(function (e) {
@@ -1675,10 +1804,20 @@ function tgPost(item) {
     });
 }
 
+/* 고른 방이 하나도 없을 때: 보내지 않고 바로 안내만 한다 */
+function tgBlocked() {
+  renderTgBar();
+  if (Date.now() - TG.lastToastAt > 20000) {
+    TG.lastToastAt = Date.now();
+    toast('📲 텔레그램으로 보낼 방을 하나 이상 골라 주세요');
+  }
+}
+
 function tgNotify(kind, name, text, emoji) {
   if (!tgNotifyReady()) return;
   var body = String(text == null ? '' : text);
   if (!body.trim()) return;
+  if (!tgActiveRooms().length) { tgBlocked(); return; }
   if (body.length > 3400) body = body.slice(0, 3400) + ' …';
   var item = { kind: kind, name: name || '', emoji: emoji || '', text: body };
   /* 여러 비서가 동시에 답해도 순서대로 하나씩(도배·한도 초과 방지) */
@@ -1716,6 +1855,47 @@ function normTgRooms(input) {
     out.push({ id: id, name: String((isObj && raw.name) || '').trim().slice(0, 40) });
   });
   return out;
+}
+
+/* 고른 방 목록을 다듬는다(빈 문자열 = 서버 기본 1:1 봇방, 중복 제거) */
+function normTgSel(input) {
+  var out = [], seen = {};
+  if (typeof input === 'string') input = [input];
+  if (!input || typeof input.length !== 'number') return out;
+  Array.prototype.slice.call(input, 0, 30).forEach(function (raw) {
+    var id = String(raw == null ? '' : raw).trim();
+    if (id && !/^-?\d{3,}$/.test(id)) return;
+    if (seen[id]) return;
+    seen[id] = true;
+    out.push(id);
+  });
+  return out;
+}
+
+/* 목록에서 사라진 방은 선택에서도 뺀다. 고른 게 전부 사라졌으면 기본 1:1로 돌아간다 */
+function pruneTgSelection(target) {
+  var obj = target || cfg;
+  var rooms = obj.telegramRooms || [];
+  var pick = normTgSel(obj.telegramRoomIds);
+  var kept = pick.filter(function (id) {
+    return id === '' || rooms.some(function (r) { return r.id === id; });
+  });
+  obj.telegramRoomIds = (pick.length && !kept.length) ? [''] : kept;
+  return obj.telegramRoomIds;
+}
+
+/* 지금 실제로 보낼 수 있는 방들(등록 목록에서 빠진 방은 제외). 비어 있으면 보내지 않는다 */
+function tgActiveRooms() {
+  var rooms = cfg.telegramRooms || [];
+  return normTgSel(cfg.telegramRoomIds).filter(function (id) {
+    return id === '' || rooms.some(function (r) { return r.id === id; });
+  });
+}
+
+function tgActiveRoomLabels() {
+  return tgActiveRooms().map(function (id) {
+    return id ? (tgRoomName(id) || id) : '기본 1:1 봇방';
+  });
 }
 
 function tgRoomName(id) {
@@ -1781,36 +1961,94 @@ function renderTgRooms() {
 
   var cnt = $('#tgRoomsCount');
   if (cnt) cnt.textContent = rooms.length + '개';
-  renderTgRoomSelect();
+  renderTgRoomPick();
+  renderTgBar();
 }
 
-function renderTgRoomSelect() {
-  var sel = $('#tgRoomSelect');
-  if (!sel) return;
-  var rooms = cfg.telegramRooms || [];
-  var want = cfg.telegramRoomId || '';
-  if (want && !rooms.some(function (r) { return r.id === want; })) {
-    want = '';
-    cfg.telegramRoomId = '';
-  }
-  sel.innerHTML = '';
-  var base = document.createElement('option');
-  base.value = '';
-  base.textContent = '기본 1:1 봇방';
-  sel.appendChild(base);
-  rooms.forEach(function (r) {
-    var o = document.createElement('option');
-    o.value = r.id;
-    o.textContent = (r.name || ('방 ' + r.id)) + ' · ' + r.id;
-    sel.appendChild(o);
+/* 방 하나를 켜고/끄는 칩 — 설정 모달과 비서창 바가 똑같은 모양·상태를 쓴다 */
+function tgChip(id, label) {
+  var on = normTgSel(cfg.telegramRoomIds).indexOf(id) !== -1;
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'tg-chip' + (on ? ' on' : '');
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  var ck = document.createElement('span');
+  ck.className = 'ck';
+  ck.textContent = on ? '✓' : '';
+  var nm = document.createElement('span');
+  nm.className = 'nm';
+  nm.textContent = label;
+  b.appendChild(ck);
+  b.appendChild(nm);
+  b.title = (id ? label + ' · ' + id : '서버 기본 1:1 봇방') + ' — 눌러서 켜고 끄기';
+  b.addEventListener('click', function () { toggleTgRoomSel(id); });
+  return b;
+}
+
+/* 설정 모달의 “웹 대화 보낼 방” */
+function renderTgRoomPick() {
+  var box = $('#tgRoomPick');
+  if (!box) return;
+  box.innerHTML = '';
+  box.appendChild(tgChip('', '기본 1:1'));
+  (cfg.telegramRooms || []).forEach(function (r) {
+    box.appendChild(tgChip(r.id, r.name || ('방 ' + r.id)));
   });
-  sel.value = want;
 
   var hint = $('#tgRoomsHint');
   if (hint) {
+    var picked = tgActiveRoomLabels();
     hint.textContent = '그룹 방을 연결하려면 방에 @hoya_BB_bot을 초대하고 /id를 쳐서 나온 번호를 위 칸에 추가하세요.' +
-      (want ? ' 지금은 「' + (tgRoomName(want) || want) + '」 방으로 보내요.' : '');
+      (picked.length ? ' 지금은 ' + picked.join(' · ') + ' 으로 보내요.' : ' 보낼 방이 하나도 안 켜져 있어서 텔레그램으로는 안 보내요.');
   }
+}
+
+/* 비서창(입력창 바로 위) 텔레그램 방 바 — 칩을 켜고 끄면 바로 저장된다 */
+function renderTgBar() {
+  var bar = $('#tgBar'), chips = $('#tgBarChips'), note = $('#tgBarNote');
+  if (!bar || !chips) return;
+  chips.innerHTML = '';
+  chips.appendChild(tgChip('', '기본 1:1'));
+  (cfg.telegramRooms || []).forEach(function (r) {
+    chips.appendChild(tgChip(r.id, r.name || ('방 ' + r.id)));
+  });
+
+  var active = tgActiveRooms();
+  var warn = false, msg = '';
+  if (cfg.telegramNotify === false) {
+    msg = '텔레그램 보내기가 꺼져 있어요 · ⚙️ 설정에서 켜면 고른 방으로도 가요';
+  } else if (!active.length) {
+    warn = true;
+    msg = '방을 하나 이상 골라야 텔레그램으로 보내요';
+  } else if (!SYNC.on) {
+    msg = '구글 로그인하면 고른 방으로도 보내요';
+  } else if (active.length > 1) {
+    msg = active.length + '개 방으로 함께 보내요';
+  }
+  if (note) {
+    note.textContent = msg;
+    note.className = 'tg-bar-note' + (warn ? ' warn' : '');
+    note.hidden = !msg;
+  }
+}
+
+/* 방 선택을 토글하고 이 기기에 저장한다(계정 동기화 대상 아님 — 기기별 선택) */
+function toggleTgRoomSel(id) {
+  var sel = normTgSel(cfg.telegramRoomIds);
+  var at = sel.indexOf(id);
+  if (at === -1) sel.push(id);
+  else sel.splice(at, 1);
+  cfg.telegramRoomIds = sel;
+  saveTgSelection();
+}
+
+function saveTgSelection() {
+  cfg.telegramRoomIds = normTgSel(cfg.telegramRoomIds);
+  /* 구버전·다른 코드가 보는 단일 값도 맞춰 둔다 */
+  cfg.telegramRoomId = cfg.telegramRoomIds.filter(Boolean)[0] || '';
+  safeSet(CFG_KEY, JSON.stringify(cfg));
+  renderTgBar();
+  renderTgRoomPick();
 }
 
 function saveTgRooms() {
@@ -1824,46 +2062,48 @@ function saveTgRooms() {
   renderTgHint();
 }
 
-function addTgRoom() {
-  var idEl = $('#tgRoomId'), nameEl = $('#tgRoomName');
-  if (!idEl) return;
-  var raw = String(idEl.value || '').trim().replace(/^chat[_\s]?id\s*[:：]?\s*/i, '').replace(/\s+/g, '');
+/* 방 추가(설정 모달·비서창 바 공통). 성공하면 { id, name }, 실패하면 null */
+function tgAddRoom(idValue, nameValue) {
+  var raw = String(idValue || '').trim().replace(/^chat[_\s]?id\s*[:：]?\s*/i, '').replace(/\s+/g, '');
   if (!/^-?\d{3,}$/.test(raw)) {
     toast('chat_id 는 숫자예요. 그룹 방에서 /id 를 쳐서 나온 번호를 넣어 주세요');
-    return;
+    return null;
   }
   if ((cfg.telegramRooms || []).some(function (r) { return r.id === raw; })) {
     toast('이미 추가된 방이에요');
-    return;
+    return null;
   }
   if ((cfg.telegramRooms || []).length >= 20) {
     toast('방은 20개까지 연결할 수 있어요');
-    return;
+    return null;
   }
-  var name = String((nameEl && nameEl.value) || '').trim().slice(0, 40) || ('방 ' + ((cfg.telegramRooms || []).length + 1));
+  var name = String(nameValue || '').trim().slice(0, 40) || ('방 ' + ((cfg.telegramRooms || []).length + 1));
   cfg.telegramRooms = (cfg.telegramRooms || []).concat([{ id: raw, name: name }]);
+  /* 방금 추가한 방은 바로 보낼 방으로도 켜 둔다 */
+  cfg.telegramRoomIds = normTgSel((cfg.telegramRoomIds || []).concat([raw]));
+  saveTgRooms();
+  toast('💬 「' + name + '」 방을 연결하고 보낼 방으로 켰어요');
+  return { id: raw, name: name };
+}
+
+function addTgRoom() {
+  var idEl = $('#tgRoomId'), nameEl = $('#tgRoomName');
+  if (!idEl) return;
+  var added = tgAddRoom(idEl.value, nameEl && nameEl.value);
+  if (!added) return;
   idEl.value = '';
   if (nameEl) nameEl.value = '';
-  saveTgRooms();
-  toast('💬 「' + name + '」 방을 연결했어요');
 }
 
 function removeTgRoom(id) {
   var rooms = [];
   (cfg.telegramRooms || []).forEach(function (r) { if (r.id !== id) rooms.push(r); });
   cfg.telegramRooms = rooms;
-  if (cfg.telegramRoomId === id) cfg.telegramRoomId = '';
+  cfg.telegramRoomIds = normTgSel(cfg.telegramRoomIds).filter(function (x) { return x !== id; });
+  pruneTgSelection();
+  saveTgSelection();
   saveTgRooms();
   toast('이 방 연결을 목록에서 뺐어요. 이제 그 방에는 답하지 않아요');
-}
-
-function pickTgRoom(id) {
-  cfg.telegramRoomId = String(id || '').trim();
-  safeSet(CFG_KEY, JSON.stringify(cfg));
-  renderTgRoomSelect();
-  toast(cfg.telegramRoomId
-    ? '💬 웹 대화를 「' + (tgRoomName(cfg.telegramRoomId) || cfg.telegramRoomId) + '」 방으로 보낼게요'
-    : '💬 웹 대화를 기본 1:1 봇방으로 보낼게요');
 }
 
 /* --- 📊 무료 한도·사용량 ----------------------------------------------------
@@ -2089,6 +2329,7 @@ function startSession(user) {
       toast('☁️ ' + (user.email || '내 계정') + '로 실시간 동기화를 켰어요');
       addMsg('system', '☁️ 구글 계정(' + (user.email || '') + ')으로 연결됐어요. 채팅·책꽂이·비서 설정이 폰과 PC에 실시간으로 맞춰져요.');
     }
+    scrollChatToBottom();
   }).catch(function (err) {
     SYNC.applying = false;
     console.warn('[sync] 초기 동기화 실패', err);
@@ -2226,9 +2467,8 @@ function applyRemoteSettings(data) {
   applyCfg();
   /* 💬 연결된 텔레그램 방 목록도 서버 값으로 맞춘다 */
   cfg.telegramRooms = normTgRooms(data.telegramRooms);
-  if (cfg.telegramRoomId && !cfg.telegramRooms.some(function (r) { return r.id === cfg.telegramRoomId; })) {
-    cfg.telegramRoomId = '';
-  }
+  pruneTgSelection();
+  cfg.telegramRoomId = normTgSel(cfg.telegramRoomIds).filter(Boolean)[0] || '';
   safeSet(CFG_KEY, JSON.stringify(cfg));
   renderTgRooms();
   /* 설정 창이 열려 있으면 지금 편집 중인 내용을 덮지 않는다 */
@@ -2326,7 +2566,13 @@ function rebuildChat(list) {
   messages = merged;
   chatLog.innerHTML = '';
   messages.forEach(function (m) { chatLog.appendChild(buildMsgEl(m)); });
-  scrollChat(false);
+  if (!chatScrollInit) {
+    /* 첫 동기화 로드: 새로고침해도 늘 최신 대화부터 보이게 */
+    chatScrollInit = true;
+    scrollChatToBottom();
+  } else {
+    scrollChat(false);
+  }
   SYNC.applying = false;
   SYNC.lastSync = Date.now();
 }
@@ -2499,6 +2745,9 @@ function applyCfg() {
   renderMeetingSub();
   var cnt = $('#agentCount');
   if (cnt) cnt.textContent = cfg.agents.length;
+  /* 📲 텔레그램 방 바도 지금 설정으로 그려 둔다(로그인 전·후 모두) */
+  renderTgBar();
+  renderTgRoomPick();
 }
 
 function renderMeetingSub() {
@@ -3056,6 +3305,42 @@ function burstAtShelf() {
 }
 
 /* ---------------- settings wiring ---------------- */
+/* 📲 비서창 텔레그램 방 바: ＋ 방 추가 인라인 폼 */
+function wireTgBar() {
+  var addBtn = $('#btnTgBarAdd'), form = $('#tgBarForm');
+  if (!addBtn || !form) return;
+  var setForm = function (open) {
+    form.hidden = !open;
+    addBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+      var el = $('#tgBarId');
+      if (el) setTimeout(function () { try { el.focus(); } catch (e) {} }, 40);
+    } else {
+      var idEl = $('#tgBarId'), nameEl = $('#tgBarName');
+      if (idEl) idEl.value = '';
+      if (nameEl) nameEl.value = '';
+    }
+  };
+  addBtn.addEventListener('click', function () { setForm(form.hidden); });
+  if ($('#btnTgBarCancel')) $('#btnTgBarCancel').addEventListener('click', function () { setForm(false); });
+  var save = function () {
+    var idEl = $('#tgBarId'), nameEl = $('#tgBarName');
+    var added = tgAddRoom(idEl && idEl.value, nameEl && nameEl.value);
+    if (added) setForm(false);
+  };
+  if ($('#btnTgBarSave')) $('#btnTgBarSave').addEventListener('click', save);
+  ['#tgBarId', '#tgBarName'].forEach(function (sel) {
+    var el = $(sel);
+    if (!el) return;
+    el.addEventListener('keydown', function (e) {
+      /* 이 칸의 Enter 가 채팅 전송으로 새지 않게 한다 */
+      if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); save(); }
+      else if (e.key === 'Escape') { e.preventDefault(); setForm(false); }
+    });
+  });
+  renderTgBar();
+}
+
 function wireSettings() {
   $('#btnSettings').addEventListener('click', openSettings);
   $('#modeChip').addEventListener('click', openSettings);
@@ -3083,9 +3368,7 @@ function wireSettings() {
       if (e.key === 'Enter') { e.preventDefault(); addTgRoom(); }
     });
   }
-  if ($('#tgRoomSelect')) {
-    $('#tgRoomSelect').addEventListener('change', function () { pickTgRoom(this.value); });
-  }
+  wireTgBar();
   if ($('#optSyncKeys')) {
     $('#optSyncKeys').addEventListener('change', function () { toggleSyncKeys(this.checked); });
     if ($('#optTgNotify')) {
@@ -3299,6 +3582,8 @@ function boot() {
     runtimeAgents().forEach(function (a) { updateAgentChip(a); });
   }, 420);
   setInterval(idleChatter, 17000);
+  /* 다시 들어왔을 때(진입·새로고침) 맨 마지막 대화부터 보이게 */
+  scrollChatToBottom();
 }
 
 /* placeholder — real implementations continue below */
