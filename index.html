@@ -1513,8 +1513,8 @@ var SEAT_ANCHORS = {
     wp(.648, .636), wp(.300, .768), wp(.520, .762)
   ],
   cafe: [
-    wp(.648, .798), wp(.735, .826), wp(.792, .778),
-    wp(.688, .738), wp(.565, .790), wp(.782, .698)
+    wp(.628, .802), wp(.706, .848), wp(.778, .812),
+    wp(.672, .742), wp(.560, .792), wp(.786, .712)
   ],
   meeting: [
     wp(.136, .402), wp(.152, .330), wp(.232, .302),
@@ -5141,7 +5141,7 @@ function drawAgentWorld(a, t) {
 
   shadowEllipse(x, y + 1.5, moving ? 16 : 14.5, 5.2, 0.17);
 
-  var CS = 0.95;
+  var CS = 1.15;
   ctx.save();
   ctx.translate(x, y - bounce);
   ctx.scale(CS * (a.facing < 0 ? -1 : 1), CS);
