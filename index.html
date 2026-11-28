@@ -1273,6 +1273,8 @@ function initialPull() {
     if (!cfg.syncKeys) return;
     return api.getKeys().then(function (k) {
       if (k && k.keys) applyRemoteKeys(k.keys);
+    }).catch(function (e) {
+      console.warn('[sync] 키 동기화는 건너뜀', e);
     });
   });
 }
