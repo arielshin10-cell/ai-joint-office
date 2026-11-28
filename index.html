@@ -282,12 +282,65 @@ input,textarea,select{font-family:inherit;color:inherit}
 .action-btn.meeting:hover{background:#FFE9F0}
 .action-btn.cafe{border-color:#F2DDA8;box-shadow:0 3px 0 #F2DDA8;background:linear-gradient(160deg,#FFF7DE,#FFEFC2);color:#8A6516}
 .action-btn.shelf{border-color:#D6CBF6;box-shadow:0 3px 0 #D6CBF6;background:linear-gradient(160deg,#F4EFFF,#E9E1FF);color:#63519C}
+.action-btn.status{border-color:#CFE3F7;box-shadow:0 3px 0 #CFE3F7;background:linear-gradient(160deg,#F1F8FF,#E1EEFF);color:#3C6391}
+.action-btn.status:hover{background:#E9F3FF}
 .action-btn:disabled{opacity:.5;cursor:default;transform:none;box-shadow:0 3px 0 var(--line)}
 .action-spacer{flex:1}
 .action-note{font-size:10.5px;font-weight:700;color:var(--ink-faint);padding-right:4px;white-space:nowrap}
 .count-badge{
   display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;
   border-radius:999px;background:#fff;color:#63519C;font-size:10.5px;font-weight:900;border:1.5px solid #D6CBF6;
+}
+.count-badge.demo{background:#FFF6DE;border-color:#EFD79E;color:#8A6516}
+.count-badge.live{background:#E7FAF1;border-color:#BFE7D3;color:#2E7D5B}
+
+/* ---------- 📊 상태창 ---------- */
+.status-sum{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:13px}
+.sum-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:900;padding:6px 11px;border-radius:999px;border:1.5px solid var(--line);background:#fff}
+.sum-pill.demo{background:#FFF8E4;border-color:#EFD9A6;color:#8A6516}
+.sum-pill.live{background:#EAFBF3;border-color:#BFE7D3;color:#2E7D5B}
+.sum-pill.count{background:#F5F8FF;border-color:#D6E4F7;color:#3C6391}
+.sum-note{font-size:10.5px;font-weight:700;color:var(--ink-faint)}
+.status-list{display:flex;flex-direction:column;gap:10px}
+.status-card{
+  display:flex;gap:11px;align-items:flex-start;
+  border:1.5px solid var(--line-soft);border-radius:18px;padding:11px 12px;
+  background:linear-gradient(160deg,#FFFDF8,#FFF7EC);
+}
+.status-card.demo{background:linear-gradient(160deg,#FFFCF0,#FFF5DC);border-color:#F0DFB8}
+.status-card.live{background:linear-gradient(160deg,#F8FFFC,#ECFBF4);border-color:#CFEEDF}
+.status-ava{
+  position:relative;width:40px;height:40px;flex:none;border-radius:50%;
+  display:grid;place-items:center;font-size:20px;border:2px solid #fff;
+  box-shadow:0 0 0 2px var(--line-soft);background:#fff;
+}
+.status-ava .status-dot{
+  position:absolute;right:-2px;bottom:-2px;width:13px;height:13px;border-radius:50%;
+  border:2px solid #fff;background:#D9A441;
+}
+.status-ava .status-dot.live{background:#6AC79A}
+.status-main{flex:1;min-width:0}
+.status-top{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.status-top b{font-size:13px;font-weight:900}
+.status-model{font-size:9.5px;font-weight:800;color:#A38F79;background:#F7EDDD;padding:2px 6px;border-radius:6px;word-break:break-all}
+.status-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.s-tag{
+  font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px;
+  border:1.5px solid var(--line-soft);background:#fff;color:var(--ink-soft);
+}
+.s-tag.mode{background:#FFF6DE;border-color:#EFDCA8;color:#8A6516}
+.s-tag.mode.live{background:#EAFBF3;border-color:#BFE7D3;color:#2E7D5B}
+.status-meta{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:7px;font-size:10px;font-weight:700;color:var(--ink-faint);line-height:1.5}
+.status-empty{padding:22px 12px;text-align:center;font-size:11.5px;font-weight:700;color:var(--ink-faint);line-height:1.7}
+.status-note{
+  margin-top:13px;font-size:10.5px;font-weight:600;color:#8A6F56;line-height:1.6;
+  background:#FFF8E9;border:1.5px dashed #EED9B8;border-radius:12px;padding:9px 11px;
+}
+.status-foot-note{font-size:10px;font-weight:700;color:var(--ink-faint);line-height:1.5}
+@media (max-width:420px){
+  .status-model{font-size:9px}
+  .s-tag{font-size:10px;padding:3px 8px}
+  .status-ava{width:36px;height:36px;font-size:18px}
 }
 
 /* ---------- chat ---------- */
@@ -318,6 +371,7 @@ input,textarea,select{font-family:inherit;color:inherit}
 .mini-status i.on{background:#6AC79A}
 .mini-status i.busy{background:#F0B84A}
 .mini-status i.away{background:#B6A5EF}
+.mini-status i.demo{background:#D9A441}
 .live-dot{
   flex:none;display:flex;align-items:center;gap:5px;font-size:10px;font-weight:800;color:#4E9C78;
   background:rgba(255,255,255,.7);padding:5px 9px;border-radius:999px;border:1.5px solid #DFF2E8;
@@ -730,6 +784,7 @@ body.crowded .mini-name{max-width:64px}
         <button type="button" class="action-btn meeting" id="btnMeeting">📣 회의 소집</button>
         <button type="button" class="action-btn cafe" id="btnCafe">☕ 카페 휴식</button>
         <button type="button" class="action-btn shelf" id="btnShelf">📚 자료실 <span class="count-badge" id="shelfCount">0</span></button>
+        <button type="button" class="action-btn status" id="btnStatus" title="비서별 모드·위치·사유 보기">📊 상태창 <span class="count-badge demo" id="statusBadge">2</span></button>
         <span class="action-spacer"></span>
         <span class="action-note" id="actionNote">비서들이 알아서 움직여요 🐾</span>
       </div>
@@ -940,6 +995,32 @@ body.crowded .mini-name{max-width:64px}
   </div>
 </div>
 
+<!-- ============ 📊 상태창 모달 ============ -->
+<div class="modal" id="statusModal" role="dialog" aria-modal="true" aria-labelledby="statusTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div>
+        <h2 id="statusTitle">📊 비서 상태창</h2>
+        <p class="sub" id="statusSub">누가 어디서 어떤 모드로 일하는지 한눈에 봐요</p>
+      </div>
+      <button type="button" class="close-btn" data-close="statusModal" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="status-sum" id="statusSummary"></div>
+      <div class="status-list" id="statusList"></div>
+      <div class="status-note">
+        <b>🎬 데모 모드</b>인 비서는 휴게실(셀프 카페)에서 쉬어요. 실제 API 호출이 성공하면 스스로 업무 데스크로 돌아옵니다.
+        <br>키가 없거나 호출이 실패(429·401·403·연결 오류)하면 데모로 바뀌고, 그 사유를 위에 그대로 보여줘요.
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button type="button" class="btn" id="btnStatusRefresh">🔄 화면 새로고침</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" data-close="statusModal">닫기</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
 <script>
@@ -982,7 +1063,7 @@ function debounce(fn, wait) {
 var W = 900, H = 740;
 var ZONES = {
   desk:    { x: 52,  y: 92,  w: 368, h: 258, label: '업무 데스크', emoji: '💻', tint: '#FFF0F4' },
-  cafe:    { x: 480, y: 92,  w: 368, h: 258, label: '셀프 카페',   emoji: '☕', tint: '#FFF7E0' },
+  cafe:    { x: 480, y: 92,  w: 368, h: 258, label: '셀프 카페 · 휴게실',   emoji: '☕', tint: '#FFF7E0' },
   meeting: { x: 52,  y: 382, w: 368, h: 330, label: '회의실',     emoji: '📝', tint: '#EAF8F1' },
   shelf:   { x: 480, y: 382, w: 368, h: 330, label: '자료 책꽂이', emoji: '📚', tint: '#F1EDFF' }
 };
@@ -1351,9 +1432,10 @@ function syncRuntimeAgents() {
   });
   ids.forEach(function (id) {
     var a = agents[id];
-    if (!SEATS[a.zone] || !SEATS[a.zone][id]) a.zone = 'desk';
+    /* 자리가 사라졌으면 자기 상태에 맞는 곳(휴게실/데스크)으로 */
+    if (!SEATS[a.zone] || !SEATS[a.zone][id]) a.zone = homeZoneOf(id);
     if (a.route && a.route.length) {
-      a.route = buildRoute(a, a.destZone || 'desk');
+      a.route = buildRoute(a, a.destZone || a.zone);
     } else {
       var s = SEATS[a.zone][id];
       if (s) { a.x = s.x; a.y = s.y; }
@@ -2492,6 +2574,7 @@ function applyRemoteSettings(data) {
   safeSet(CFG_KEY, JSON.stringify(cfg));
   applyAgents();
   applyCfg();
+  refreshModesFromKeys();
   /* 💬 연결된 텔레그램 방 목록도 서버 값으로 맞춘다 */
   cfg.telegramRooms = normTgRooms(data.telegramRooms);
   /* 📲 비서별 전용 방도 함께 맞춘다(없는 방·없는 비서의 설정은 정리) */
@@ -2522,7 +2605,7 @@ function applyRemoteKeys(keys) {
     if (typeof keys[p] === 'string') cfg.keys[p] = keys[p];
   });
   safeSet(CFG_KEY, JSON.stringify(cfg));
-  updateModeChip();
+  refreshModesFromKeys();
   if ($('#settingsModal') && $('#settingsModal').classList.contains('open')) {
     if ($('#keyOpenai')) $('#keyOpenai').value = cfg.keys.openai;
     if ($('#keyAnthropic')) $('#keyAnthropic').value = cfg.keys.anthropic;
@@ -2541,7 +2624,7 @@ function applyRemoteAgentKeys(map) {
   });
   cfg.agentKeys = next;
   safeSet(CFG_KEY, JSON.stringify(cfg));
-  updateModeChip();
+  refreshModesFromKeys();
   if (draftAgentKeys) draftAgentKeys = Object.assign({}, next);
   if ($('#settingsModal') && $('#settingsModal').classList.contains('open')) {
     $$('.agent-card').forEach(function (card) {
@@ -2691,9 +2774,13 @@ function closeAllModals() {
 
 /* ---------------- agent status / header ---------------- */
 function statusOf(a) {
-  if (a.state === 'walking') return { t: '이동 중 🐾', c: 'away' };
-  if (a.state === 'coffee') return { t: '커피 타임 ☕', c: 'busy' };
+  var demo = agentMode(a.id) === 'demo';
+  if (a.state === 'walking') return { t: demo ? '☕ 휴게실로 이동 중 🐾' : '이동 중 🐾', c: 'away' };
   if (a.state === 'meeting') return { t: '회의 중 💬', c: 'busy' };
+  if (a.state === 'coffee') {
+    if (demo) return { t: a.busy ? '답변 중 ☕' : '☕ 휴게실 · 데모', c: 'demo' };
+    return { t: '커피 타임 ☕', c: 'busy' };
+  }
   if (a.state === 'working') return { t: a.busy ? '생각 중 💭' : '업무 중 💻', c: 'on' };
   if (a.state === 'reading') return { t: '자료 보는 중 📖', c: 'on' };
   return { t: '대기 중', c: '' };
@@ -2732,6 +2819,14 @@ function updateAgentChip(a) {
     dot.className = s.c;
     if (s.c === 'on' && a.busy) dot.className = 'busy';
   }
+  var c = agentCfg(a.id);
+  var info = agentModeInfo(a.id);
+  var title = agentName(a.id) +
+    ' · ' + ((c && PROVIDER_LABEL[c.provider]) || 'AI') + (c && c.model ? ' (' + c.model + ')' : '') +
+    ' · ' + info.full + ' · ' + agentLocationText(a);
+  if (el.title !== title) el.title = title;
+  el.classList.toggle('demo', info.mode === 'demo');
+  el.classList.toggle('live', info.mode === 'live');
 }
 
 /* ---------------- target selector ---------------- */
@@ -2816,21 +2911,251 @@ function agentKeySource(c) {
   return '';
 }
 function hasKey(provider) { return !!(cfg.keys[provider] && cfg.keys[provider].trim()); }
-function agentIsLive(id) { var c = agentCfg(id); return !!c && !!agentKeyOf(c); }
-function anyLive() { return cfg.agents.some(function (c) { return !!agentKeyOf(c); }); }
+
+/* ============================================================
+   🔎 비서별 라이브/데모 상태 추적
+   · 키가 없으면 → demo (사유: API 키 없음)
+   · 키가 있는데 실제 호출이 429/401/403/연결 오류로 실패하면 → demo (구체적 사유)
+   · 실제 호출이 성공하면 → live (사유: 실제 API 연결됨)
+   demo 인 비서는 2D 사무실에서 휴게실(셀프 카페)에 머물고,
+   live 가 되면 업무 데스크로 돌아온다.
+   ============================================================ */
+var API_RETRY_MS = 45000;          /* 실패 후 이만큼 지나면 다음 메시지에서 다시 시도 */
+var agentLastError = {};           /* { [id]: { code, label, reason, at } } */
+var agentCheckedAt = {};           /* { [id]: ts } 마지막으로 상태를 확인한 시각 */
+
+/* API 오류 메시지를 사유 코드로 나눈다 */
+function classifyApiError(err) {
+  var m = String((err && err.message) || err || '');
+  if (/\b429\b/.test(m) || /quota|rate limit|too many requests|한도/i.test(m))
+    return { code: '429', label: '⏳', reason: '한도 초과(429)' };
+  if (/\b401\b/.test(m)) return { code: '401', label: '🔑', reason: '키 오류(401)' };
+  if (/\b403\b/.test(m)) return { code: '403', label: '🚫', reason: '키 접근 거부(403)' };
+  if (/Failed to fetch|NetworkError|Load failed|Network request failed|CORS/i.test(m))
+    return { code: 'network', label: '🌐', reason: '연결 오류(CORS/네트워크)' };
+  if (/시간이 초과|abort/i.test(m)) return { code: 'timeout', label: '⌛', reason: '응답 시간 초과' };
+  return { code: 'error', label: '⚠️', reason: 'API 오류' };
+}
+
+function markApiFail(id, err) {
+  if (!agentCfg(id)) return;
+  var info = classifyApiError(err);
+  agentLastError[id] = { code: info.code, label: info.label, reason: info.reason, at: Date.now() };
+  agentCheckedAt[id] = Date.now();
+  refreshModeUi();
+}
+function markApiOk(id) {
+  if (!agentCfg(id)) return;
+  if (agentLastError[id]) delete agentLastError[id];
+  agentCheckedAt[id] = Date.now();
+  refreshModeUi();
+}
+
+/* 표시용 모드(마지막 확인 기준) */
+function agentMode(id) {
+  var c = agentCfg(id);
+  if (!c || !agentKeyOf(c)) return 'demo';
+  return agentLastError[id] ? 'demo' : 'live';
+}
+/* 모드의 자세한 설명 — 상태창과 칩이 함께 쓴다 */
+function agentModeInfo(id) {
+  var c = agentCfg(id);
+  var at = agentCheckedAt[id] || 0;
+  if (!c || !agentKeyOf(c)) {
+    return { mode: 'demo', key: 'nokey', label: '🎬', reason: 'API 키 없음',
+             full: '🎬 데모 모드 (API 키 없음)', short: '데모 · 키 없음', at: at };
+  }
+  var e = agentLastError[id];
+  if (e) {
+    return { mode: 'demo', key: e.code, label: e.label, reason: e.reason,
+             full: e.label + ' 데모 모드 (' + e.reason + ')', short: '데모 · ' + e.reason, at: at };
+  }
+  return { mode: 'live', key: 'live', label: '🟢', reason: '실제 API 연결됨',
+           full: '🟢 실제 API 작동 중', short: '실제 API', at: at };
+}
+function liveAgentCount() {
+  return cfg.agents.filter(function (c) { return agentMode(c.id) === 'live'; }).length;
+}
+/* 지금 실제 API로 시도해도 되는가 — 실패 직후엔 잠시 쉬었다가 다시 시도한다 */
+function agentIsLive(id) {
+  var c = agentCfg(id);
+  if (!c || !agentKeyOf(c)) return false;
+  var e = agentLastError[id];
+  if (!e) return true;
+  return (Date.now() - e.at) >= API_RETRY_MS;
+}
+function anyLive() { return liveAgentCount() > 0; }
+/* demo → 휴게실(cafe), live → 업무 데스크(desk) */
+function homeZoneOf(id) { return agentMode(id) === 'demo' ? 'cafe' : 'desk'; }
 
 function updateModeChip() {
   var chip = $('#modeChip');
   if (!chip) return;
-  if (anyLive()) {
+  var total = cfg.agents.length;
+  var live = liveAgentCount();
+  if (total > 0 && live === total) {
     chip.classList.add('live');
     chip.innerHTML = '🔑 실제 API <i></i>';
-    chip.title = '일부 비서가 실제 API로 답해요 · 눌러서 설정';
+    chip.title = '모든 비서가 실제 API로 답해요 · 눌러서 설정';
+  } else if (live > 0) {
+    chip.classList.add('live');
+    chip.innerHTML = '🔑 실제 ' + live + '/' + total + ' <i></i>';
+    chip.title = live + '명은 실제 API, ' + (total - live) + '명은 데모 모드로 휴게실에 있어요 · 눌러서 설정';
   } else {
     chip.classList.remove('live');
     chip.innerHTML = '🎬 데모 모드 <i></i>';
-    chip.title = 'API 키 없이도 모든 기능을 체험할 수 있어요 · 눌러서 설정';
+    chip.title = 'API 키 없이도 모든 기능을 체험할 수 있어요 — 지금 비서들은 휴게실에서 쉬는 중 📊 · 눌러서 설정';
   }
+}
+
+/* 하단 툴바의 상태 배지 (데모 인원수) */
+function updateStatusBadge() {
+  var el = $('#statusBadge');
+  if (!el) return;
+  var total = cfg.agents.length;
+  var live = liveAgentCount();
+  var demo = Math.max(0, total - live);
+  if (demo > 0) {
+    el.textContent = '데모 ' + demo;
+    el.className = 'count-badge demo';
+  } else {
+    el.textContent = live + '/' + total;
+    el.className = 'count-badge live';
+  }
+  var btn = $('#btnStatus');
+  if (btn) {
+    btn.title = demo > 0
+      ? '데모 ' + demo + '명은 휴게실에서 쉬고, 실제 API ' + live + '명이 일해요 · 눌러서 상태 보기'
+      : '모든 비서가 실제 API로 일하고 있어요 · 눌러서 상태 보기';
+  }
+}
+
+/* 상태가 바뀌었을 때 화면을 한 번에 맞춘다 */
+function refreshModeUi() {
+  updateModeChip();
+  updateStatusBadge();
+  if (statusPanelOpen()) renderStatusPanel();
+  syncAutoZones(true);
+}
+
+/* 키를 새로 넣거나 모두 지운 직후: 키 있는 비서는 live(호출 전), 없는 비서는 demo */
+function initAgentModes(animate) {
+  agentLastError = {};
+  agentCheckedAt = {};
+  var now = Date.now();
+  cfg.agents.forEach(function (c) { agentCheckedAt[c.id] = now; });
+  updateModeChip();
+  updateStatusBadge();
+  if (statusPanelOpen()) renderStatusPanel();
+  syncAutoZones(!!animate);
+}
+
+/* 키가 새로 들어오거나 없어진 직후(동기화 등) — 실패 사유는 그대로 두고 키 없음만 반영 */
+function refreshModesFromKeys() {
+  var now = Date.now();
+  cfg.agents.forEach(function (c) {
+    if (!agentKeyOf(c)) delete agentLastError[c.id];
+    if (!agentCheckedAt[c.id]) agentCheckedAt[c.id] = now;
+  });
+  updateModeChip();
+  updateStatusBadge();
+  if (statusPanelOpen()) renderStatusPanel();
+  syncAutoZones(true);
+}
+
+/* ---------------- 📊 상태창 ---------------- */
+function statusPanelOpen() {
+  var m = document.getElementById('statusModal');
+  return !!(m && m.classList.contains('open'));
+}
+
+function statusClock(ts) {
+  if (!ts) return '아직 확인 전';
+  var d = new Date(ts), now = new Date();
+  var sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  return (sameDay ? '' : (d.getMonth() + 1) + '/' + d.getDate() + ' ') + hhmm(ts);
+}
+
+function agentLocationText(a) {
+  if (!a) return '—';
+  if (a.state === 'walking') {
+    var dz = a.destZone;
+    if (dz === 'cafe') return '🚶 이동 중 → ☕ 휴게실';
+    if (dz === 'desk') return '🚶 이동 중 → 💻 업무 데스크';
+    return '🚶 이동 중';
+  }
+  if (a.zone === 'cafe') return '☕ 휴게실 (셀프 카페)';
+  if (a.zone === 'desk') return '💻 업무 데스크';
+  if (a.zone === 'meeting') return '📝 회의실';
+  if (a.zone === 'shelf') return '📚 자료 책꽂이';
+  return '—';
+}
+
+/* 이 비서의 답변이 가는 텔레그램 방 */
+function agentRoomText(id) {
+  var sel = normTgSel((cfg.agentRooms && cfg.agentRooms[id]) || []);
+  if (!sel.length) return '텔레그램 방 없음';
+  return sel.map(function (rid) {
+    return rid ? (tgRoomName(rid) || ('방 ' + rid)) : '기본 1:1';
+  }).join(' · ');
+}
+
+function renderStatusPanel() {
+  var list = $('#statusList');
+  var sum = $('#statusSummary');
+  if (!list || !sum) return;
+  var total = cfg.agents.length;
+  var live = liveAgentCount();
+  var demo = Math.max(0, total - live);
+  sum.innerHTML =
+    '<span class="sum-pill count">👥 비서 ' + total + '명</span>' +
+    '<span class="sum-pill live">🟢 실제 ' + live + '</span>' +
+    '<span class="sum-pill demo">🎬 데모 ' + demo + '</span>' +
+    '<span class="sum-note">' + (demo > 0 ? '데모 비서는 ☕ 휴게실에서 쉬는 중' : '모두 💻 업무 데스크에서 일하는 중') + '</span>';
+  var sub = $('#statusSub');
+  if (sub) sub.textContent = demo > 0
+    ? '데모 모드 ' + demo + '명은 휴게실에서, 실제 API ' + live + '명은 데스크에서 일해요'
+    : '누가 어디서 어떤 모드로 일하는지 한눈에 봐요';
+  if (!total) {
+    list.innerHTML = '<div class="status-empty">아직 등록된 비서가 없어요 🌱<br>⚙️ 설정에서 비서를 추가해 주세요.</div>';
+    return;
+  }
+  list.innerHTML = cfg.agents.map(function (c) {
+    var a = agents[c.id];
+    var th = THEMES[c.theme] || THEMES.lavender;
+    var info = agentModeInfo(c.id);
+    var mode = info.mode;
+    return '<div class="status-card ' + mode + '">' +
+      '<div class="status-ava" style="background:linear-gradient(160deg,#fff,' + th.deep + ')">' +
+        (CHARACTERS[c.char] ? CHARACTERS[c.char].emoji : '🐱') +
+        '<span class="status-dot ' + mode + '"></span>' +
+      '</div>' +
+      '<div class="status-main">' +
+        '<div class="status-top"><b>' + esc(c.name) + '</b>' +
+          '<span class="status-model">' + esc((PROVIDER_LABEL[c.provider] || 'AI') + ' · ' + c.model) + '</span>' +
+        '</div>' +
+        '<div class="status-tags">' +
+          '<span class="s-tag loc">' + esc(agentLocationText(a)) + '</span>' +
+          '<span class="s-tag mode ' + mode + '">' + esc(info.full) + '</span>' +
+        '</div>' +
+        '<div class="status-meta">' +
+          '<span>🕘 마지막 확인 ' + esc(statusClock(info.at)) + '</span>' +
+          '<span>💬 텔레그램: ' + esc(cfg.telegramNotify ? agentRoomText(c.id) : '알림 꺼짐') + '</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+var statusTick = null;
+function openStatusPanel() {
+  renderStatusPanel();
+  openModal('statusModal');
+  if (statusTick) clearInterval(statusTick);
+  statusTick = setInterval(function () {
+    if (!statusPanelOpen()) { clearInterval(statusTick); statusTick = null; return; }
+    renderStatusPanel();
+  }, 1500);
 }
 
 /* ---------------- settings ---------------- */
@@ -3181,6 +3506,8 @@ function saveSettings() {
   safeSet(CFG_KEY, JSON.stringify(cfg));
   applyAgents();
   applyCfg();
+  /* 키를 바꿨으면 상태를 다시 잡는다(키 있는 비서는 데스크로, 없는 비서는 휴게실로) */
+  initAgentModes(true);
   closeModal('settingsModal');
   draftAgents = null;
   draftAgentKeys = null;
@@ -3211,7 +3538,7 @@ function clearKeys() {
     if (eye) eye.textContent = '👁';
   });
   safeSet(CFG_KEY, JSON.stringify(cfg));
-  updateModeChip();
+  initAgentModes(true);
   if (cfg.syncKeys) pushKeys();
   toast('저장된 API 키를 모두 지웠어요 🧹');
 }
@@ -3372,7 +3699,7 @@ function sendUserMessage() {
 function sendTo(id, text) {
   var a = agents[id];
   if (!a) return;
-  ensureDesk(a).then(function (ok) {
+  ensureHome(a).then(function (ok) {
     if (ok === false) return;
     respond(a, text);
   });
@@ -3423,15 +3750,58 @@ function moveAgent(a, zone) {
   });
 }
 
-function ensureDesk(a) {
-  if (a.zone === 'desk' && !a.route.length) {
-    a.state = 'working';
+function ensureHome(a) {
+  var home = homeZoneOf(a.id);
+  if (a.zone === home && !a.route.length) {
+    a.state = zoneState(home);
     return Promise.resolve(true);
   }
-  setBubble(a, '자리로 갈게요~ 🐾', 2200);
-  return moveAgent(a, 'desk').then(function (ok) {
-    if (ok) a.state = 'working';
+  setBubble(a, home === 'cafe' ? '휴게실에서 답할게요 ☕' : '자리로 갈게요~ 🐾', 2200);
+  return moveAgent(a, home).then(function (ok) {
+    if (ok) a.state = zoneState(home);
     return ok;
+  });
+}
+
+/* 이동 애니메이션 없이 바로 그 자리에 앉힌다(첫 진입 시) */
+function snapAgentToZone(a, zone) {
+  if (!a || !SEATS[zone] || !SEATS[zone][a.id]) return;
+  if (a.resolve) { var r = a.resolve; a.resolve = null; r(false); }
+  a.route = [];
+  a.destZone = zone;
+  a.moving = false;
+  a.zone = zone;
+  a.x = SEATS[zone][a.id].x;
+  a.y = SEATS[zone][a.id].y;
+  a.state = zoneState(zone);
+  a.arrivedAt = performance.now();
+}
+
+/* 데모 ↔ 라이브가 바뀌면 각자 집(휴게실/데스크)으로 옮긴다.
+   회의·카페 휴식 중에는 건드리지 않고, 끝날 때 homeZoneOf 로 복귀한다. */
+function syncAutoZones(animate) {
+  runtimeAgents().forEach(function (a) {
+    var home = homeZoneOf(a.id);
+    /* 답변 중에는 자리를 바꾸지 않는다 — 답이 끝나면 respond 가 다시 부른다 */
+    if (a.busy) return;
+    if (a.route && a.route.length) {
+      if (a.destZone !== home && !meeting.active && !cafeBusy) {
+        a.route = buildRoute(a, home);
+        a.destZone = home;
+      }
+      return;
+    }
+    if (a.zone === home) {
+      if (!a.busy) a.state = zoneState(home);
+      return;
+    }
+    if (meeting.active || cafeBusy) return;
+    if (animate && a.zone !== 'meeting') {
+      setBubble(a, home === 'cafe' ? '휴게실에서 쉴게요 ☕' : '데스크로 복귀! 💻', 2600);
+      moveAgent(a, home);
+    } else {
+      snapAgentToZone(a, home);
+    }
   });
 }
 
@@ -3619,6 +3989,13 @@ function wireOfficeActions() {
     runCafe();
   });
   $('#btnShelf').addEventListener('click', openShelf);
+  var btnStatus = $('#btnStatus');
+  if (btnStatus) btnStatus.addEventListener('click', openStatusPanel);
+  var btnStatusRefresh = $('#btnStatusRefresh');
+  if (btnStatusRefresh) btnStatusRefresh.addEventListener('click', function () {
+    renderStatusPanel();
+    toast('상태창을 새로 그렸어요 📊');
+  });
   $('#quickChips').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('.quick-chip') : null;
     if (b) { $('#meetingTopic').value = b.textContent; }
@@ -3640,6 +4017,8 @@ function boot() {
   toastWrap = $('#toastWrap');
 
   applyAgents();
+  /* 키 유무로 각자 라이브/데모 상태를 잡고, 데모 비서는 휴게실에 앉힌다 */
+  initAgentModes(false);
   applyCfg();
   setTarget('all');
   renderShelfList();
@@ -3664,12 +4043,12 @@ function boot() {
   if (anyLive()) {
     addMsg('system', '🔑 실제 API 모드로 연결되어 있어요.');
   } else {
-    addMsg('system', '🎬 데모 모드예요. API 키 없이도 대화·회의·카페·책꽂이를 모두 체험할 수 있어요. ⚙️ 설정에서 키를 넣으면 진짜 AI가 답해요.');
+    addMsg('system', '🎬 데모 모드예요. 비서들이 지금 ☕ 휴게실(셀프 카페)에서 쉬고 있어요. API 키 없이도 대화·회의·카페·책꽂이를 모두 체험할 수 있고, ⚙️ 설정에서 키를 넣으면 진짜 AI로 답하며 데스크로 돌아와요. 📊 상태창에서 비서별 사유를 볼 수 있어요.');
   }
   if (shelves.length) {
     addMsg('system', '📚 책꽂이에 자료 ' + shelves.length + '개가 꽂혀 있어요.');
   }
-  addMsg('system', '💡 비서를 콕 누르면 대상 선택 · 📣 회의 소집 · ☕ 카페 휴식 · 📚 자료실');
+  addMsg('system', '💡 비서를 콕 누르면 대상 선택 · 📣 회의 소집 · ☕ 카페 휴식 · 📚 자료실 · 📊 상태창');
 
   runtimeAgents().forEach(function (a, i) {
     setTimeout(function () { setBubble(a, pick(['오늘도 화이팅! ✨', '준비 완료예요 🌿', '같이 힘내요! 🐾']), 3600); }, i * 900);
@@ -3694,6 +4073,7 @@ function boot() {
   setInterval(function () {
     runtimeAgents().forEach(function (a) { updateAgentChip(a); });
   }, 420);
+  setInterval(updateStatusBadge, 2000);
   setInterval(idleChatter, 17000);
   /* 다시 들어왔을 때(진입·새로고침) 맨 마지막 대화부터 보이게 */
   scrollChatToBottom();
@@ -4862,13 +5242,14 @@ function drawNameTags() {
     var p = w2s(a.x, a.y + 6);
     ctx.save();
     ctx.font = '800 9.5px "Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif';
-    var txt = agentName(id);
+    var demoMark = agentMode(id) === 'demo' && a.zone === 'cafe';
+    var txt = agentName(id) + (demoMark ? ' · ☕ 데모' : '');
     var w = ctx.measureText(txt).width + 16;
     var x = clamp(p.x - w / 2, 4, ui.w - w - 4);
     var y = clamp(p.y, 4, ui.h - 16);
-    fillRR(x, y, w, 14, 7, 'rgba(255,253,247,.86)');
-    strokeRR(x, y, w, 14, 7, 'rgba(217,185,143,.45)', 1);
-    ctx.fillStyle = '#8A6F56';
+    fillRR(x, y, w, 14, 7, demoMark ? 'rgba(255,246,222,.94)' : 'rgba(255,253,247,.86)');
+    strokeRR(x, y, w, 14, 7, demoMark ? 'rgba(233,195,120,.75)' : 'rgba(217,185,143,.45)', 1);
+    ctx.fillStyle = demoMark ? '#8A6516' : '#8A6F56';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(txt, x + w / 2, y + 7.5);
@@ -5204,11 +5585,12 @@ function runCafe() {
   }).then(function () {
     staff.forEach(function (a) { setBubble(a, '충전 완료! ✨', 2200); });
     var backMoves = staff.map(function (a, i) {
-      return sleep(i * 380).then(function () { return moveAgent(a, 'desk'); });
+      var home = homeZoneOf(a.id);
+      return sleep(i * 380).then(function () { return moveAgent(a, home); });
     });
     return Promise.all(backMoves);
   }).then(function () {
-    staff.forEach(function (a) { a.state = 'working'; });
+    staff.forEach(function (a) { a.state = zoneState(a.zone); });
     addMsg('system', '☕ 휴식 끝! 다시 자리로 돌아왔어요.');
     cafeBusy = false;
     setActionDisabled(false);
@@ -5268,14 +5650,15 @@ function runMeeting(topic) {
     }).join('\n');
     var it = addShelfItem({ title: '회의 메모 · ' + topic.slice(0, 24), content: memo, kind: 'note' });
     if (it) addMsg('system', '📌 회의 메모를 책꽂이에 꽂았어요.');
-    addMsg('system', '✅ 회의 끝! 각자 자리로 돌아갈게요.');
+    addMsg('system', '✅ 회의 끝! 각자 상태에 맞는 자리로 돌아갈게요.');
     /* 회의 결과는 텔레그램으로 보내지 않는다(비서 답변만 발송) */
     var backMoves = staff.map(function (a, i) {
-      return sleep(i * 380).then(function () { return moveAgent(a, 'desk'); });
+      var home = homeZoneOf(a.id);
+      return sleep(i * 380).then(function () { return moveAgent(a, home); });
     });
     return Promise.all(backMoves);
   }).then(function () {
-    staff.forEach(function (a) { a.state = 'working'; });
+    staff.forEach(function (a) { a.state = zoneState(a.zone); });
     meeting.active = false;
     setActionDisabled(false);
     processQueue();
@@ -5303,7 +5686,11 @@ function meetingTurns(topic) {
     setBubble(a, '💬 생각 중…', 6000);
     var wait = Promise.resolve();
     if (useLive) {
-      wait = callModel(a, meetingPrompt(topic, transcript), { meeting: true }).catch(function (err) {
+      wait = callModel(a, meetingPrompt(topic, transcript), { meeting: true }).then(function (txt) {
+        markApiOk(id);
+        return txt;
+      }).catch(function (err) {
+        markApiFail(id, err);
         addMsg('system', '⚠️ ' + agentName(id) + ' 호출 실패 — ' + String((err && err.message) || err).slice(0, 70) + ' · 데모 발언으로 진행했어요.');
         return lines[idx].text;
       });
@@ -5629,14 +6016,20 @@ function demoReply(a, text) {
 function respond(a, text) {
   if (!a) return;
   a.busy = true;
-  a.state = 'working';
+  /* 데모 비서는 휴게실(카페)에서 그대로 답한다 */
+  a.state = zoneState(a.zone || 'desk');
   setBubble(a, pick(['생각 중… 🤔', '잠깐만요 ✍️', '정리해 볼게요 ✨']), 6000);
   var pending = addMsg(a.id, '', { pending: true });
   var minDelay = sleep(rand(500, 900));
 
   var work;
   if (agentIsLive(a.id)) {
-    work = callModel(a, text).catch(function (err) {
+    work = callModel(a, text).then(function (reply) {
+      markApiOk(a.id);
+      return reply;
+    }).catch(function (err) {
+      /* 실제 호출 실패 → 사유를 남기고 데모로 폴백(휴게실로) */
+      markApiFail(a.id, err);
       return '⚠️ 실제 API 호출에 실패했어요: ' + friendlyError(err) + '\n\n데모 답변으로 대신할게요.\n\n' + demoReply(a, text);
     });
   } else {
@@ -5657,6 +6050,8 @@ function respond(a, text) {
     a.busy = false;
     setBubble(a, shortBubble(reply), 4000);
     spawnBurst(a.x, a.y - 54, 'heart', 4);
+    /* 답이 끝나면 상태에 맞는 자리로(데모 → 휴게실, 라이브 → 데스크) */
+    syncAutoZones(true);
   }).catch(function (err) {
     updateMsg(pending, '⚠️ ' + friendlyError(err), true);
     a.busy = false;
@@ -5674,6 +6069,10 @@ function idleChatter() {
       var lines = ['집중 중 💻', '음… 좋아요 ✨', '메모 정리 중 ✍️', '확인 중 🔍', '정리 완료 📋', '한 줄만 더!'];
       setBubble(a, pick(lines), 2600);
       if (Math.random() < 0.35) spawnBurst(a.x, a.y - 58, 'spark', 2);
+    } else if (a.zone === 'cafe' && agentMode(id) === 'demo' && !a.busy && !a.route.length && Math.random() < 0.32) {
+      /* 데모 모드 비서는 휴게실에서 느긋하게 */
+      var cafeLines = ['☕ 한 모금~', '데모 모드로 쉬는 중 🍃', '여기 따뜻해요 ☕', '충전 중이에요 ✨', '데모라서 휴게실에 있어요 🌿'];
+      setBubble(a, pick(cafeLines), 2800);
     }
   });
 }
