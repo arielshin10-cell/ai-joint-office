@@ -977,7 +977,8 @@ var CHARACTERS = {
   dog:    { label: '강아지', emoji: '🐶' },
   bear:   { label: '곰',     emoji: '🐻' },
   chick:  { label: '병아리', emoji: '🐤' },
-  mascot: { label: 'ㅂ 마스코트', emoji: '🟦' }
+  mascot: { label: 'ㅂ 마스코트', emoji: '🟦' },
+  jamo:   { label: 'ㅂ 파란 피클', emoji: '🟦' }
 };
 
 /* 테마 색 프리셋 */
@@ -990,7 +991,7 @@ var THEMES = {
   coral:    { label: '코랄',   body: '#FFC3CC', bodyDark: '#F293A3', inner: '#FFDCE1', accent: '#D9627F', soft: '#FFF1F4', deep: '#FFDDE3' }
 };
 var THEME_KEYS = ['lavender', 'mint', 'peach', 'sky', 'lemon', 'coral'];
-var CHAR_KEYS = ['cat', 'bunny', 'dog', 'bear', 'chick', 'mascot'];
+var CHAR_KEYS = ['cat', 'bunny', 'dog', 'bear', 'chick', 'mascot', 'jamo'];
 
 var DEFAULT_CFG = {
   agents: [
@@ -3735,6 +3736,8 @@ function drawBookcase(x, y, w, h, t) {
 function drawAgentWorld(a, t) {
   var th = themeOf(a.id);
   var kind = agentChar(a.id);
+  /* 'jamo'(파란 ㅂ 피클)는 마스코트와 같은 몸통으로 그린다 — 테마 색(sky)이 파란 몸이 된다 */
+  if (kind === 'jamo') kind = 'mascot';
   var moving = a.moving;
   var seated = a.state === 'meeting';
   var bounce = moving ? Math.abs(Math.sin(a.walkPhase)) * 2.4 : Math.sin(t * 1.7 + a.phase) * 0.7;
