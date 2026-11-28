@@ -133,6 +133,33 @@ input,textarea,select{font-family:inherit;color:inherit}
 .sync-btns .btn[hidden]{display:none}
 .sync-opt{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:var(--ink-soft);cursor:pointer;user-select:none}
 .sync-opt input{width:16px;height:16px;accent-color:#5FBF9A;flex:none}
+.tg-hint{font-size:10.5px;font-weight:700;color:#A08A70;line-height:1.5;margin-top:-4px;padding-left:24px}
+.tg-hint.ok{color:#3E9A73}
+.tg-hint.err{color:#C4674E}
+.usage-panel{display:flex;flex-direction:column;gap:10px}
+.usage-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.usage-cell{
+  border:1.5px solid var(--line-soft);border-radius:12px;padding:9px 11px;
+  background:linear-gradient(160deg,#F8FBFF,#F0F6FF);
+}
+.usage-cell b{display:block;font-size:15px;font-weight:800;color:var(--ink);line-height:1.2}
+.usage-cell span{display:block;font-size:10px;font-weight:700;color:var(--ink-faint);margin-top:2px}
+.usage-bar{margin:0}
+.usage-bar .ub-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11px;font-weight:800;color:var(--ink-soft)}
+.usage-bar .ub-track{height:7px;border-radius:99px;background:#EEF1F6;overflow:hidden;margin:4px 0 2px}
+.usage-bar .ub-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#9BE0C3,#5FBF9A)}
+.usage-bar.warn .ub-fill{background:linear-gradient(90deg,#FFD98A,#E8A63C)}
+.usage-bar.hot .ub-fill{background:linear-gradient(90deg,#FFB3A6,#D9624C)}
+.usage-bar .ub-note{font-size:9.5px;font-weight:700;color:var(--ink-faint)}
+.usage-links{display:flex;flex-wrap:wrap;gap:6px}
+.usage-links a{
+  font-size:11px;font-weight:800;color:#4C7DBB;text-decoration:none;
+  border:1.5px solid #D8E5F5;border-radius:11px;padding:7px 10px;background:#F6FAFF;
+}
+.usage-links a:hover{background:#EDF4FF}
+.usage-honest{font-size:10.5px;font-weight:600;color:#8A6F56;line-height:1.6;background:#FFF8E9;border:1.5px dashed #EED9B8;border-radius:12px;padding:9px 11px}
+.usage-foot{display:flex;justify-content:flex-end}
+.usage-foot .btn{padding:7px 12px;font-size:11.5px}
 .icon-btn{
   display:inline-flex;align-items:center;gap:6px;
   background:#fff;border:2px solid var(--line);border-radius:14px;
@@ -673,11 +700,39 @@ body.crowded .mini-name{max-width:64px}
             <input type="checkbox" id="optSyncKeys">
             <span>API 키도 내 계정에 동기화</span>
           </label>
+          <label class="sync-opt">
+            <input type="checkbox" id="optTgNotify">
+            <span>📲 웹 대화도 텔레그램으로 보내기</span>
+          </label>
+          <div class="tg-hint" id="tgNotifyHint">구글 로그인 중이면 웹에서 보낸 메시지·비서 답변·회의 결과가 텔레그램(@hoya_BB_bot)으로도 와요.</div>
           <div class="note-box">
             <b>🔒 내 구글 계정으로만 열려요.</b> Firestore 보안 규칙이 본인 계정(uid)만 읽고 쓰게 막아 두었어요.
             <span class="n">API 키 동기화를 켜면 내 계정 문서에만 저장되고, 로그인한 내 기기에서만 불러와요. 공용 PC에서는 켜지 마세요.</span>
             <span class="n">로그인하지 않으면 지금처럼 이 브라우저(localStorage)에만 저장돼요.</span>
           </div>
+        </div>
+      </div>
+
+      <div class="sect">
+        <h3>📊 무료 한도 및 사용량 <span style="font-size:9.5px;color:#B29A82;font-weight:700">(대략)</span></h3>
+        <div class="usage-panel">
+          <div class="usage-grid">
+            <div class="usage-cell"><b id="usageApiDay">–</b><span>오늘 AI 호출</span></div>
+            <div class="usage-cell"><b id="usageApiMonth">–</b><span>이번 달 AI 호출</span></div>
+            <div class="usage-cell"><b id="usageMsgCount">–</b><span>저장된 대화</span></div>
+            <div class="usage-cell"><b id="usageShelfSize">–</b><span>책꽂이 용량</span></div>
+          </div>
+          <div id="usageBars"></div>
+          <div class="usage-honest">
+            서버 쪽 정확한 잔여량(읽기/쓰기·함수 호출 수)은 외부 API로 직접 조회할 수 없어요.
+            여기 숫자는 이 앱이 보낸 요청을 직접 센 근사치예요. 정확한 값은 아래 공식 대시보드에서 확인해 주세요.
+          </div>
+          <div class="usage-links">
+            <a href="https://aistudio.google.com/rate-limits" target="_blank" rel="noopener">🤖 AI Studio 한도</a>
+            <a href="https://console.firebase.google.com/project/ai-joint-office-sync/usage" target="_blank" rel="noopener">🔥 Firebase 사용량</a>
+            <a href="https://vercel.com/hoya-office/~/usage" target="_blank" rel="noopener">▲ Vercel 사용량</a>
+          </div>
+          <div class="usage-foot"><button type="button" class="btn" id="btnUsageRefresh">🔄 사용량 새로고침</button></div>
         </div>
       </div>
 
@@ -943,7 +998,8 @@ var DEFAULT_CFG = {
     { id: 'b', name: '마루', char: 'bunny', theme: 'mint', persona: '자료 조사와 요약을 차분하고 꼼꼼하게 도와주는 비서', provider: 'anthropic', model: 'claude-sonnet-4-5' }
   ],
   keys: { openai: '', anthropic: '', gemini: '' },
-  syncKeys: false
+  syncKeys: false,
+  telegramNotify: true
 };
 
 function cloneAgents(list) {
@@ -1041,7 +1097,7 @@ function loadCfg() {
     });
     list = normalizeAgents(legacy);
   }
-  var c = { agents: list, keys: {}, syncKeys: false };
+  var c = { agents: list, keys: {}, syncKeys: false, telegramNotify: true };
   var legacyFields = legacyFieldsFromAgents(list);
   c.names = legacyFields.names;
   c.providers = legacyFields.providers;
@@ -1050,6 +1106,8 @@ function loadCfg() {
     c.keys[p] = (parsed.keys && parsed.keys[p]) || '';
   });
   c.syncKeys = !!parsed.syncKeys;
+  /* 웹 → 텔레그램 알림은 기본 켜짐(이 기기 localStorage 에만 저장) */
+  c.telegramNotify = parsed.telegramNotify === undefined ? true : !!parsed.telegramNotify;
   return c;
 }
 function loadShelves() {
@@ -1360,6 +1418,7 @@ function setSyncStatus(state) {
 function renderSyncPanel() {
   var stateEl = $('#syncState'), title = $('#syncPanelTitle'), desc = $('#syncPanelDesc');
   var btnIn = $('#btnSyncSignIn'), btnOut = $('#btnSyncSignOut'), opt = $('#optSyncKeys');
+  var optTg = $('#optTgNotify');
   var em = $('#syncEmoji');
   if (!title) return;
   var user = SYNC.user;
@@ -1395,6 +1454,8 @@ function renderSyncPanel() {
     if (btnOut) btnOut.hidden = true;
   }
   if (opt) opt.checked = !!cfg.syncKeys;
+  if (optTg) optTg.checked = cfg.telegramNotify !== false;
+  renderTgHint();
 }
 
 /* --- 로그인 --- */
@@ -1450,6 +1511,292 @@ function toggleSyncKeys(on) {
   else toast('🔑 로그인하면 API 키도 내 계정에 동기화돼요');
 }
 
+/* --- 📲 웹 → 텔레그램 알림 ---------------------------------------------------
+   웹 비서실에서 내가 보낸 메시지·비서 답변·회의 결과를 텔레그램으로도 보낸다.
+   인증은 Firebase ID Token(Bearer)으로 하고, 봇 토큰은 Vercel 서버에만 있다.
+   텔레그램에서 온 메시지를 화면에 그리는 경로(rebuildChat)는 여기를 부르지 않는다 → 무한 루프 없음. */
+var TG_NOTIFY_URL = 'https://telegram-bridge-ashy.vercel.app/api/notify';
+var TG = { last: null, lastToastAt: 0, queue: Promise.resolve() };
+
+function tgNotifyReady() {
+  return cfg.telegramNotify !== false && SYNC.on && SYNC.api &&
+    typeof SYNC.api.getIdToken === 'function';
+}
+
+function renderTgHint() {
+  var el = $('#tgNotifyHint');
+  if (!el) return;
+  el.classList.remove('ok', 'err');
+  if (cfg.telegramNotify === false) {
+    el.textContent = '지금은 꺼져 있어요. 켜면 웹에서 나눈 대화가 텔레그램으로도 와요.';
+    return;
+  }
+  if (!SYNC.on) {
+    el.textContent = '구글 로그인 중이면 웹에서 보낸 메시지·비서 답변·회의 결과가 텔레그램(@hoya_BB_bot)으로도 와요.';
+    return;
+  }
+  var last = TG.last;
+  if (last && Date.now() - last.ts < 600000) {
+    el.textContent = '최근 전송 ' + hhmm(last.ts) + ' · ' + last.msg;
+    el.classList.add(last.state === 'ok' ? 'ok' : 'err');
+    return;
+  }
+  el.textContent = '로그인됐어요. 웹 대화가 텔레그램(@hoya_BB_bot)으로도 와요.';
+}
+
+function tgStatus(state, msg) {
+  TG.last = { state: state, msg: msg, ts: Date.now() };
+  renderTgHint();
+  if (state === 'err' && Date.now() - TG.lastToastAt > 60000) {
+    TG.lastToastAt = Date.now();
+    toast('📲 ' + msg);
+  }
+}
+
+function tgPost(item) {
+  if (!SYNC.api || typeof SYNC.api.getIdToken !== 'function') {
+    tgStatus('err', '동기화 로그인이 필요해요');
+    return Promise.resolve();
+  }
+  return Promise.resolve()
+    .then(function () { return SYNC.api.getIdToken(); })
+    .then(function (token) {
+      if (!token) { tgStatus('err', '로그인 토큰을 가져오지 못했어요'); return; }
+      var opts = {
+        method: 'POST',
+        mode: 'cors',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({
+          kind: item.kind,
+          senderName: item.name || '',
+          senderEmoji: item.emoji || '',
+          text: item.text
+        })
+      };
+      var ctrl = null, timer = null;
+      if (window.AbortController) {
+        ctrl = new AbortController();
+        opts.signal = ctrl.signal;
+        timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 12000);
+      }
+      return fetch(TG_NOTIFY_URL, opts).then(function (res) {
+        if (timer) clearTimeout(timer);
+        return res.json().catch(function () { return null; }).then(function (data) {
+          if (res.ok && data && data.ok) {
+            bumpUsage('notify');
+            tgStatus('ok', data.duplicate ? '이미 보낸 메시지라 건너뛰었어요' : '텔레그램으로 보냈어요');
+          } else {
+            var why = (data && (data.error || data.detail)) || ('HTTP ' + res.status);
+            tgStatus('err', '텔레그램 전송 실패(' + String(why).slice(0, 40) + ')');
+          }
+        });
+      }, function () {
+        if (timer) clearTimeout(timer);
+        tgStatus('err', '텔레그램 서버에 닿지 못했어요');
+      });
+    })
+    .catch(function (e) {
+      console.warn('[tg] notify 실패', e);
+      tgStatus('err', '텔레그램으로 보내지 못했어요');
+    });
+}
+
+function tgNotify(kind, name, text, emoji) {
+  if (!tgNotifyReady()) return;
+  var body = String(text == null ? '' : text);
+  if (!body.trim()) return;
+  if (body.length > 3400) body = body.slice(0, 3400) + ' …';
+  var item = { kind: kind, name: name || '', emoji: emoji || '', text: body };
+  /* 여러 비서가 동시에 답해도 순서대로 하나씩(도배·한도 초과 방지) */
+  TG.queue = TG.queue.then(
+    function () { return tgPost(item); },
+    function () { return tgPost(item); }
+  );
+}
+
+function toggleTgNotify(on) {
+  cfg.telegramNotify = !!on;
+  safeSet(CFG_KEY, JSON.stringify(cfg));
+  renderTgHint();
+  if (!cfg.telegramNotify) { toast('📲 웹 대화는 이제 텔레그램으로 보내지 않아요'); return; }
+  if (!SYNC.on) { toast('📲 구글 로그인하면 웹 대화가 텔레그램으로도 와요'); return; }
+  toast('📲 웹 대화를 텔레그램으로도 보낼게요');
+  tgNotify('system', '', '웹 비서실 알림을 켰어요. 이제 웹에서 나눈 대화가 이쪽으로도 와요.');
+}
+
+/* --- 📊 무료 한도·사용량 ----------------------------------------------------
+   우리 앱이 직접 셀 수 있는 값만 정직하게 보여 준다.
+   - AI 호출·동기화 쓰기·텔레그램 알림 수: 이 기기 카운터(localStorage) + 다른 기기 카운터(병합)
+   - 저장된 대화 수: Firestore 개수 집계, 책꽂이 용량: 실제 자료 바이트
+   서버 쪽 정확한 잔여량은 조회할 수 없어서 공식 대시보드 링크를 함께 둔다. */
+var USAGE_KEY = 'jointOffice.usage.v1';
+var USAGE_LIMITS = { aiDay: 250, writeDay: 20000, readDay: 50000, vercelMonth: 100000, storageKb: 1048576 };
+var USAGE = loadUsage();
+var USAGE_REMOTE = {};
+var USAGE_COUNT = { msg: null, shelfKb: 0 };
+
+function dayKey(d) {
+  d = d || new Date();
+  return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
+}
+function monthKey(d) {
+  d = d || new Date();
+  return d.getFullYear() + '-' + two(d.getMonth() + 1);
+}
+function blankUsage() {
+  return {
+    day: dayKey(), month: monthKey(),
+    dayCalls: 0, monthCalls: 0, dayWrites: 0, monthWrites: 0, dayNotify: 0, monthNotify: 0
+  };
+}
+function loadUsage() {
+  var raw = safeGet(USAGE_KEY), u = null;
+  if (raw) { try { u = JSON.parse(raw); } catch (e) { u = null; } }
+  if (!u || typeof u !== 'object') u = blankUsage();
+  var base = blankUsage();
+  Object.keys(base).forEach(function (k) { if (u[k] === undefined) u[k] = base[k]; });
+  return u;
+}
+function rollUsage() {
+  var today = dayKey(), thisMonth = monthKey();
+  if (USAGE.day !== today) { USAGE.day = today; USAGE.dayCalls = 0; USAGE.dayWrites = 0; USAGE.dayNotify = 0; }
+  if (USAGE.month !== thisMonth) { USAGE.month = thisMonth; USAGE.monthCalls = 0; USAGE.monthWrites = 0; USAGE.monthNotify = 0; }
+}
+function saveUsage() { safeSet(USAGE_KEY, JSON.stringify(USAGE)); }
+function usageDoc() {
+  rollUsage();
+  return {
+    day: USAGE.day, month: USAGE.month,
+    dayCalls: USAGE.dayCalls, monthCalls: USAGE.monthCalls,
+    dayWrites: USAGE.dayWrites, monthWrites: USAGE.monthWrites,
+    dayNotify: USAGE.dayNotify, monthNotify: USAGE.monthNotify,
+    updatedAt: Date.now()
+  };
+}
+function bumpUsage(name) {
+  rollUsage();
+  var pairs = {
+    calls: ['dayCalls', 'monthCalls'],
+    writes: ['dayWrites', 'monthWrites'],
+    notify: ['dayNotify', 'monthNotify']
+  };
+  var p = pairs[name] || pairs.calls;
+  USAGE[p[0]] = (USAGE[p[0]] || 0) + 1;
+  USAGE[p[1]] = (USAGE[p[1]] || 0) + 1;
+  saveUsage();
+  renderUsage();
+  scheduleUsagePush();
+}
+function scheduleUsagePush() {
+  if (!SYNC.on || !SYNC.api || typeof SYNC.api.putUsage !== 'function') return;
+  if (USAGE.pushTimer) return;
+  USAGE.pushTimer = setTimeout(function () {
+    USAGE.pushTimer = null;
+    if (!SYNC.on || !SYNC.api || typeof SYNC.api.putUsage !== 'function') return;
+    SYNC.api.putUsage(DEVICE_ID, usageDoc()).catch(function () {});
+  }, 15000);
+}
+function flushUsage() {
+  if (!SYNC.on || !SYNC.api || typeof SYNC.api.putUsage !== 'function') return;
+  try { SYNC.api.putUsage(DEVICE_ID, usageDoc()); } catch (e) {}
+}
+function applyRemoteUsage(devices) {
+  USAGE_REMOTE = devices && typeof devices === 'object' ? devices : {};
+  renderUsage();
+}
+function usageTotals() {
+  rollUsage();
+  var t = {
+    dayCalls: USAGE.dayCalls || 0, monthCalls: USAGE.monthCalls || 0,
+    dayWrites: USAGE.dayWrites || 0, monthWrites: USAGE.monthWrites || 0,
+    dayNotify: USAGE.dayNotify || 0, monthNotify: USAGE.monthNotify || 0
+  };
+  Object.keys(USAGE_REMOTE || {}).forEach(function (dev) {
+    if (dev === DEVICE_ID) return;
+    var r = USAGE_REMOTE[dev] || {};
+    if (r.day === USAGE.day) {
+      t.dayCalls += Number(r.dayCalls) || 0;
+      t.dayWrites += Number(r.dayWrites) || 0;
+      t.dayNotify += Number(r.dayNotify) || 0;
+    }
+    if (r.month === USAGE.month) {
+      t.monthCalls += Number(r.monthCalls) || 0;
+      t.monthWrites += Number(r.monthWrites) || 0;
+      t.monthNotify += Number(r.monthNotify) || 0;
+    }
+  });
+  return t;
+}
+function fmtNum(n) { return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function fmtKb(kb) {
+  if (!kb || kb < 0.001) return '0 KB';
+  if (kb < 1) return (kb * 1024).toFixed(0) + ' B';
+  if (kb < 1024) return kb.toFixed(1) + ' KB';
+  return (kb / 1024).toFixed(2) + ' MB';
+}
+function shelfKb() {
+  var bytes = 0;
+  (shelves || []).forEach(function (it) {
+    var s = String(it.title || '') + String(it.content || '');
+    bytes += (typeof TextEncoder !== 'undefined') ? new TextEncoder().encode(s).length : s.length * 3;
+  });
+  return bytes / 1024;
+}
+function usageBarHtml(label, value, limit, valueText, note) {
+  var pct = limit > 0 ? (value / limit) * 100 : 0;
+  var shown = pct >= 100 ? 100 : pct;
+  var pctText = value > 0 && shown < 0.1 ? '0.1%' : (Math.round(shown * 10) / 10) + '%';
+  var cls = shown >= 80 ? 'hot' : shown >= 50 ? 'warn' : '';
+  return '<div class="usage-bar ' + cls + '">' +
+    '<div class="ub-top"><span>' + esc(label) + '</span><span>' + esc(valueText) + ' · ' + pctText + '</span></div>' +
+    '<div class="ub-track"><div class="ub-fill" style="width:' + Math.max(shown, value > 0 ? 2 : 0).toFixed(1) + '%"></div></div>' +
+    '<div class="ub-note">' + esc(note) + '</div></div>';
+}
+function renderUsage() {
+  var box = $('#usageBars');
+  if (!box) return; /* 설정창이 닫혀 있을 때는 계산만 한다 */
+  var t = usageTotals();
+  USAGE_COUNT.shelfKb = shelfKb();
+  var msgText = USAGE_COUNT.msg == null ? '–' : fmtNum(USAGE_COUNT.msg) + '개';
+  if ($('#usageApiDay')) $('#usageApiDay').textContent = fmtNum(t.dayCalls) + '회';
+  if ($('#usageApiMonth')) $('#usageApiMonth').textContent = fmtNum(t.monthCalls) + '회';
+  if ($('#usageMsgCount')) $('#usageMsgCount').textContent = msgText;
+  if ($('#usageShelfSize')) $('#usageShelfSize').textContent = fmtKb(USAGE_COUNT.shelfKb);
+  var otherCount = Object.keys(USAGE_REMOTE || {}).filter(function (d) { return d !== DEVICE_ID; }).length;
+  box.innerHTML = [
+    usageBarHtml('오늘 AI 호출', t.dayCalls, USAGE_LIMITS.aiDay,
+      fmtNum(t.dayCalls) + ' / ' + fmtNum(USAGE_LIMITS.aiDay) + '회',
+      'Gemini 무료 하루 한도 예시(모델마다 다름) · ' + (otherCount ? '다른 기기 ' + otherCount + '대 포함' : '이 기기 기준')),
+    usageBarHtml('오늘 동기화 쓰기', t.dayWrites, USAGE_LIMITS.writeDay,
+      fmtNum(t.dayWrites) + ' / ' + fmtNum(USAGE_LIMITS.writeDay) + '회',
+      'Firestore 무료 일일 쓰기 · 대화 1건 저장 = 1회'),
+    usageBarHtml('이번 달 알림·함수 호출', t.monthNotify, USAGE_LIMITS.vercelMonth,
+      fmtNum(t.monthNotify) + ' / ' + fmtNum(USAGE_LIMITS.vercelMonth) + '회',
+      'Vercel Hobby 월 10만 · 웹→텔레그램 전송 기준'),
+    usageBarHtml('책꽂이 용량', USAGE_COUNT.shelfKb, USAGE_LIMITS.storageKb,
+      fmtKb(USAGE_COUNT.shelfKb) + ' / 1 GiB',
+      'Firestore 무료 저장 1 GiB · 자료 제목+본문 실제 용량')
+  ].join('');
+}
+function refreshUsageCounts() {
+  var localCount = (messages || []).filter(function (m) { return m.role !== 'system'; }).length;
+  USAGE_COUNT.msg = localCount;
+  renderUsage();
+  if (!SYNC.on || !SYNC.api || typeof SYNC.api.countMessages !== 'function') return Promise.resolve();
+  return SYNC.api.countMessages().then(function (n) {
+    if (typeof n === 'number' && n >= 0) { USAGE_COUNT.msg = n; renderUsage(); }
+  }).catch(function () { /* 집계 권한이 없으면 화면에 있는 수를 그대로 */ });
+}
+
+/* 창을 닫거나 앱을 내릴 때 이 기기 사용량을 서버에 한 번 더 밀어 둔다 */
+window.addEventListener('pagehide', flushUsage);
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') flushUsage();
+  });
+}
+
 /* --- 세션 --- */
 function bootSync() {
   renderSyncPanel();
@@ -1494,6 +1841,8 @@ function startSession(user) {
     attachSyncListeners();
     setSyncStatus('on');
     SYNC.lastSync = Date.now();
+    renderUsage();
+    scheduleUsagePush();
     if (SYNC.justSignedIn) {
       SYNC.justSignedIn = false;
       toast('☁️ ' + (user.email || '내 계정') + '로 실시간 동기화를 켰어요');
@@ -1531,6 +1880,11 @@ function attachSyncListeners() {
   SYNC.unsubs.push(api.listenMessages(function (list) {
     if (!SYNC.applying) safeApply(function () { rebuildChat(list); });
   }, onSyncReadError));
+  if (typeof api.listenUsage === 'function') {
+    SYNC.unsubs.push(api.listenUsage(function (devices) {
+      applyRemoteUsage(devices);
+    }, onSyncReadError));
+  }
 }
 
 function safeApply(fn) {
@@ -1697,6 +2051,7 @@ function pushChat(m) {
   SYNC.api.putMessage(m).then(function () {
     m.syncState = 'synced';
     SYNC.lastSync = Date.now();
+    bumpUsage('writes');
   }).catch(function (err) {
     m.syncState = 'pending';
     onSyncWriteError(err);
@@ -2060,6 +2415,8 @@ function openSettings() {
   $('#keyAnthropic').value = cfg.keys.anthropic;
   $('#keyGemini').value = cfg.keys.gemini;
   renderSyncPanel();
+  renderUsage();
+  refreshUsageCounts();
   openModal('settingsModal');
 }
 
@@ -2250,6 +2607,7 @@ function sendUserMessage() {
   if (!text) return;
   var ids = target === 'all' ? agentIds() : [target];
   addMsg('user', text);
+  tgNotify('user', '', text, '💬');
   input.value = '';
   autoGrow();
   if (meeting.active || cafeBusy) {
@@ -2360,6 +2718,15 @@ function wireSettings() {
   if ($('#btnSyncSignOut')) $('#btnSyncSignOut').addEventListener('click', signOutSync);
   if ($('#optSyncKeys')) {
     $('#optSyncKeys').addEventListener('change', function () { toggleSyncKeys(this.checked); });
+    if ($('#optTgNotify')) {
+      $('#optTgNotify').addEventListener('change', function () { toggleTgNotify(this.checked); });
+    }
+    if ($('#btnUsageRefresh')) {
+      $('#btnUsageRefresh').addEventListener('click', function () {
+        refreshUsageCounts();
+        toast('📊 사용량을 다시 셌어요');
+      });
+    }
   }
 
   $$('.eye-btn').forEach(function (btn) {
@@ -4132,6 +4499,8 @@ function runMeeting(topic) {
     var it = addShelfItem({ title: '회의 메모 · ' + topic.slice(0, 24), content: memo, kind: 'note' });
     if (it) addMsg('system', '📌 회의 메모를 책꽂이에 꽂았어요.');
     addMsg('system', '✅ 회의 끝! 각자 자리로 돌아갈게요.');
+    /* 회의 결과(주제 + 발언 전체)를 텔레그램으로도 한 번 보낸다 */
+    tgNotify('meeting', topic, memo, '📣');
     var backMoves = staff.map(function (a, i) {
       return sleep(i * 380).then(function () { return moveAgent(a, 'desk'); });
     });
@@ -4389,6 +4758,7 @@ function callModel(a, text, opts) {
   var model = c.model || PROVIDER_DEFAULTS[provider];
   var key = (cfg.keys[provider] || '').trim();
   if (!key) return Promise.reject(new Error('API 키가 없어요.'));
+  bumpUsage('calls');
   var sys = systemPrompt(a, opts);
   var msgs = a.history.slice(-10).map(function (m) { return { role: m.role, content: m.content }; });
   msgs.push({ role: 'user', content: text });
@@ -4506,6 +4876,10 @@ function respond(a, text) {
   Promise.all([work, minDelay]).then(function (res) {
     var reply = res[0];
     updateMsg(pending, reply);
+    /* 웹에서 만들어진 답변만 텔레그램으로 보낸다(⚠️ 로 시작하는 오류 안내는 제외) */
+    if (!/^\s*⚠️/.test(String(reply || ''))) {
+      tgNotify('agent', agentName(a.id), reply, charEmoji(a.id));
+    }
     a.history.push({ role: 'user', content: text });
     a.history.push({ role: 'assistant', content: reply });
     if (a.history.length > 20) a.history = a.history.slice(-20);
@@ -4577,6 +4951,7 @@ function publish(payload) {
     const keysRef = (uid) => F.doc(db, 'users', uid, 'settings', 'keys');
     const messagesRef = (uid) => F.collection(db, 'users', uid, 'messages');
     const shelfRef = (uid) => F.collection(db, 'users', uid, 'shelf');
+    const usageRef = (uid) => F.doc(db, 'users', uid, 'settings', 'usage');
     const MSG_LIMIT = 200;
 
     function uid() {
@@ -4626,6 +5001,17 @@ function publish(payload) {
         while (authErrorQueue.length) cb(authErrorQueue.shift());
       },
       currentUser() { return auth.currentUser; },
+
+      /* 웹 → 텔레그램 알림용: 로그인한 사용자의 현재 Firebase ID Token */
+      async getIdToken(forceRefresh) {
+        const u = auth.currentUser;
+        if (!u) return null;
+        try {
+          return await u.getIdToken(!!forceRefresh);
+        } catch (e) {
+          return null;
+        }
+      },
 
       signIn() {
         /* 모바일·PC 모두 팝업 로그인을 먼저 쓴다.
@@ -4708,6 +5094,26 @@ function publish(payload) {
         return F.onSnapshot(
           F.query(messagesRef(uid()), F.orderBy('ts', 'desc'), F.limit(MSG_LIMIT)),
           (s) => cb(s.docs.map(withId).reverse()),
+          (e) => onError && onError(e)
+        );
+      },
+
+      /* 저장된 전체 대화 수(서버 집계, 1회성) */
+      countMessages() {
+        return F.getCountFromServer(messagesRef(uid())).then((s) => s.data().count);
+      },
+
+      /* 📊 기기별 사용량 카운터: devices.<deviceId> 로 병합 저장 */
+      putUsage(deviceId, data) {
+        const devices = {};
+        const key = String(deviceId || 'device').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || 'device';
+        devices[key] = data;
+        return F.setDoc(usageRef(uid()), { devices }, { merge: true });
+      },
+      listenUsage(cb, onError) {
+        return F.onSnapshot(
+          usageRef(uid()),
+          (s) => cb(s.exists() ? (s.data().devices || {}) : {}),
           (e) => onError && onError(e)
         );
       }
