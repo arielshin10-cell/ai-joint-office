@@ -1124,7 +1124,10 @@ body.crowded .mini-name{max-width:64px}
       <section class="office-card" aria-label="3D 미니어처 오피스">
         <div class="office-scene" id="canvasWrap">
           <div class="scene-layer" id="sceneLayer">
-            <img class="scene-art" id="sceneArt" src="office-3d.png" alt="3D 아이소메트릭 미니어처 오피스 — 회의실, 지휘실, 업무 데스크, 자료 책꽂이, 라운지" draggable="false">
+            <picture>
+              <source srcset="office-3d.webp" type="image/webp">
+              <img class="scene-art" id="sceneArt" src="office-3d.png" alt="3D 아이소메트릭 미니어처 오피스 — 회의실, 지휘실, 업무 데스크, 자료 책꽂이, 라운지" draggable="false" fetchpriority="high" decoding="async">
+            </picture>
             <canvas id="office" aria-label="오피스 위에 움직이는 비서 캐릭터. 비서를 누르면 대화 대상으로 선택됩니다."></canvas>
             <div class="pin-layer" id="pinLayer" role="group" aria-label="오피스 구역 열기">
               <button type="button" class="zone-pin" data-zone="command" style="--x:54%;--y:24%" aria-pressed="false">
@@ -5046,6 +5049,7 @@ function boot() {
     if (!pose) return;
     setTimeout(function () {
       runtimeAgents().forEach(function (a) {
+        a.busy = true;
         if (SEATS[pose] && SEATS[pose][a.id]) snapAgentToZone(a, pose);
       });
       if (q.get('bubble')) {
@@ -5053,7 +5057,7 @@ function boot() {
           setBubble(a, i ? '여기 자리 좋다 ☕' : '같이 회의해요 📝', 60000);
         });
       }
-    }, 700);
+    }, 1500);
   })();
   /* TEMP-VERIFY-END */
 
