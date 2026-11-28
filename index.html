@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#FFF3E2">
-<meta name="description" content="AI 비서 두 명과 함께 일하는 아기자기한 2D 합동 비서실">
+<meta name="description" content="AI 비서들과 함께 일하는 아기자기한 2D 합동 비서실">
 <title>합동 AI 비서실 🏢</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A2%3C/text%3E%3C/svg%3E">
 <style>
@@ -200,9 +200,10 @@ input,textarea,select{font-family:inherit;color:inherit}
   background:linear-gradient(120deg,#FFF0F5 0%,#FFF8EA 58%,#F1FAF5 100%);
   border-bottom:2px dashed var(--line-soft);
 }
-.agents-mini{display:flex;gap:8px;min-width:0;flex:1}
+.agents-mini{display:flex;gap:8px;min-width:0;flex:1;overflow-x:auto;scrollbar-width:none}
+.agents-mini::-webkit-scrollbar{display:none}
 .mini-agent{
-  display:flex;align-items:center;gap:7px;min-width:0;
+  display:flex;align-items:center;gap:7px;min-width:0;flex:none;
   background:rgba(255,255,255,.85);border:1.5px solid #fff;
   border-radius:14px;padding:5px 9px 5px 5px;box-shadow:0 2px 8px rgba(155,116,78,.08);
 }
@@ -225,6 +226,8 @@ input,textarea,select{font-family:inherit;color:inherit}
   background:rgba(255,255,255,.7);padding:5px 9px;border-radius:999px;border:1.5px solid #DFF2E8;
 }
 .live-dot i{width:6px;height:6px;border-radius:50%;background:#6AC79A;box-shadow:0 0 0 3px rgba(106,199,154,.18);animation:blip 2s infinite}
+body.crowded .live-dot{display:none}
+body.crowded .mini-name{max-width:64px}
 
 .chat-log{
   flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
@@ -385,6 +388,44 @@ input,textarea,select{font-family:inherit;color:inherit}
 .agent-set-head{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:900;margin-bottom:9px;color:#6E56C0}
 .agent-set.b .agent-set-head{color:#2E8160}
 .agent-set-head .mini-ava{width:24px;height:24px;font-size:13px}
+/* ---------- dynamic agent cards ---------- */
+.sect-lead{font-size:11px;line-height:1.55;color:var(--ink-faint);font-weight:700;margin:-4px 0 11px}
+.agent-card{
+  border:1.5px solid var(--line-soft);border-radius:16px;padding:11px 12px 2px;margin-bottom:10px;
+  background:linear-gradient(160deg,#FFFCF7,#FFF6EB);transition:border-color .15s, box-shadow .15s;
+}
+.agent-card:hover{border-color:#E7D2B6;box-shadow:0 4px 12px rgba(155,116,78,.07)}
+.agent-card-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.agent-preview{
+  width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;
+  font-size:16px;font-weight:900;color:#5D4433;border:2px solid #fff;box-shadow:0 0 0 2px var(--line-soft);
+}
+.agent-card-head .agent-title{font-size:12.5px;font-weight:900;color:#6E56C0;line-height:1.2}
+.agent-card-head .agent-sub{display:block;font-size:9.5px;font-weight:700;color:var(--ink-faint)}
+.agent-card .mini-btn{width:28px;height:28px;font-size:13px;margin-left:auto}
+.char-row,.theme-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:2px}
+.char-btn{
+  border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:5px 8px;
+  font-size:11px;font-weight:800;color:var(--ink-soft);cursor:pointer;
+  display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 0 rgba(234,213,184,.5);
+}
+.char-btn:hover{background:#FFFCF5}
+.char-btn.active{border-color:#F6BCCD;background:#FFF1F6;color:#B9526C;box-shadow:0 2px 0 #F6BCCD}
+.theme-dot{
+  width:27px;height:27px;border-radius:50%;border:2px solid #fff;cursor:pointer;padding:0;
+  box-shadow:0 0 0 1.5px var(--line);transition:transform .12s, box-shadow .12s;
+}
+.theme-dot:hover{transform:scale(1.06)}
+.theme-dot.active{box-shadow:0 0 0 2.5px #A98CE6;transform:scale(1.08)}
+.agent-card textarea{resize:vertical;min-height:44px;line-height:1.45}
+.btn-add-agent{
+  width:100%;border:2px dashed #D6CBF6;background:#FCFAFF;color:#6E56C0;
+  border-radius:14px;padding:10px;font-size:12.5px;font-weight:900;cursor:pointer;
+}
+.btn-add-agent:hover{background:#F6F1FF}
+.btn-add-agent:disabled{opacity:.55;cursor:default;background:#FBF7F0;border-color:var(--line-soft);color:var(--ink-faint)}
+.agent-limit-note{font-size:10.5px;font-weight:700;color:var(--ink-faint);text-align:center;margin:7px 0 0}
+.msg.agent .bubble{border-color:#E6DCF8;background:linear-gradient(180deg,#FFFFFF,#FCFAFF)}
 .key-wrap{display:flex;gap:6px}
 .key-wrap input{flex:1;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;letter-spacing:-.02em}
 .eye-btn{
@@ -556,7 +597,7 @@ input,textarea,select{font-family:inherit;color:inherit}
       <div class="brand-mark" aria-hidden="true">🏢</div>
       <div class="brand-text">
         <h1>합동 AI 비서실</h1>
-        <p>루나 &amp; 마루의 포근한 아지트</p>
+        <p id="brandSub">루나 &amp; 마루의 포근한 아지트</p>
       </div>
     </div>
     <div class="top-actions">
@@ -579,7 +620,7 @@ input,textarea,select{font-family:inherit;color:inherit}
         <button type="button" class="action-btn cafe" id="btnCafe">☕ 카페 휴식</button>
         <button type="button" class="action-btn shelf" id="btnShelf">📚 자료실 <span class="count-badge" id="shelfCount">0</span></button>
         <span class="action-spacer"></span>
-        <span class="action-note">두 비서가 알아서 움직여요 🐾</span>
+        <span class="action-note" id="actionNote">비서들이 알아서 움직여요 🐾</span>
       </div>
     </section>
 
@@ -591,9 +632,7 @@ input,textarea,select{font-family:inherit;color:inherit}
       <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
       <form class="composer" id="composer" autocomplete="off">
         <div class="target-row" id="targetRow">
-          <button type="button" class="target-chip active" data-target="both">👥 둘 다</button>
-          <button type="button" class="target-chip" data-target="a"><span class="dot"></span><span class="tname">루나</span></button>
-          <button type="button" class="target-chip" data-target="b"><span class="dot b"></span><span class="tname">마루</span></button>
+          <button type="button" class="target-chip active" data-target="all">👥 전체</button>
         </div>
         <div class="input-row">
           <textarea id="msgInput" rows="1" placeholder="비서들에게 지시를…" enterkeyhint="send"></textarea>
@@ -611,7 +650,7 @@ input,textarea,select{font-family:inherit;color:inherit}
     <div class="sheet-head">
       <div>
         <h2 id="setTitle">⚙️ 비서실 설정</h2>
-        <p class="sub">API 키와 비서 이름·모델을 바꿀 수 있어요</p>
+        <p class="sub">비서를 추가·수정하고, AI 키와 모델을 바꿀 수 있어요</p>
       </div>
       <button type="button" class="close-btn" data-close="settingsModal" aria-label="닫기">✕</button>
     </div>
@@ -665,35 +704,11 @@ input,textarea,select{font-family:inherit;color:inherit}
       </div>
 
       <div class="sect">
-        <h3>🐾 비서 프로필</h3>
-        <div class="agent-set a">
-          <div class="agent-set-head"><span class="mini-ava">🐱</span>비서 A · 고양이</div>
-          <label class="field"><span>이름</span><input id="nameA" maxlength="12" autocomplete="off" placeholder="루나"></label>
-          <div class="field-row">
-            <label class="field"><span>AI 제공사</span>
-              <select id="provA">
-                <option value="openai">OpenAI (GPT)</option>
-                <option value="anthropic">Anthropic (Claude)</option>
-                <option value="gemini">Google (Gemini)</option>
-              </select>
-            </label>
-            <label class="field"><span>모델명</span><input id="modelA" autocomplete="off" spellcheck="false" placeholder="gpt-4o-mini"></label>
-          </div>
-        </div>
-        <div class="agent-set b">
-          <div class="agent-set-head"><span class="mini-ava">🐰</span>비서 B · 토끼</div>
-          <label class="field"><span>이름</span><input id="nameB" maxlength="12" autocomplete="off" placeholder="마루"></label>
-          <div class="field-row">
-            <label class="field"><span>AI 제공사</span>
-              <select id="provB">
-                <option value="openai">OpenAI (GPT)</option>
-                <option value="anthropic">Anthropic (Claude)</option>
-                <option value="gemini">Google (Gemini)</option>
-              </select>
-            </label>
-            <label class="field"><span>모델명</span><input id="modelB" autocomplete="off" spellcheck="false" placeholder="claude-sonnet-4-5"></label>
-          </div>
-        </div>
+        <h3>🐾 비서 프로필 <span class="count-badge" id="agentCount" style="background:#F4EFFF;border-color:#D6CBF6;color:#63519C">2</span></h3>
+        <p class="sect-lead">이름·캐릭터·테마 색·역할을 정하면 사무실과 채팅에 그대로 반영돼요. 최대 6명까지 함께 일할 수 있어요.</p>
+        <div id="agentCards"></div>
+        <button type="button" class="btn-add-agent" id="btnAddAgent">＋ 비서 추가</button>
+        <div class="agent-limit-note" id="agentLimitNote">비서는 1명 이상 6명까지 등록할 수 있어요</div>
       </div>
     </div>
     <div class="sheet-foot">
@@ -741,7 +756,7 @@ input,textarea,select{font-family:inherit;color:inherit}
     <div class="sheet-head">
       <div>
         <h2 id="meetTitle">📣 회의 소집</h2>
-        <p class="sub">두 비서가 회의실로 모여 주제를 논의해요</p>
+        <p class="sub" id="meetSub">등록된 비서들이 회의실로 모여 주제를 논의해요</p>
       </div>
       <button type="button" class="close-btn" data-close="meetingModal" aria-label="닫기">✕</button>
     </div>
@@ -809,20 +824,85 @@ var ZONES = {
   meeting: { x: 52,  y: 382, w: 368, h: 330, label: '회의실',     emoji: '📝', tint: '#EAF8F1' },
   shelf:   { x: 480, y: 382, w: 368, h: 330, label: '자료 책꽂이', emoji: '📚', tint: '#F1EDFF' }
 };
-var SEATS = {
-  desk:    { a: { x: 162, y: 262 }, b: { x: 326, y: 262 } },
-  cafe:    { a: { x: 528, y: 292 }, b: { x: 642, y: 292 } },
-  meeting: { a: { x: 198, y: 512 }, b: { x: 298, y: 512 } },
-  shelf:   { a: { x: 700, y: 664 }, b: { x: 766, y: 664 } }
-};
-var DOORS = {
-  desk:    { a: { x: 162, y: 352 }, b: { x: 326, y: 352 } },
-  cafe:    { a: { x: 528, y: 346 }, b: { x: 642, y: 346 } },
-  meeting: { a: { x: 198, y: 376 }, b: { x: 298, y: 376 } },
-  shelf:   { a: { x: 540, y: 640 }, b: { x: 600, y: 640 } }
-};
+var SEATS = { desk: {}, cafe: {}, meeting: {}, shelf: {} };
+var DOORS = { desk: {}, cafe: {}, meeting: {}, shelf: {} };
+var DESK_ROWS = [];
 var HUB = { x: 450, y: 366 };
 var SHELF_BOX = { x: 596, y: 516, w: 244, h: 118 };
+
+/* 비서 수에 맞춰 책상·의자·카페·회의실·책꽂이 자리를 다시 계산한다.
+   (2명까지는 기존 배치 그대로, 3~4명은 2줄, 5~6명은 3열 2줄) */
+function layoutSeats() {
+  var ids = agentIds();
+  var n = Math.max(1, ids.length);
+  var zone = ZONES.desk;
+  var cols = n <= 2 ? n : (n <= 4 ? 2 : 3);
+  var deskW = cols >= 3 ? 100 : 148;
+  var gap = cols >= 3 ? 14 : 16;
+  var totalW = cols * deskW + (cols - 1) * gap;
+  var x0 = zone.x + (zone.w - totalW) / 2;
+  var deskH = n <= cols ? 56 : 46;
+  var rowYs = n <= cols ? [158] : [108, 216];
+
+  DESK_ROWS = [];
+  SEATS.desk = {};
+  DOORS.desk = {};
+  ids.forEach(function (id, i) {
+    var r = Math.floor(i / cols);
+    var c = i % cols;
+    var inRow = Math.min(cols, n - r * cols);
+    var rowW = inRow * deskW + (inRow - 1) * gap;
+    var startX = zone.x + (zone.w - rowW) / 2;
+    var dx = startX + c * (deskW + gap);
+    var dy = rowYs[r] != null ? rowYs[r] : rowYs[0];
+    var seat = { x: dx + deskW / 2, y: dy + deskH + 48 };
+    SEATS.desk[id] = seat;
+    DOORS.desk[id] = { x: seat.x, y: 358 };
+    (DESK_ROWS[r] = DESK_ROWS[r] || { y: dy, h: deskH, w: deskW, desks: [] }).desks.push({ x: dx, id: id });
+  });
+  if (!DESK_ROWS.length) DESK_ROWS.push({ y: 158, h: 56, desks: [] });
+
+  /* 셀프 카페: 테이블 주변 아래쪽 호에 스툴을 펼쳐 놓는다 */
+  SEATS.cafe = {};
+  DOORS.cafe = {};
+  ids.forEach(function (id, i) {
+    var s;
+    if (n === 1) s = { x: 585, y: 324 };
+    else if (n === 2) s = [{ x: 528, y: 292 }, { x: 642, y: 292 }][i];
+    else {
+      var ang = Math.PI * (0.13 + 0.74 * (i / (n - 1)));
+      s = { x: 585 + Math.cos(ang) * 96, y: 268 + Math.sin(ang) * 56 };
+    }
+    SEATS.cafe[id] = s;
+    DOORS.cafe[id] = { x: s.x, y: 346 };
+  });
+
+  /* 회의실: 타원 테이블 둘레에 둘러앉는다 */
+  SEATS.meeting = {};
+  DOORS.meeting = {};
+  ids.forEach(function (id, i) {
+    var s;
+    if (n === 1) s = { x: 250, y: 512 };
+    else if (n === 2) s = [{ x: 198, y: 512 }, { x: 298, y: 512 }][i];
+    else {
+      var ang2 = -Math.PI / 2 + i * Math.PI * 2 / n;
+      s = { x: 250 + Math.cos(ang2) * 112, y: 548 + Math.sin(ang2) * 60 };
+    }
+    SEATS.meeting[id] = s;
+    DOORS.meeting[id] = { x: s.x, y: 376 };
+  });
+
+  /* 자료 책꽂이 앞에 나란히 */
+  SEATS.shelf = {};
+  DOORS.shelf = {};
+  var shelfStep = n <= 2 ? 66 : Math.min(60, 200 / (n - 1));
+  ids.forEach(function (id, i) {
+    var sx = n === 1 ? 730 : 730 + (i - (n - 1) / 2) * shelfStep;
+    var s = { x: Math.round(sx), y: 672 };
+    SEATS.shelf[id] = s;
+    DOORS.shelf[id] = { x: s.x, y: 640 };
+  });
+}
 
 /* ---------------- config & storage ---------------- */
 var CFG_KEY = 'jointOffice.cfg.v1';
@@ -831,13 +911,108 @@ var PROVIDER_DEFAULTS = { openai: 'gpt-4o-mini', anthropic: 'claude-sonnet-4-5',
 /* 더 이상 제공되지 않는 예전 Gemini 기본 모델 — 저장된 설정을 새 기본값으로 옮겨요 */
 var RETIRED_GEMINI_MODELS = ['gemini-2.0-flash'];
 var PROVIDER_LABEL = { openai: 'GPT', anthropic: 'Claude', gemini: 'Gemini' };
+var MAX_AGENTS = 6;
+/* 새 비서 id는 뒤쪽 알파벳부터 채워, 삭제한 비서의 지난 대화와 이름이 겹치지 않게 한다 */
+var AGENT_IDS = 'zyxwvutsrqponmlkjihgfedcba'.split('');
+
+/* 캐릭터 프리셋: 모양과 기본 이모지 */
+var CHARACTERS = {
+  cat:    { label: '고양이', emoji: '🐱' },
+  bunny:  { label: '토끼',   emoji: '🐰' },
+  dog:    { label: '강아지', emoji: '🐶' },
+  bear:   { label: '곰',     emoji: '🐻' },
+  chick:  { label: '병아리', emoji: '🐤' },
+  mascot: { label: 'ㅂ 마스코트', emoji: '🟦' }
+};
+
+/* 테마 색 프리셋 */
+var THEMES = {
+  lavender: { label: '라벤더', body: '#CDBDF7', bodyDark: '#A895E2', inner: '#FFC3D5', accent: '#9C86E8', soft: '#F4EFFF', deep: '#E1D7FF' },
+  mint:     { label: '민트',   body: '#C3EBD9', bodyDark: '#93D5BC', inner: '#FFC9D6', accent: '#5FBF9A', soft: '#EEFAF4', deep: '#CEF1E1' },
+  peach:    { label: '피치',   body: '#FFD6B8', bodyDark: '#F2B180', inner: '#FFE3CC', accent: '#E2874E', soft: '#FFF3E9', deep: '#FFE2CE' },
+  sky:      { label: '스카이', body: '#C9E4FF', bodyDark: '#96C6EE', inner: '#E3F1FF', accent: '#4F9BD9', soft: '#EEF7FF', deep: '#D8ECFF' },
+  lemon:    { label: '레몬',   body: '#FFEA9F', bodyDark: '#E7C858', inner: '#FFF4C6', accent: '#C39A1E', soft: '#FFFAE6', deep: '#FFF1BE' },
+  coral:    { label: '코랄',   body: '#FFC3CC', bodyDark: '#F293A3', inner: '#FFDCE1', accent: '#D9627F', soft: '#FFF1F4', deep: '#FFDDE3' }
+};
+var THEME_KEYS = ['lavender', 'mint', 'peach', 'sky', 'lemon', 'coral'];
+var CHAR_KEYS = ['cat', 'bunny', 'dog', 'bear', 'chick', 'mascot'];
+
 var DEFAULT_CFG = {
-  names: { a: '루나', b: '마루' },
-  providers: { a: 'openai', b: 'anthropic' },
-  models: { a: 'gpt-4o-mini', b: 'claude-sonnet-4-5' },
+  agents: [
+    { id: 'a', name: '루나', char: 'cat', theme: 'lavender', persona: '일정과 할 일을 꼼꼼히 챙겨 먼저 정리해 주는 비서', provider: 'openai', model: 'gpt-4o-mini' },
+    { id: 'b', name: '마루', char: 'bunny', theme: 'mint', persona: '자료 조사와 요약을 차분하고 꼼꼼하게 도와주는 비서', provider: 'anthropic', model: 'claude-sonnet-4-5' }
+  ],
   keys: { openai: '', anthropic: '', gemini: '' },
   syncKeys: false
 };
+
+function cloneAgents(list) {
+  return (list || []).map(function (c) { return {
+    id: c.id, name: c.name, char: c.char, theme: c.theme,
+    persona: c.persona || '', provider: c.provider, model: c.model
+  }; });
+}
+
+/* 저장된/서버에서 온 비서 목록을 안전한 형태로 다듬는다 */
+function normalizeAgents(input) {
+  var src = Array.isArray(input) ? input.slice(0, MAX_AGENTS) : [];
+  var out = [];
+  var used = {};
+  /* 먼저 정상 id를 차지해 두고, 그다음 빈 id를 채운다 */
+  src = src.filter(function (raw) { return raw && typeof raw === 'object'; });
+  src.forEach(function (raw) {
+    var id = String((raw && raw.id) || '').toLowerCase();
+    if (/^[a-z]$/.test(id) && !used[id]) used[id] = true;
+  });
+  src.forEach(function (raw, i) {
+    var id = String(raw.id || '').toLowerCase();
+    if (!/^[a-z]$/.test(id) || !used[id]) id = '';
+    if (id && out.some(function (c) { return c.id === id; })) id = '';
+    if (!id) {
+      for (var k = 0; k < AGENT_IDS.length; k++) {
+        if (!used[AGENT_IDS[k]] && !out.some(function (c) { return c.id === AGENT_IDS[k]; })) { id = AGENT_IDS[k]; break; }
+      }
+    }
+    if (!id) return;
+    used[id] = true;
+    var char = CHARACTERS[raw.char] ? raw.char : CHAR_KEYS[i % CHAR_KEYS.length];
+    var theme = THEMES[raw.theme] ? raw.theme : THEME_KEYS[i % THEME_KEYS.length];
+    var provider = PROVIDER_DEFAULTS[raw.provider] ? raw.provider : 'openai';
+    var model = String(raw.model || '').trim() || PROVIDER_DEFAULTS[provider];
+    if (provider === 'gemini' && RETIRED_GEMINI_MODELS.indexOf(model) !== -1) model = PROVIDER_DEFAULTS.gemini;
+    out.push({
+      id: id,
+      name: String(raw.name || '').trim().slice(0, 12) || ('비서' + (i + 1)),
+      char: char,
+      theme: theme,
+      persona: String(raw.persona || '').trim().slice(0, 300),
+      provider: provider,
+      model: model
+    });
+  });
+  if (!out.length) out = cloneAgents(DEFAULT_CFG.agents);
+  return out;
+}
+
+function legacyFieldsFromAgents(list) {
+  var names = {}, providers = {}, models = {};
+  list.forEach(function (c) {
+    names[c.id] = c.name;
+    providers[c.id] = c.provider;
+    models[c.id] = c.model;
+  });
+  return { names: names, providers: providers, models: models };
+}
+
+function legacyFieldsFromAgents(list) {
+  var names = {}, providers = {}, models = {};
+  list.forEach(function (c) {
+    names[c.id] = c.name;
+    providers[c.id] = c.provider;
+    models[c.id] = c.model;
+  });
+  return { names: names, providers: providers, models: models };
+}
 
 function safeGet(key) {
   try { return window.localStorage.getItem(key); } catch (e) { return null; }
@@ -847,18 +1022,30 @@ function safeSet(key, val) {
 }
 function loadCfg() {
   var raw = safeGet(CFG_KEY);
-  var c = { names: {}, providers: {}, models: {}, keys: {}, syncKeys: false };
   var parsed = null;
   if (raw) { try { parsed = JSON.parse(raw); } catch (e) { parsed = null; } }
   parsed = parsed || {};
-  ['a', 'b'].forEach(function (id) {
-    c.names[id] = (parsed.names && parsed.names[id]) || DEFAULT_CFG.names[id];
-    c.providers[id] = (parsed.providers && parsed.providers[id]) || DEFAULT_CFG.providers[id];
-    c.models[id] = (parsed.models && parsed.models[id]) || DEFAULT_CFG.models[id];
-    if (c.providers[id] === 'gemini' && RETIRED_GEMINI_MODELS.indexOf(c.models[id]) !== -1) {
-      c.models[id] = PROVIDER_DEFAULTS.gemini;
-    }
-  });
+  var list = null;
+  if (Array.isArray(parsed.agents) && parsed.agents.length) {
+    list = normalizeAgents(parsed.agents);
+  } else {
+    /* 예전(비서 2명 고정) 설정을 새 구조로 옮긴다 */
+    var legacy = cloneAgents(DEFAULT_CFG.agents);
+    ['a', 'b'].forEach(function (id, i) {
+      if (parsed.names && parsed.names[id]) legacy[i].name = parsed.names[id];
+      if (parsed.providers && PROVIDER_DEFAULTS[parsed.providers[id]]) legacy[i].provider = parsed.providers[id];
+      if (parsed.models && parsed.models[id]) legacy[i].model = parsed.models[id];
+      if (legacy[i].provider === 'gemini' && RETIRED_GEMINI_MODELS.indexOf(legacy[i].model) !== -1) {
+        legacy[i].model = PROVIDER_DEFAULTS.gemini;
+      }
+    });
+    list = normalizeAgents(legacy);
+  }
+  var c = { agents: list, keys: {}, syncKeys: false };
+  var legacyFields = legacyFieldsFromAgents(list);
+  c.names = legacyFields.names;
+  c.providers = legacyFields.providers;
+  c.models = legacyFields.models;
   ['openai', 'anthropic', 'gemini'].forEach(function (p) {
     c.keys[p] = (parsed.keys && parsed.keys[p]) || '';
   });
@@ -888,7 +1075,7 @@ function saveShelves() {
 var cfg = loadCfg();
 var shelves = loadShelves();
 var shelfSeq = 0;
-var target = 'both';
+var target = 'all';
 var messages = [];
 var msgSeq = 0;
 var queued = [];
@@ -898,13 +1085,52 @@ var particles = [];
 var shelfPulse = 0;
 
 /* ---------------- agents ---------------- */
-var THEME = {
-  a: { body: '#CDBDF7', bodyDark: '#A895E2', inner: '#FFC3D5', accent: '#9C86E8', ava: '🐱', kind: 'cat' },
-  b: { body: '#C3EBD9', bodyDark: '#93D5BC', inner: '#FFC9D6', accent: '#5FBF9A', ava: '🐰', kind: 'bunny' }
-};
+function agentCfg(id) {
+  for (var i = 0; i < cfg.agents.length; i++) if (cfg.agents[i].id === id) return cfg.agents[i];
+  return null;
+}
+function agentIds() { return cfg.agents.map(function (c) { return c.id; }); }
+function runtimeAgents() { return agentIds().map(function (id) { return agents[id]; }).filter(Boolean); }
+function agentIndex(id) {
+  for (var i = 0; i < cfg.agents.length; i++) if (cfg.agents[i].id === id) return i;
+  return -1;
+}
+function agentName(id) {
+  var c = agentCfg(id);
+  return c ? c.name : (id === 'user' ? '나' : '비서');
+}
+function agentChar(id) {
+  var c = agentCfg(id);
+  return (c && CHARACTERS[c.char]) ? c.char : 'cat';
+}
+function themeOf(id) {
+  var c = agentCfg(id);
+  return (c && THEMES[c.theme]) ? THEMES[c.theme] : THEMES.lavender;
+}
+function charEmoji(id) {
+  var c = agentCfg(id);
+  return (c && CHARACTERS[c.char]) ? CHARACTERS[c.char].emoji : '🐱';
+}
+function withEyo(name) {
+  var s = String(name || '');
+  var ch = s.charCodeAt(s.length - 1);
+  var hasFinal = ch >= 0xAC00 && ch <= 0xD7A3 && (ch - 0xAC00) % 28 !== 0;
+  return s + (hasFinal ? '이에요' : '예요');
+}
+function agentSummary() {
+  var names = cfg.agents.map(function (c) { return c.name; });
+  if (names.length <= 2) return names.join(' & ');
+  return names.slice(0, 2).join(' & ') + ' 외 ' + (names.length - 2) + '명';
+}
+function nextFreeId(list) {
+  var used = {};
+  (list || cfg.agents).forEach(function (c) { used[c.id] = true; });
+  for (var i = 0; i < AGENT_IDS.length; i++) if (!used[AGENT_IDS[i]]) return AGENT_IDS[i];
+  return null;
+}
 
 function createAgent(id) {
-  var s = SEATS.desk[id];
+  var s = SEATS.desk[id] || { x: 300, y: 262 };
   return {
     id: id,
     x: s.x, y: s.y,
@@ -917,7 +1143,47 @@ function createAgent(id) {
     lastReply: '', coffeeSip: 0, arrivedAt: 0
   };
 }
-var agents = { a: createAgent('a'), b: createAgent('b') };
+var agents = {};
+
+/* 설정된 비서 목록과 런타임 비서를 맞춘다 (추가·삭제·이름 변경 반응) */
+function syncRuntimeAgents() {
+  var ids = agentIds();
+  ids.forEach(function (id) {
+    if (!agents[id]) agents[id] = createAgent(id);
+  });
+  Object.keys(agents).forEach(function (id) {
+    if (ids.indexOf(id) === -1) delete agents[id];
+  });
+  ids.forEach(function (id) {
+    var a = agents[id];
+    if (!SEATS[a.zone] || !SEATS[a.zone][id]) a.zone = 'desk';
+    if (a.route && a.route.length) {
+      a.route = buildRoute(a, a.destZone || 'desk');
+    } else {
+      var s = SEATS[a.zone][id];
+      if (s) { a.x = s.x; a.y = s.y; }
+      a.state = zoneState(a.zone);
+    }
+  });
+}
+
+/* 비서 목록이 바뀔 때 한 번에 반영 */
+function applyAgents() {
+  cfg.agents = normalizeAgents(cfg.agents);
+  var legacy = legacyFieldsFromAgents(cfg.agents);
+  cfg.names = legacy.names;
+  cfg.providers = legacy.providers;
+  cfg.models = legacy.models;
+  layoutSeats();
+  syncRuntimeAgents();
+  renderTargetChips();
+  renderAgentChips();
+  updateModeChip();
+  renderMeetingSub();
+  var note = $('#actionNote');
+  if (note) note.textContent = cfg.agents.length + '명의 비서가 알아서 움직여요 🐾';
+  if (document.body) document.body.classList.toggle('crowded', cfg.agents.length > 3);
+}
 
 /* ---------------- DOM ---------------- */
 var canvas, ctx, wrap;
@@ -939,6 +1205,7 @@ function addMsg(role, text, opts) {
   var m = {
     id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
     role: role,
+    name: (role !== 'system' && role !== 'user') ? agentName(role) : '',
     text: text || '',
     ts: Date.now(),
     pending: !!opts.pending,
@@ -955,30 +1222,38 @@ function addMsg(role, text, opts) {
 }
 
 function buildMsgEl(m) {
+  var isAgent = (m.role !== 'system' && m.role !== 'user');
+  var th = themeOf(m.role);
   var el = document.createElement('div');
-  el.className = 'msg ' + m.role + (m.pending ? ' pending' : '') + (m.error ? ' error' : '');
+  el.className = 'msg ' + (isAgent ? 'agent' : m.role) + (m.pending ? ' pending' : '') + (m.error ? ' error' : '');
   el.dataset.id = m.id;
   el.dataset.role = m.role;
   if (m.role === 'system') {
     el.innerHTML = '<div class="sys-pill">' + esc(m.text) + '</div>';
     return el;
   }
-  if (m.role !== 'user') {
+  if (isAgent) {
     var av = document.createElement('div');
-    av.className = 'ava ' + m.role;
-    av.textContent = THEME[m.role].ava;
+    av.className = 'ava';
+    av.textContent = charEmoji(m.role);
+    av.style.background = 'linear-gradient(160deg,#fff,' + th.deep + ')';
+    av.style.boxShadow = '0 0 0 2px ' + th.deep;
     el.appendChild(av);
   }
   var body = document.createElement('div');
   body.className = 'msg-body';
-  if (m.role !== 'user') {
+  if (isAgent) {
     var nm = document.createElement('div');
     nm.className = 'msg-name';
-    nm.innerHTML = '<b>' + esc(cfg.names[m.role]) + '</b><span>' + hhmm(m.ts) + '</span>';
+    nm.innerHTML = '<b>' + esc(m.name || agentName(m.role)) + '</b><span>' + hhmm(m.ts) + '</span>';
     body.appendChild(nm);
   }
   var bub = document.createElement('div');
   bub.className = 'bubble';
+  if (isAgent) {
+    bub.style.borderColor = th.deep;
+    bub.style.background = 'linear-gradient(180deg,#FFFFFF,' + th.soft + ')';
+  }
   bub.innerHTML = m.pending ? '<span class="dots"><i></i><i></i><i></i></span>' : renderText(m.text);
   body.appendChild(bub);
   el.appendChild(body);
@@ -1019,8 +1294,12 @@ function scrollChat(force) {
 }
 
 function refreshNamesInChat() {
-  $$('.msg.a .msg-name b', chatLog).forEach(function (b) { b.textContent = cfg.names.a; });
-  $$('.msg.b .msg-name b', chatLog).forEach(function (b) { b.textContent = cfg.names.b; });
+  $$('.msg.agent', chatLog).forEach(function (el) {
+    var role = el.dataset.role;
+    if (!agentCfg(role)) return; /* 사라진 비서의 지난 대화는 그때 이름을 그대로 둔다 */
+    var b = el.querySelector('.msg-name b');
+    if (b) b.textContent = agentName(role);
+  });
 }
 
 /* ============================================================
@@ -1280,8 +1559,11 @@ function initialPull() {
   return api.saveProfile().then(function () {
     return api.getSettings();
   }).then(function (remote) {
-    if (remote) applyRemoteSettings(remote);
-    else return api.setSettings(cfgDoc());
+    if (remote) {
+      applyRemoteSettings(remote);
+      /* 예전 형식(비서 2명 고정) 문서였다면 새 형식으로 한 번 올려 둔다 */
+      if (!Array.isArray(remote.agents)) return api.setSettings(cfgDoc());
+    } else return api.setSettings(cfgDoc());
   }).then(function () {
     return api.listShelf();
   }).then(function (list) {
@@ -1304,10 +1586,12 @@ function initialPull() {
 }
 
 function cfgDoc() {
+  var legacy = legacyFieldsFromAgents(cfg.agents);
   return {
-    names: cfg.names,
-    providers: cfg.providers,
-    models: cfg.models,
+    agents: cloneAgents(cfg.agents),
+    names: legacy.names,
+    providers: legacy.providers,
+    models: legacy.models,
     device: DEVICE_ID
   };
 }
@@ -1315,21 +1599,25 @@ function cfgDoc() {
 function applyRemoteSettings(data) {
   if (!data) return;
   SYNC.applying = true;
-  ['a', 'b'].forEach(function (id) {
-    if (data.names && typeof data.names[id] === 'string' && data.names[id]) cfg.names[id] = data.names[id].slice(0, 12);
-    if (data.providers && PROVIDER_DEFAULTS[data.providers[id]]) cfg.providers[id] = data.providers[id];
-    if (data.models && typeof data.models[id] === 'string' && data.models[id]) cfg.models[id] = data.models[id];
-  });
-  safeSet(CFG_KEY, JSON.stringify(cfg));
-  applyCfg();
-  if ($('#settingsModal') && $('#settingsModal').classList.contains('open')) {
-    if ($('#nameA')) $('#nameA').value = cfg.names.a;
-    if ($('#nameB')) $('#nameB').value = cfg.names.b;
-    if ($('#provA')) $('#provA').value = cfg.providers.a;
-    if ($('#provB')) $('#provB').value = cfg.providers.b;
-    if ($('#modelA')) $('#modelA').value = cfg.models.a;
-    if ($('#modelB')) $('#modelB').value = cfg.models.b;
+  if (Array.isArray(data.agents) && data.agents.length) {
+    cfg.agents = normalizeAgents(data.agents);
+  } else {
+    /* 예전 문서: names/providers/models 두 명 -> 새 비서 목록으로 옮긴다 */
+    var legacy = cloneAgents(DEFAULT_CFG.agents);
+    ['a', 'b'].forEach(function (id, i) {
+      if (data.names && typeof data.names[id] === 'string' && data.names[id]) legacy[i].name = data.names[id].slice(0, 12);
+      if (data.providers && PROVIDER_DEFAULTS[data.providers[id]]) legacy[i].provider = data.providers[id];
+      if (data.models && typeof data.models[id] === 'string' && data.models[id]) legacy[i].model = data.models[id];
+      if (legacy[i].provider === 'gemini' && RETIRED_GEMINI_MODELS.indexOf(legacy[i].model) !== -1) {
+        legacy[i].model = PROVIDER_DEFAULTS.gemini;
+      }
+    });
+    cfg.agents = normalizeAgents(legacy);
   }
+  safeSet(CFG_KEY, JSON.stringify(cfg));
+  applyAgents();
+  applyCfg();
+  /* 설정 창이 열려 있으면 지금 편집 중인 내용을 덮지 않는다 */
   SYNC.applying = false;
   SYNC.lastSync = Date.now();
 }
@@ -1379,7 +1667,8 @@ function rebuildChat(list) {
     remoteIds[d.id] = true;
     merged.push({
       id: d.id,
-      role: d.role === 'user' || d.role === 'a' || d.role === 'b' ? d.role : 'system',
+      role: (typeof d.role === 'string' && d.role) ? d.role : 'system',
+      name: typeof d.name === 'string' ? d.name : '',
       text: String(d.text == null ? '' : d.text),
       ts: d.ts || Date.now(),
       pending: false,
@@ -1479,26 +1768,26 @@ function renderAgentChips() {
   var box = $('#agentsMini');
   if (!box) return;
   box.innerHTML = '';
-  ['a', 'b'].forEach(function (id) {
-    var a = agents[id];
+  cfg.agents.forEach(function (c) {
+    var th = THEMES[c.theme] || THEMES.lavender;
     var el = document.createElement('div');
     el.className = 'mini-agent';
+    el.dataset.id = c.id;
     el.innerHTML =
-      '<div class="mini-ava ' + id + '">' + THEME[id].ava + '</div>' +
-      '<div class="mini-txt"><div class="mini-name">' + esc(cfg.names[id]) +
-      '<span class="mini-prov">' + PROVIDER_LABEL[cfg.providers[id]] + '</span></div>' +
+      '<div class="mini-ava" style="background:linear-gradient(160deg,#fff,' + th.deep + ')">' + CHARACTERS[c.char].emoji + '</div>' +
+      '<div class="mini-txt"><div class="mini-name">' + esc(c.name) +
+      '<span class="mini-prov">' + (PROVIDER_LABEL[c.provider] || 'AI') + '</span></div>' +
       '<div class="mini-status"><i></i><span class="st">대기 중</span></div></div>';
-    el.title = cfg.names[id] + ' · ' + PROVIDER_LABEL[cfg.providers[id]];
+    el.title = c.name + ' · ' + (PROVIDER_LABEL[c.provider] || 'AI');
     box.appendChild(el);
-    updateAgentChip(a);
+    if (agents[c.id]) updateAgentChip(agents[c.id]);
   });
 }
 
 function updateAgentChip(a) {
   var box = $('#agentsMini');
-  if (!box) return;
-  var idx = a.id === 'a' ? 0 : 1;
-  var el = box.children[idx];
+  if (!box || !a) return;
+  var el = box.querySelector('.mini-agent[data-id="' + a.id + '"]');
   if (!el) return;
   var s = statusOf(a);
   var dot = el.querySelector('.mini-status i');
@@ -1511,31 +1800,73 @@ function updateAgentChip(a) {
 }
 
 /* ---------------- target selector ---------------- */
+function renderTargetChips() {
+  var row = $('#targetRow');
+  if (!row) return;
+  row.innerHTML = '';
+  var all = document.createElement('button');
+  all.type = 'button';
+  all.className = 'target-chip';
+  all.dataset.target = 'all';
+  all.innerHTML = '<span class="tname">👥 전체</span>';
+  row.appendChild(all);
+  cfg.agents.forEach(function (c) {
+    var th = THEMES[c.theme] || THEMES.lavender;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'target-chip';
+    b.dataset.target = c.id;
+    b.innerHTML = '<span class="dot" style="background:' + th.accent + '"></span>' +
+      '<span class="tname">' + esc(c.name) + '</span>';
+    row.appendChild(b);
+  });
+  setTarget(target);
+}
+
 function setTarget(t) {
+  if (t !== 'all' && !agentCfg(t)) t = 'all';
   target = t;
   $$('.target-chip').forEach(function (b) {
     var on = b.dataset.target === t;
     b.classList.toggle('active', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var c = agentCfg(b.dataset.target);
+    if (c) {
+      var th = THEMES[c.theme] || THEMES.lavender;
+      if (on) {
+        b.style.background = th.soft;
+        b.style.borderColor = th.bodyDark;
+        b.style.color = th.accent;
+        b.style.boxShadow = '0 2px 0 ' + th.deep;
+      } else {
+        b.style.background = '';
+        b.style.borderColor = '';
+        b.style.color = '';
+        b.style.boxShadow = '';
+      }
+    }
   });
 }
 
 function applyCfg() {
-  var chipA = $('.target-chip[data-target="a"] .tname');
-  var chipB = $('.target-chip[data-target="b"] .tname');
-  if (chipA) chipA.textContent = cfg.names.a;
-  if (chipB) chipB.textContent = cfg.names.b;
-  var sub = $('.brand p');
-  if (sub) sub.textContent = cfg.names.a + ' & ' + cfg.names.b + '의 포근한 아지트';
-  renderAgentChips();
+  var sub = $('#brandSub') || $('.brand p');
+  if (sub) sub.textContent = agentSummary() + '의 포근한 아지트';
   updateModeChip();
   refreshNamesInChat();
+  renderMeetingSub();
+  var cnt = $('#agentCount');
+  if (cnt) cnt.textContent = cfg.agents.length;
+}
+
+function renderMeetingSub() {
+  var el = $('#meetSub');
+  if (el) el.textContent = cfg.agents.length + '명의 비서가 회의실로 모여 주제를 논의해요';
 }
 
 /* ---------------- mode chip ---------------- */
 function hasKey(provider) { return !!(cfg.keys[provider] && cfg.keys[provider].trim()); }
-function agentIsLive(id) { return hasKey(cfg.providers[id]); }
-function anyLive() { return agentIsLive('a') || agentIsLive('b'); }
+function agentIsLive(id) { var c = agentCfg(id); return !!c && hasKey(c.provider); }
+function anyLive() { return cfg.agents.some(function (c) { return hasKey(c.provider); }); }
 
 function updateModeChip() {
   var chip = $('#modeChip');
@@ -1549,45 +1880,214 @@ function updateModeChip() {
     chip.innerHTML = '🎬 데모 모드 <i></i>';
     chip.title = 'API 키 없이도 모든 기능을 체험할 수 있어요 · 눌러서 설정';
   }
-  var sub = $('.brand p');
-  if (sub) sub.textContent = cfg.names.a + ' & ' + cfg.names.b + '의 포근한 아지트';
 }
 
 /* ---------------- settings ---------------- */
+var draftAgents = null;
+
+function provOptions(sel) {
+  var labels = { openai: 'OpenAI (GPT)', anthropic: 'Anthropic (Claude)', gemini: 'Google (Gemini)' };
+  return ['openai', 'anthropic', 'gemini'].map(function (p) {
+    return '<option value="' + p + '"' + (p === sel ? ' selected' : '') + '>' + labels[p] + '</option>';
+  }).join('');
+}
+
+function draftGet(id) {
+  if (!draftAgents) return null;
+  for (var i = 0; i < draftAgents.length; i++) if (draftAgents[i].id === id) return draftAgents[i];
+  return null;
+}
+
+function renderAgentCards() {
+  var box = $('#agentCards');
+  if (!box || !draftAgents) return;
+  box.innerHTML = '';
+  draftAgents.forEach(function (c, i) {
+    var th = THEMES[c.theme] || THEMES.lavender;
+    var card = document.createElement('div');
+    card.className = 'agent-card';
+    card.dataset.id = c.id;
+    var chars = CHAR_KEYS.map(function (k) {
+      return '<button type="button" class="char-btn' + (c.char === k ? ' active' : '') + '" data-act="char" data-value="' + k + '" aria-pressed="' + (c.char === k) + '" title="' + CHARACTERS[k].label + '">' +
+        CHARACTERS[k].emoji + ' ' + CHARACTERS[k].label + '</button>';
+    }).join('');
+    var themes = THEME_KEYS.map(function (k) {
+      var t = THEMES[k];
+      return '<button type="button" class="theme-dot' + (c.theme === k ? ' active' : '') + '" data-act="theme" data-value="' + k + '" aria-pressed="' + (c.theme === k) + '" title="' + t.label + '" aria-label="' + t.label + '" style="background:' + t.body + '"></button>';
+    }).join('');
+    card.innerHTML =
+      '<div class="agent-card-head">' +
+        '<span class="agent-preview" data-role="preview" style="background:linear-gradient(160deg,#fff,' + th.deep + ')">' + CHARACTERS[c.char].emoji + '</span>' +
+        '<div><span class="agent-title" data-role="title">' + esc(c.name || ('비서 ' + (i + 1))) + '</span>' +
+        '<span class="agent-sub" data-role="sub">' + (i + 1) + '번 비서 · ' + CHARACTERS[c.char].label + '</span></div>' +
+        '<button type="button" class="mini-btn" data-act="del" title="이 비서 삭제" aria-label="이 비서 삭제">🗑</button>' +
+      '</div>' +
+      '<label class="field"><span>이름</span><input data-f="name" maxlength="12" autocomplete="off" placeholder="예: 하리" value="' + esc(c.name) + '"></label>' +
+      '<div class="field"><span>캐릭터 모양</span><div class="char-row">' + chars + '</div></div>' +
+      '<div class="field"><span>테마 색</span><div class="theme-row">' + themes + '</div></div>' +
+      '<label class="field"><span>역할·성격 <em>AI에게 전달</em></span><textarea data-f="persona" rows="2" maxlength="300" placeholder="예: 일정과 요약을 꼼꼼히 챙기는 비서">' + esc(c.persona || '') + '</textarea></label>' +
+      '<div class="field-row">' +
+        '<label class="field"><span>AI 제공사</span><select data-f="provider">' + provOptions(c.provider) + '</select></label>' +
+        '<label class="field"><span>모델명</span><input data-f="model" autocomplete="off" spellcheck="false" placeholder="' + (PROVIDER_DEFAULTS[c.provider] || '') + '" value="' + esc(c.model) + '"></label>' +
+      '</div>';
+    box.appendChild(card);
+  });
+  var addBtn = $('#btnAddAgent');
+  if (addBtn) addBtn.disabled = draftAgents.length >= MAX_AGENTS;
+  var note = $('#agentLimitNote');
+  if (note) note.textContent = draftAgents.length >= MAX_AGENTS
+    ? '최대 6명까지 함께 일할 수 있어요'
+    : (draftAgents.length + '명 등록됨 · 최대 6명');
+}
+
+function refreshAgentCard(card, c) {
+  var th = THEMES[c.theme] || THEMES.lavender;
+  var pv = card.querySelector('[data-role="preview"]');
+  if (pv) {
+    pv.textContent = CHARACTERS[c.char].emoji;
+    pv.style.background = 'linear-gradient(160deg,#fff,' + th.deep + ')';
+  }
+  var sub = card.querySelector('[data-role="sub"]');
+  if (sub) sub.textContent = (agentIndexInDraft(c.id) + 1) + '번 비서 · ' + CHARACTERS[c.char].label;
+  $$('.char-btn', card).forEach(function (b) {
+    var on = b.dataset.value === c.char;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  $$('.theme-dot', card).forEach(function (b) {
+    var on = b.dataset.value === c.theme;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+
+function agentIndexInDraft(id) {
+  if (!draftAgents) return 0;
+  for (var i = 0; i < draftAgents.length; i++) if (draftAgents[i].id === id) return i;
+  return 0;
+}
+
+function removeDraftAgent(id) {
+  if (!draftAgents) return;
+  if (draftAgents.length <= 1) { toast('비서는 최소 1명은 있어야 해요 🐾'); return; }
+  draftAgents = draftAgents.filter(function (c) { return c.id !== id; });
+  renderAgentCards();
+}
+
+function addDraftAgent() {
+  if (!draftAgents) draftAgents = cloneAgents(cfg.agents);
+  if (draftAgents.length >= MAX_AGENTS) { toast('비서는 최대 6명까지 함께 일할 수 있어요 🐾'); return; }
+  var id = nextFreeId(draftAgents);
+  if (!id) { toast('비서 자리가 모두 찼어요 🐾'); return; }
+  var i = draftAgents.length;
+  draftAgents.push({
+    id: id,
+    name: '',
+    char: CHAR_KEYS[i % CHAR_KEYS.length],
+    theme: THEME_KEYS[i % THEME_KEYS.length],
+    persona: '',
+    provider: 'gemini',
+    model: PROVIDER_DEFAULTS.gemini
+  });
+  renderAgentCards();
+  var card = $('#agentCards .agent-card[data-id="' + id + '"]');
+  if (card) {
+    var inp = card.querySelector('[data-f="name"]');
+    if (inp) { try { inp.focus(); } catch (e) {} }
+    if (card.scrollIntoView) { try { card.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+  }
+  toast('새 비서를 추가했어요. 이름과 역할을 정해 주세요 ✨');
+}
+
+function wireAgentCards() {
+  var box = $('#agentCards');
+  if (!box) return;
+  box.addEventListener('input', function (e) {
+    var el = e.target;
+    if (!el || !el.dataset || !el.dataset.f) return;
+    var card = el.closest ? el.closest('.agent-card') : null;
+    if (!card) return;
+    var c = draftGet(card.dataset.id);
+    if (!c) return;
+    if (el.dataset.f === 'name') {
+      c.name = String(el.value || '').slice(0, 12);
+      var t = card.querySelector('[data-role="title"]');
+      if (t) t.textContent = c.name || ('비서 ' + (agentIndexInDraft(c.id) + 1));
+    } else if (el.dataset.f === 'model') {
+      c.model = String(el.value || '');
+    } else if (el.dataset.f === 'persona') {
+      c.persona = String(el.value || '').slice(0, 300);
+    }
+  });
+  box.addEventListener('change', function (e) {
+    var el = e.target;
+    if (!el || el.dataset.f !== 'provider') return;
+    var card = el.closest ? el.closest('.agent-card') : null;
+    if (!card) return;
+    var c = draftGet(card.dataset.id);
+    if (!c) return;
+    var prevDefault = PROVIDER_DEFAULTS[c.provider];
+    c.provider = el.value;
+    c.model = (c.model || '').trim();
+    var mi = card.querySelector('[data-f="model"]');
+    if (mi) {
+      mi.placeholder = PROVIDER_DEFAULTS[c.provider] || '';
+      if (!c.model || c.model === prevDefault) {
+        c.model = PROVIDER_DEFAULTS[c.provider] || '';
+        mi.value = c.model;
+      }
+    }
+  });
+  box.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!btn) return;
+    var card = btn.closest('.agent-card');
+    if (!card) return;
+    var c = draftGet(card.dataset.id);
+    if (!c) return;
+    if (btn.dataset.act === 'del') { removeDraftAgent(c.id); return; }
+    if (btn.dataset.act === 'char') { c.char = btn.dataset.value; refreshAgentCard(card, c); return; }
+    if (btn.dataset.act === 'theme') { c.theme = btn.dataset.value; refreshAgentCard(card, c); }
+  });
+  var addBtn = $('#btnAddAgent');
+  if (addBtn) addBtn.addEventListener('click', addDraftAgent);
+}
+
 function openSettings() {
-  $('#nameA').value = cfg.names.a;
-  $('#nameB').value = cfg.names.b;
-  $('#provA').value = cfg.providers.a;
-  $('#provB').value = cfg.providers.b;
-  $('#modelA').value = cfg.models.a;
-  $('#modelB').value = cfg.models.b;
-  $('#modelA').placeholder = PROVIDER_DEFAULTS[cfg.providers.a];
-  $('#modelB').placeholder = PROVIDER_DEFAULTS[cfg.providers.b];
+  draftAgents = cloneAgents(cfg.agents);
+  renderAgentCards();
   $('#keyOpenai').value = cfg.keys.openai;
   $('#keyAnthropic').value = cfg.keys.anthropic;
   $('#keyGemini').value = cfg.keys.gemini;
   renderSyncPanel();
   openModal('settingsModal');
-  setTimeout(function () { try { $('#nameA').focus(); } catch (e) {} }, 180);
 }
 
 function saveSettings() {
-  var na = ($('#nameA').value || '').trim().slice(0, 12) || DEFAULT_CFG.names.a;
-  var nb = ($('#nameB').value || '').trim().slice(0, 12) || DEFAULT_CFG.names.b;
-  cfg.names = { a: na, b: nb };
-  cfg.providers = { a: $('#provA').value, b: $('#provB').value };
-  cfg.models = {
-    a: ($('#modelA').value || '').trim() || PROVIDER_DEFAULTS[cfg.providers.a],
-    b: ($('#modelB').value || '').trim() || PROVIDER_DEFAULTS[cfg.providers.b]
-  };
+  if (!draftAgents || !draftAgents.length) draftAgents = cloneAgents(cfg.agents);
+  var list = draftAgents.map(function (c, i) {
+    var provider = PROVIDER_DEFAULTS[c.provider] ? c.provider : 'openai';
+    return {
+      id: c.id,
+      name: String(c.name || '').trim() || ('비서' + (i + 1)),
+      char: c.char,
+      theme: c.theme,
+      persona: String(c.persona || '').trim(),
+      provider: provider,
+      model: String(c.model || '').trim() || PROVIDER_DEFAULTS[provider]
+    };
+  });
+  cfg.agents = normalizeAgents(list);
   cfg.keys = {
     openai: ($('#keyOpenai').value || '').trim(),
     anthropic: ($('#keyAnthropic').value || '').trim(),
     gemini: ($('#keyGemini').value || '').trim()
   };
   safeSet(CFG_KEY, JSON.stringify(cfg));
+  applyAgents();
   applyCfg();
   closeModal('settingsModal');
+  draftAgents = null;
   toast('설정을 저장했어요 ✨');
   pushSettings();
   if (cfg.syncKeys) pushKeys();
@@ -1712,8 +2212,9 @@ function handleFiles(fileList) {
   function finish() {
     if (added) {
       toast('📚 자료 ' + added + '개를 책꽂이에 꽂았어요!');
-      setBubble(agents.a, '자료 왔네요! 📚', 2600);
-      setTimeout(function () { setBubble(agents.b, '확인해 볼게요 🌿', 2400); }, 1000);
+      var staff = runtimeAgents();
+      if (staff[0]) setBubble(staff[0], '자료 왔네요! 📚', 2600);
+      if (staff[1]) setTimeout(function () { setBubble(staff[1], '확인해 볼게요 🌿', 2400); }, 1000);
     }
     if (!added && skipped) toast('올릴 수 있는 텍스트 파일이 없었어요 🥲');
   }
@@ -1747,7 +2248,7 @@ function sendUserMessage() {
   if (!input) return;
   var text = input.value.trim();
   if (!text) return;
-  var ids = target === 'both' ? ['a', 'b'] : [target];
+  var ids = target === 'all' ? agentIds() : [target];
   addMsg('user', text);
   input.value = '';
   autoGrow();
@@ -1761,6 +2262,7 @@ function sendUserMessage() {
 
 function sendTo(id, text) {
   var a = agents[id];
+  if (!a) return;
   ensureDesk(a).then(function (ok) {
     if (ok === false) return;
     respond(a, text);
@@ -1797,6 +2299,7 @@ function buildRoute(a, zone) {
 }
 
 function moveAgent(a, zone) {
+  if (!a || !agents[a.id]) return Promise.resolve(false);
   if (a.resolve) {
     var prev = a.resolve;
     a.resolve = null;
@@ -1824,11 +2327,13 @@ function ensureDesk(a) {
 }
 
 function setBubble(a, text, ms) {
-  var other = a.id === 'a' ? agents.b : agents.a;
-  if (other && performance.now() < other.bubbleUntil &&
-      Math.abs(other.x - a.x) < 210 && Math.abs(other.y - a.y) < 150) {
-    other.bubbleUntil = 0;
-  }
+  runtimeAgents().forEach(function (o) {
+    if (o === a) return;
+    if (performance.now() < o.bubbleUntil &&
+        Math.abs(o.x - a.x) < 210 && Math.abs(o.y - a.y) < 150) {
+      o.bubbleUntil = 0;
+    }
+  });
   a.bubble = text;
   a.bubbleUntil = performance.now() + (ms || 2500);
 }
@@ -1866,16 +2371,7 @@ function wireSettings() {
     });
   });
 
-  ['provA', 'provB'].forEach(function (id) {
-    $('#' + id).addEventListener('change', function () {
-      var isA = id === 'provA';
-      var modelInput = $(isA ? '#modelA' : '#modelB');
-      var prevDefault = PROVIDER_DEFAULTS[isA ? cfg.providers.a : cfg.providers.b];
-      var cur = (modelInput.value || '').trim();
-      modelInput.placeholder = PROVIDER_DEFAULTS[this.value];
-      if (!cur || cur === prevDefault) modelInput.value = PROVIDER_DEFAULTS[this.value];
-    });
-  });
+  wireAgentCards();
 }
 
 /* ---------------- shelf wiring ---------------- */
@@ -1908,8 +2404,9 @@ function wireShelf() {
       $('#noteTitle').value = '';
       $('#noteBody').value = '';
       toast('📌 「' + it.title + '」 메모를 꽂았어요!');
-      setBubble(agents.a, '메모 확인! ✨', 2400);
-      setTimeout(function () { setBubble(agents.b, '잘 볼게요 🌿', 2300); }, 900);
+      var staff = runtimeAgents();
+      if (staff[0]) setBubble(staff[0], '메모 확인! ✨', 2400);
+      if (staff[1]) setTimeout(function () { setBubble(staff[1], '잘 볼게요 🌿', 2300); }, 900);
     }
   });
 
@@ -2009,8 +2506,9 @@ function boot() {
   input = $('#msgInput');
   toastWrap = $('#toastWrap');
 
+  applyAgents();
   applyCfg();
-  setTarget('both');
+  setTarget('all');
   renderShelfList();
   updateShelfCount();
 
@@ -2022,8 +2520,14 @@ function boot() {
   bootSync();
 
   addMsg('system', '🏢 합동 AI 비서실에 오신 걸 환영해요!');
-  addMsg('a', '안녕하세요! GPT 비서 ' + cfg.names.a + '예요 ✨ 오늘 뭐부터 해볼까요?', { local: true });
-  addMsg('b', '반가워요, Claude 비서 ' + cfg.names.b + '예요 🌿 차근차근 같이 해봐요.', { local: true });
+  cfg.agents.forEach(function (c, i) {
+    var prov = PROVIDER_LABEL[c.provider] || 'AI';
+    var hello = i === 0
+      ? '안녕하세요! ' + prov + ' 비서 ' + withEyo(c.name) + ' ✨ 오늘 뭐부터 해볼까요?'
+      : (i === 1 ? '반가워요, ' + prov + ' 비서 ' + withEyo(c.name) + ' 🌿 차근차근 같이 해봐요.'
+                 : '저도 왔어요! ' + prov + ' 비서 ' + withEyo(c.name) + ' 🐾');
+    addMsg(c.id, hello, { local: true });
+  });
   if (anyLive()) {
     addMsg('system', '🔑 실제 API 모드로 연결되어 있어요.');
   } else {
@@ -2034,8 +2538,9 @@ function boot() {
   }
   addMsg('system', '💡 비서를 콕 누르면 대상 선택 · 📣 회의 소집 · ☕ 카페 휴식 · 📚 자료실');
 
-  setBubble(agents.a, '오늘도 화이팅! ✨', 3600);
-  setTimeout(function () { setBubble(agents.b, '준비 완료예요 🌿', 3600); }, 3400);
+  runtimeAgents().forEach(function (a, i) {
+    setTimeout(function () { setBubble(a, pick(['오늘도 화이팅! ✨', '준비 완료예요 🌿', '같이 힘내요! 🐾']), 3600); }, i * 900);
+  });
   setTimeout(function () {
     var hint = $('#officeHint');
     if (hint) hint.style.opacity = '0';
@@ -2054,8 +2559,7 @@ function boot() {
 
   requestAnimationFrame(loop);
   setInterval(function () {
-    updateAgentChip(agents.a);
-    updateAgentChip(agents.b);
+    runtimeAgents().forEach(function (a) { updateAgentChip(a); });
   }, 420);
   setInterval(idleChatter, 17000);
 }
@@ -2366,14 +2870,19 @@ function drawZoneRugs() {
 
 /* ---------------- desk area ---------------- */
 function drawDeskArea(t) {
-  drawDesk(88, 158, 148, 56, 'a', t);
-  drawDesk(252, 158, 148, 56, 'b', t);
-  drawChair(162, 258, '#FFD3DD');
-  drawChair(326, 258, '#C7EEDD');
+  DESK_ROWS.forEach(function (row) {
+    row.desks.forEach(function (d) { drawDesk(d.x, row.y, row.w, row.h, d.id, t); });
+  });
+  DESK_ROWS.forEach(function (row) {
+    var seatY = row.y + row.h + 48;
+    row.desks.forEach(function (d) {
+      drawChair(d.x + row.w / 2, seatY - 4, themeOf(d.id).body);
+    });
+  });
   drawPlant(74, 334, 0.95, t);
   drawPlant(404, 336, 0.8, t + 1.3);
   // little wall shelf of books above desks
-  drawWallShelf(300, 110, 76);
+  if (DESK_ROWS.length === 1) drawWallShelf(300, 110, 76);
 }
 
 function drawWallShelf(x, y, w) {
@@ -2404,9 +2913,9 @@ function drawDesk(x, y, w, h, id, t) {
   strokeRR(x + w / 2 - 27, y + 36, 54, 9, 3, '#E4CDB1', 1);
   for (var k = 0; k < 7; k++) circleFill(x + w / 2 - 21 + k * 7, y + 40.5, 0.9, '#D9C2A6');
 
-  drawMug(x + w - 26, y + 9, id === 'a' ? '#FFD3DD' : '#C7EEDD', t);
+  drawMug(x + w - 26, y + 9, themeOf(id).body, t);
   ctx.save();
-  ctx.translate(x + w - 50, y + 40);
+  ctx.translate(x + w - 50, y + h - 18);
   ctx.rotate(-0.08);
   fillRR(0, 0, 20, 13, 2, '#FFFDF7');
   strokeRR(0, 0, 20, 13, 2, '#EADBC5', 1);
@@ -2415,7 +2924,7 @@ function drawDesk(x, y, w, h, id, t) {
   ctx.beginPath(); ctx.moveTo(4, 4); ctx.lineTo(16, 4); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(4, 8); ctx.lineTo(13, 8); ctx.stroke();
   ctx.restore();
-  drawPlant(x + 15, y + 26, 0.42, t + 0.6);
+  drawPlant(x + 15, y + h - 30, 0.42, t + 0.6);
 }
 
 function drawMonitor(x, y, w, h) {
@@ -2484,8 +2993,10 @@ function drawCafeArea(t) {
   drawCounter(648, 116, 190, 52, t);
   drawChalkboard(494, 126, 104, 52);
   drawCafeTable(585, 262, t);
-  drawStool(528, 292, '#FFD3DD');
-  drawStool(642, 292, '#C7EEDD');
+  agentIds().forEach(function (id) {
+    var s = SEATS.cafe[id];
+    if (s) drawStool(s.x, s.y, themeOf(id).body);
+  });
   drawPlant(820, 336, 0.8, t + 0.9);
 }
 
@@ -2619,8 +3130,10 @@ function drawStool(cx, cy, cushion) {
 /* ---------------- meeting ---------------- */
 function drawMeetingArea(t) {
   drawEasel(300, 396, 104, 44);
-  drawChair(198, 496, '#D8F0E4');
-  drawChair(298, 496, '#D8F0E4');
+  agentIds().forEach(function (id) {
+    var s = SEATS.meeting[id];
+    if (s && s.y <= 548) drawChair(s.x, s.y - 16, themeOf(id).soft);
+  });
   drawPlant(76, 680, 0.9, t + 0.4);
   drawFloorLamp(84, 470, t);
   drawCabinet(330, 664, 76, 42, t);
@@ -2853,7 +3366,8 @@ function drawBookcase(x, y, w, h, t) {
 
 /* ---------------- agents ---------------- */
 function drawAgentWorld(a, t) {
-  var th = THEME[a.id];
+  var th = themeOf(a.id);
+  var kind = agentChar(a.id);
   var moving = a.moving;
   var seated = a.state === 'meeting';
   var bounce = moving ? Math.abs(Math.sin(a.walkPhase)) * 2.4 : Math.sin(t * 1.7 + a.phase) * 0.7;
@@ -2866,14 +3380,18 @@ function drawAgentWorld(a, t) {
   ctx.translate(x, y - bounce);
   ctx.scale(CS * (a.facing < 0 ? -1 : 1), CS);
 
-  // cat tail
-  if (th.kind === 'cat') {
+  // tail
+  if (kind === 'cat' || kind === 'dog') {
     ctx.strokeStyle = th.bodyDark;
-    ctx.lineWidth = 4;
+    ctx.lineWidth = kind === 'dog' ? 3.4 : 4;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(-10, -14);
-    ctx.quadraticCurveTo(-24, -12 + Math.sin(t * 3 + a.phase) * 3, -19, -26);
+    if (kind === 'dog') {
+      ctx.quadraticCurveTo(-22, -18 + Math.sin(t * 5 + a.phase) * 3, -20, -28);
+    } else {
+      ctx.quadraticCurveTo(-24, -12 + Math.sin(t * 3 + a.phase) * 3, -19, -26);
+    }
     ctx.stroke();
   }
 
@@ -2900,15 +3418,20 @@ function drawAgentWorld(a, t) {
   ctx.beginPath(); ctx.ellipse(-13, -22 + armSwing, 3.8, 5.2, 0, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.ellipse(13, -22 - armSwing, 3.8, 5.2, 0, 0, Math.PI * 2); ctx.fill();
 
-  drawEars(th, t, a);
+  drawEars(th, t, a, kind);
 
   // head
   ctx.fillStyle = th.body;
-  ctx.beginPath(); ctx.arc(0, -46, 15, 0, Math.PI * 2); ctx.fill();
+  if (kind === 'mascot') {
+    rrPath(-15, -61, 30, 30, 10);
+    ctx.fill();
+  } else {
+    ctx.beginPath(); ctx.arc(0, -46, 15, 0, Math.PI * 2); ctx.fill();
+  }
   ctx.strokeStyle = 'rgba(90,70,50,.10)';
   ctx.lineWidth = 1;
   ctx.stroke();
-  ellipseFill(0, -42.5, 9.6, 8.2, '#FFF9F1');
+  ellipseFill(0, -42.5, kind === 'mascot' ? 8.6 : 9.6, 8.2, '#FFF9F1');
 
   // eyes
   var blink = ((t * 1000 + a.blinkAt) % 4400) < 140;
@@ -2932,9 +3455,22 @@ function drawAgentWorld(a, t) {
   ctx.beginPath(); ctx.ellipse(-9.6, -41.4, 3.1, 1.9, 0, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.ellipse(9.6, -41.4, 3.1, 1.9, 0, 0, Math.PI * 2); ctx.fill();
 
-  // mouth
+  // mouth / 부리 / ㅂ
   var talking = performance.now() < a.bubbleUntil;
-  if (talking) {
+  if (kind === 'chick') {
+    ctx.fillStyle = '#F3B44F';
+    ctx.beginPath();
+    ctx.moveTo(-4, -41.5); ctx.lineTo(4, -41.5); ctx.lineTo(0, -37.5);
+    ctx.closePath(); ctx.fill();
+  } else if (kind === 'mascot') {
+    ctx.fillStyle = th.accent;
+    ctx.font = '900 12px "Pretendard","Apple SD Gothic Neo",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('ㅂ', 0, -38.4);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+  } else if (talking) {
     ctx.fillStyle = '#C9707A';
     ctx.beginPath(); ctx.ellipse(0, -38.6, 1.9, 1.5, 0, 0, Math.PI * 2); ctx.fill();
   } else {
@@ -2944,8 +3480,14 @@ function drawAgentWorld(a, t) {
     ctx.beginPath(); ctx.arc(0, -40.5, 2.4, 0.18 * Math.PI, 0.82 * Math.PI); ctx.stroke();
   }
 
+  // 코
+  if (kind === 'dog' || kind === 'bear') {
+    ctx.fillStyle = kind === 'dog' ? '#6B4A35' : '#8A5F45';
+    ctx.beginPath(); ctx.ellipse(0, -42.6, 2.1, 1.6, 0, 0, Math.PI * 2); ctx.fill();
+  }
+
   // whiskers
-  if (th.kind === 'cat') {
+  if (kind === 'cat' || kind === 'dog') {
     ctx.strokeStyle = 'rgba(120,90,70,.35)';
     ctx.lineWidth = 0.8;
     ctx.beginPath(); ctx.moveTo(-10, -41); ctx.lineTo(-16, -42.5); ctx.stroke();
@@ -2954,10 +3496,11 @@ function drawAgentWorld(a, t) {
     ctx.beginPath(); ctx.moveTo(10, -38.5); ctx.lineTo(16, -38); ctx.stroke();
   }
 
-  // accessory
-  if (a.id === 'a') {
-    drawStar(12, -58, 3.4, '#FFD98A', t * 0.4);
-  } else {
+  // accessory: 비서마다 작은 장식
+  var ai = Math.max(0, agentIndex(a.id));
+  if (ai % 3 === 0) {
+    drawStar(12, -58, 3.4, th.accent, t * 0.4);
+  } else if (ai % 3 === 1) {
     ctx.fillStyle = '#FFB7CB';
     for (var k = 0; k < 5; k++) {
       var ang = k / 5 * Math.PI * 2;
@@ -2966,6 +3509,9 @@ function drawAgentWorld(a, t) {
       ctx.fill();
     }
     circleFill(-12, -58, 1.4, '#FFE9A8');
+  } else {
+    circleFill(12, -57, 3, th.accent);
+    circleFill(12, -57, 1.3, '#FFFDF8');
   }
 
   // props
@@ -2975,9 +3521,10 @@ function drawAgentWorld(a, t) {
   ctx.restore();
 }
 
-function drawEars(th, t, a) {
+function drawEars(th, t, a, kind) {
+  kind = kind || 'cat';
   ctx.lineJoin = 'round';
-  if (th.kind === 'cat') {
+  if (kind === 'cat') {
     ctx.fillStyle = th.body;
     ctx.strokeStyle = th.body;
     ctx.lineWidth = 3;
@@ -2986,7 +3533,7 @@ function drawEars(th, t, a) {
     ctx.fillStyle = th.inner;
     ctx.beginPath(); ctx.moveTo(-10, -57); ctx.lineTo(-8.6, -64); ctx.lineTo(-4.6, -58); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(10, -57); ctx.lineTo(8.6, -64); ctx.lineTo(4.6, -58); ctx.closePath(); ctx.fill();
-  } else {
+  } else if (kind === 'bunny') {
     ctx.save();
     ctx.translate(-6.5, -56);
     ctx.rotate(-0.2 + Math.sin(t * 1.4) * 0.02);
@@ -2999,6 +3546,35 @@ function drawEars(th, t, a) {
     fillRR(-4.2, -20, 8.4, 22, 4.2, th.body);
     fillRR(-2.2, -17, 4.4, 16, 2.2, th.inner);
     ctx.restore();
+  } else if (kind === 'dog') {
+    ctx.fillStyle = th.bodyDark;
+    ctx.save();
+    ctx.translate(-13, -52);
+    ctx.rotate(0.42 + Math.sin(t * 1.8) * 0.03);
+    fillRR(-5, 0, 10, 19, 5, th.bodyDark);
+    ctx.restore();
+    ctx.save();
+    ctx.translate(13, -52);
+    ctx.rotate(-0.42 - Math.sin(t * 1.8) * 0.03);
+    fillRR(-5, 0, 10, 19, 5, th.bodyDark);
+    ctx.restore();
+  } else if (kind === 'bear') {
+    circleFill(-11, -58, 6.2, th.body);
+    circleFill(11, -58, 6.2, th.body);
+    circleFill(-11, -58, 3.4, th.inner);
+    circleFill(11, -58, 3.4, th.inner);
+  } else if (kind === 'chick') {
+    ctx.fillStyle = th.bodyDark;
+    ctx.beginPath(); ctx.moveTo(-3, -61); ctx.lineTo(0, -69); ctx.lineTo(3, -61); ctx.closePath(); ctx.fill();
+    circleFill(-13, -45, 3.6, th.body);
+    circleFill(13, -45, 3.6, th.body);
+  } else {
+    /* ㅂ 마스코트: 리본 대신 머리 위 작은 ㅂ 장식 */
+    ctx.fillStyle = th.bodyDark;
+    ctx.font = '700 7px "Pretendard","Apple SD Gothic Neo",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('ㅂ', 0, -62);
+    ctx.textAlign = 'left';
   }
 }
 
@@ -3143,12 +3719,13 @@ function drawZoneLabelsScreen(bubbles) {
 }
 
 function drawNameTags() {
-  ['a', 'b'].forEach(function (id) {
+  agentIds().forEach(function (id) {
     var a = agents[id];
+    if (!a) return;
     var p = w2s(a.x, a.y + 6);
     ctx.save();
     ctx.font = '800 9.5px "Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif';
-    var txt = cfg.names[id];
+    var txt = agentName(id);
     var w = ctx.measureText(txt).width + 16;
     var x = clamp(p.x - w / 2, 4, ui.w - w - 4);
     var y = clamp(p.y, 4, ui.h - 16);
@@ -3214,8 +3791,9 @@ function rectsOverlap(a, b) {
 function layoutBubbles() {
   var now = performance.now();
   var items = [];
-  ['a', 'b'].forEach(function (id) {
+  agentIds().forEach(function (id) {
     var a = agents[id];
+    if (!a) return;
     if (!a.bubble || now > a.bubbleUntil) return;
     var fs = ui.w < 560 ? 10.5 : 11.5;
     var maxW = ui.w < 560 ? 104 : 142;
@@ -3225,15 +3803,20 @@ function layoutBubbles() {
     var y = Math.max(6, head.y - m.h - 4);
     items.push({
       x: x, y: y, w: m.w, h: m.h, lines: m.lines, fs: fs,
-      accent: THEME[id].accent,
+      accent: themeOf(id).accent,
       alpha: Math.min(1, (a.bubbleUntil - now) / 380),
       headX: head.x, headY: head.y
     });
   });
-  if (items.length === 2 && rectsOverlap(items[0], items[1])) {
-    var L = items[0].headX <= items[1].headX ? items[0] : items[1];
-    var R = L === items[0] ? items[1] : items[0];
-    R.y = Math.max(6, L.y - R.h - 7);
+  /* 말풍선이 겹치면 오른쪽 것부터 위로 올려 쌓는다 */
+  items.sort(function (p, q) { return p.headX - q.headX; });
+  for (var i = 1; i < items.length; i++) {
+    var cur = items[i];
+    for (var j = 0; j < i; j++) {
+      if (rectsOverlap(cur, items[j])) {
+        cur.y = Math.max(6, items[j].y - cur.h - 7);
+      }
+    }
   }
   return items;
 }
@@ -3307,8 +3890,9 @@ function loop(now) {
 }
 
 function updateAgents(dt, t) {
-  ['a', 'b'].forEach(function (id) {
+  agentIds().forEach(function (id) {
     var a = agents[id];
+    if (!a) return;
     if (a.route && a.route.length) {
       a.moving = true;
       var wp = a.route[0];
@@ -3382,10 +3966,15 @@ function draw(t) {
   drawMeetingArea(t);
   drawShelfArea(t);
 
-  var order = ['a', 'b'].sort(function (x, y) { return agents[x].y - agents[y].y; });
-  order.forEach(function (id) { drawAgentWorld(agents[id], t); });
+  var ids = agentIds().filter(function (id) { return !!agents[id]; });
+  var back = ids.filter(function (id) { return !(agents[id].zone === 'meeting' && agents[id].y > 548); })
+    .sort(function (x, y) { return agents[x].y - agents[y].y; });
+  var front = ids.filter(function (id) { return agents[id].zone === 'meeting' && agents[id].y > 548; })
+    .sort(function (x, y) { return agents[x].y - agents[y].y; });
+  back.forEach(function (id) { drawAgentWorld(agents[id], t); });
 
   drawMeetingTable(t);
+  front.forEach(function (id) { drawAgentWorld(agents[id], t); });
   drawParticles();
   ctx.restore();
 
@@ -3400,8 +3989,9 @@ function canvasPoint(e) {
 
 function hitAgent(p) {
   var best = null, bd = 1e9;
-  ['a', 'b'].forEach(function (id) {
+  agentIds().forEach(function (id) {
     var a = agents[id];
+    if (!a) return;
     var d = Math.sqrt(Math.pow(p.x - a.x, 2) + Math.pow(p.y - (a.y - 34), 2));
     if (d < bd) { bd = d; best = id; }
   });
@@ -3459,29 +4049,29 @@ function runCafe() {
   if (meeting.active) { toast('회의 중엔 쉬면 안 돼요 😹'); return; }
   cafeBusy = true;
   setActionDisabled(true);
-  addMsg('system', '☕ 커피 타임! 두 비서가 셀프 카페로 향해요.');
-  setBubble(agents.a, '커피 마시고 올게요~ ☕', 2600);
-  setTimeout(function () { setBubble(agents.b, '잠깐 쉬다 올게요 🌿', 2600); }, 900);
-  var p1 = moveAgent(agents.a, 'cafe');
-  var p2 = sleep(480).then(function () { return moveAgent(agents.b, 'cafe'); });
-  Promise.all([p1, p2]).then(function () {
-    agents.a.state = 'coffee';
-    agents.b.state = 'coffee';
-    setBubble(agents.a, '냠냠 ☕', 6600);
-    setTimeout(function () { setBubble(agents.b, '따뜻해~ ☕', 5600); }, 1500);
+  addMsg('system', '☕ 커피 타임! 비서들이 셀프 카페로 향해요.');
+  var staff = runtimeAgents();
+  var moves = staff.map(function (a, i) {
+    return sleep(i * 420).then(function () {
+      setBubble(a, pick(['커피 마시고 올게요~ ☕', '잠깐 쉬다 올게요 🌿', '충전하고 올게요 ☕']), 2800);
+      return moveAgent(a, 'cafe');
+    });
+  });
+  Promise.all(moves).then(function () {
+    staff.forEach(function (a, i) {
+      a.state = 'coffee';
+      setTimeout(function () { setBubble(a, pick(['냠냠 ☕', '따뜻해~ ☕', '달콤해 ☕']), 6200); }, i * 260);
+    });
     spawnBurst(585, 246, 'heart', 5);
     return sleep(7200);
   }).then(function () {
-    setBubble(agents.a, '잘 마셨어요! ✨', 2200);
-    setBubble(agents.b, '충전 완료! 🌿', 2200);
-    return moveAgent(agents.a, 'desk').then(function () {
-      return sleep(520);
-    }).then(function () {
-      return moveAgent(agents.b, 'desk');
+    staff.forEach(function (a) { setBubble(a, '충전 완료! ✨', 2200); });
+    var backMoves = staff.map(function (a, i) {
+      return sleep(i * 380).then(function () { return moveAgent(a, 'desk'); });
     });
+    return Promise.all(backMoves);
   }).then(function () {
-    agents.a.state = 'working';
-    agents.b.state = 'working';
+    staff.forEach(function (a) { a.state = 'working'; });
     addMsg('system', '☕ 휴식 끝! 다시 자리로 돌아왔어요.');
     cafeBusy = false;
     setActionDisabled(false);
@@ -3494,46 +4084,60 @@ function runCafe() {
 
 /* ---------------- meeting ---------------- */
 function meetingPrompt(topic, transcript) {
-  var lines = transcript.map(function (x) { return cfg.names[x.id] + ': ' + x.text; }).join('\n');
-  return '지금 회의실에서 다른 비서와 회의 중이야.\n회의 주제: "' + topic + '"\n' +
+  var lines = transcript.map(function (x) { return agentName(x.id) + ': ' + x.text; }).join('\n');
+  var crowd = cfg.agents.length > 2
+    ? '지금 회의실에서 ' + cfg.agents.length + '명의 비서와 회의 중이야.\n'
+    : '지금 회의실에서 다른 비서와 회의 중이야.\n';
+  return crowd + '회의 주제: "' + topic + '"\n' +
     (lines ? '지금까지 발언:\n' + lines + '\n' : '') +
     '네 차례야. 앞 발언을 한 번 짚고, 주제에 대한 의견과 다음 행동 하나를 2~3문장으로 말해줘.';
+}
+
+function meetingPlan() {
+  var ids = agentIds();
+  if (!ids.length) return [];
+  var order = ids.slice();
+  /* 3명 이하일 땐 두 바퀴 돌아 서로 의견을 주고받는다 */
+  if (ids.length <= 3) order = order.concat(ids);
+  return order;
 }
 
 function runMeeting(topic) {
   if (meeting.active) return;
   if (cafeBusy) { toast('휴식 중이에요. 잠시 후 다시 불러주세요 ☕'); return; }
+  var staff = runtimeAgents();
+  if (!staff.length) return;
   meeting.active = true;
   meeting.topic = topic;
   setActionDisabled(true);
   addMsg('system', '📣 회의 소집 — “' + topic + '”');
-  setBubble(agents.a, '회의실로 총총~ 🐾', 3000);
-  setTimeout(function () { setBubble(agents.b, '회의실로 총총~ 🐾', 2700); }, 800);
 
-  var p1 = moveAgent(agents.a, 'meeting');
-  var p2 = sleep(420).then(function () { return moveAgent(agents.b, 'meeting'); });
-  Promise.all([p1, p2]).then(function () {
-    agents.a.state = 'meeting';
-    agents.b.state = 'meeting';
-    addMsg('system', '🪑 두 비서가 회의실에 모였어요.');
+  var moves = staff.map(function (a, i) {
+    return sleep(i * 380).then(function () {
+      setBubble(a, '회의실로 총총~ 🐾', 3000);
+      return moveAgent(a, 'meeting');
+    });
+  });
+
+  Promise.all(moves).then(function () {
+    staff.forEach(function (a) { a.state = 'meeting'; });
+    addMsg('system', '🪑 비서 ' + staff.length + '명이 회의실에 모였어요.');
     return sleep(520);
   }).then(function () {
     return meetingTurns(topic);
   }).then(function (transcript) {
     var memo = '회의 주제: ' + topic + '\n\n' + transcript.map(function (x) {
-      return '- ' + cfg.names[x.id] + ': ' + x.text;
+      return '- ' + agentName(x.id) + ': ' + x.text;
     }).join('\n');
     var it = addShelfItem({ title: '회의 메모 · ' + topic.slice(0, 24), content: memo, kind: 'note' });
     if (it) addMsg('system', '📌 회의 메모를 책꽂이에 꽂았어요.');
     addMsg('system', '✅ 회의 끝! 각자 자리로 돌아갈게요.');
-    return moveAgent(agents.a, 'desk').then(function () {
-      return sleep(520);
-    }).then(function () {
-      return moveAgent(agents.b, 'desk');
+    var backMoves = staff.map(function (a, i) {
+      return sleep(i * 380).then(function () { return moveAgent(a, 'desk'); });
     });
+    return Promise.all(backMoves);
   }).then(function () {
-    agents.a.state = 'working';
-    agents.b.state = 'working';
+    staff.forEach(function (a) { a.state = 'working'; });
     meeting.active = false;
     setActionDisabled(false);
     processQueue();
@@ -3545,23 +4149,24 @@ function runMeeting(topic) {
 }
 
 function meetingTurns(topic) {
-  var lines = demoMeetingTurns(topic);
-  var order = ['a', 'b', 'a', 'b'];
+  var plan = meetingPlan();
+  var lines = demoMeetingTurns(topic, plan);
   var transcript = [];
   var i = 0;
 
   function next() {
-    if (i >= order.length) return Promise.resolve(transcript);
+    if (i >= plan.length) return Promise.resolve(transcript);
     var idx = i;
-    var id = order[idx];
+    var id = plan[idx];
     var a = agents[id];
+    if (!a) { i++; return next(); }
     var pending = addMsg(id, '', { pending: true });
     var useLive = agentIsLive(id);
     setBubble(a, '💬 생각 중…', 6000);
     var wait = Promise.resolve();
     if (useLive) {
       wait = callModel(a, meetingPrompt(topic, transcript), { meeting: true }).catch(function (err) {
-        addMsg('system', '⚠️ ' + cfg.names[id] + ' 호출 실패 — ' + String((err && err.message) || err).slice(0, 70) + ' · 데모 발언으로 진행했어요.');
+        addMsg('system', '⚠️ ' + agentName(id) + ' 호출 실패 — ' + String((err && err.message) || err).slice(0, 70) + ' · 데모 발언으로 진행했어요.');
         return lines[idx].text;
       });
     } else {
@@ -3581,29 +4186,60 @@ function meetingTurns(topic) {
   return next();
 }
 
-function demoMeetingTurns(topic) {
+function demoMeetingTurns(topic, plan) {
   var t = topic || '';
   var sched = /일정|할 ?일|스케줄|계획|주간/.test(t);
   var idea = /아이디어|기획|프로젝트|제안|런칭/.test(t);
   var research = /자료|조사|리서치|공부|시장/.test(t);
+  var ids = (plan && plan.length) ? plan : agentIds();
+  var n = ids.length;
   var lines = [];
-  lines.push({ id: 'a', text: '자, 「' + topic + '」부터 볼까요? 먼저 큰 덩어리로 나눠보면 좋겠어요.' });
-  if (sched) {
-    lines.push({ id: 'b', text: '좋아요. ① 오늘 바로 할 것 ② 이번 주 안에 할 것 ③ 다음 주로 넘길 것, 세 칸으로 정리해 볼게요.' });
-    lines.push({ id: 'a', text: '저는 첫 칸 초안을 잡을게요. ' + cfg.names.b + '는 요일별 빈 시간 확인해 줄 수 있어요?' });
-    lines.push({ id: 'b', text: '확인했어요. 목요일 오후가 비어 있어서 그때 마무리하면 여유로워요. 메모도 책꽂이에 꽂아둘게요 📌' });
-  } else if (idea) {
-    lines.push({ id: 'b', text: '먼저 사용자 문제를 한 문장으로 적어볼게요. 그다음 해결책을 세 개로 넓혀보면 좋겠어요.' });
-    lines.push({ id: 'a', text: '좋아요! ① 작게 시작하는 버전 ② 재미 요소를 더한 버전 ③ 자동화 버전, 이렇게요 ✨' });
-    lines.push({ id: 'b', text: '그중 첫 번째부터 이번 주에 시험해 보고, 반응을 보고 키우는 게 안전해요. 메모로 남겨둘게요 📌' });
-  } else if (research) {
-    lines.push({ id: 'b', text: '조사는 질문을 먼저 좁혀요. 알고 싶은 것 한 문장, 기준 날짜, 믿을 출처 세 가지를 정할게요.' });
-    lines.push({ id: 'a', text: '제가 공식 자료부터 찾아보고, ' + cfg.names.b + '는 비교표 틀을 잡아줄 수 있어요?' });
-    lines.push({ id: 'b', text: '좋아요. 표로 정리해서 책꽂이에 올려둘게요. 오늘은 출처 3곳까지만 보면 충분해요 📌' });
-  } else {
-    lines.push({ id: 'b', text: '좋아요. ① 지금 할 일 ② 확인할 것 ③ 나중에 볼 것, 세 칸으로 나눠 정리해 볼게요.' });
-    lines.push({ id: 'a', text: '저는 첫 칸 초안을 잡을게요. ' + cfg.names.b + '는 겹치는 일정이 있는지 확인해 줄 수 있어요?' });
-    lines.push({ id: 'b', text: '확인했어요. 목요일 오후가 비어 있어서 그때 마무리하면 좋아요. 메모도 책꽂이에 꽂아둘게요 📌' });
+  for (var i = 0; i < n; i++) {
+    var id = ids[i];
+    var nextNm = agentName(ids[(i + 1) % n]);
+    if (n === 1) {
+      lines.push({ id: id, text: '자, 「' + topic + '」부터 볼까요? 큰 덩어리로 나눠서 정리해 볼게요.' });
+      lines.push({ id: id, text: '정리하면 ① 지금 할 일 ② 확인할 것 ③ 다음에 볼 것 — 이 순서로 가요. 메모도 남겨둘게요 📌' });
+      break;
+    }
+    if (i === 0) {
+      lines.push({ id: id, text: '자, 「' + topic + '」부터 볼까요? 먼저 큰 덩어리로 나눠보면 좋겠어요.' });
+      continue;
+    }
+    if (i === n - 1) {
+      lines.push({ id: id, text: '정리하면 ① 초안 잡기 ② 자료 확인 ③ 다음에 다듬기 — 이 순서로 가요. 메모는 제가 책꽂이에 꽂아둘게요 📌' });
+      continue;
+    }
+    var k = (i - 1) % 4;
+    if (sched) {
+      lines.push({ id: id, text: [
+        '좋아요. ① 오늘 바로 할 것 ② 이번 주 안에 할 것 ③ 다음 주로 넘길 것, 세 칸으로 정리해 볼게요.',
+        '제가 첫 칸 초안을 잡을게요. ' + nextNm + '는 요일별 빈 시간 확인해 줄 수 있어요?',
+        '확인했어요. 목요일 오후가 비어 있어서 그때 마무리하면 여유로워요.',
+        '그럼 오늘은 초안만, 내일은 확인만 하도록 나눠 두면 무리하지 않아요.'
+      ][k] });
+    } else if (idea) {
+      lines.push({ id: id, text: [
+        '먼저 사용자 문제를 한 문장으로 적어볼게요. 그다음 해결책을 세 개로 넓혀보면 좋겠어요.',
+        '① 작게 시작하는 버전 ② 재미 요소를 더한 버전 ③ 자동화 버전 — 이렇게 나눠볼게요 ✨',
+        '그중 첫 번째부터 이번 주에 시험해 보고, 반응을 보고 키우는 게 안전해요.',
+        nextNm + '는 이번 주에 해볼 수 있는 가장 작은 시도를 하나만 골라줄 수 있어요?'
+      ][k] });
+    } else if (research) {
+      lines.push({ id: id, text: [
+        '조사는 질문을 먼저 좁혀요. 알고 싶은 것 한 문장, 기준 날짜, 믿을 출처 세 가지를 정할게요.',
+        '제가 공식 자료부터 찾아보고, ' + nextNm + '는 비교표 틀을 잡아줄 수 있어요?',
+        '오늘은 출처 3곳까지만 보면 충분해요. 표로 정리해서 책꽂이에 올려둘게요.',
+        '찾은 자료는 제목과 링크만 남겨도 나중에 다시 쓰기 편해요.'
+      ][k] });
+    } else {
+      lines.push({ id: id, text: [
+        '좋아요. ① 지금 할 일 ② 확인할 것 ③ 나중에 볼 것, 세 칸으로 나눠 정리해 볼게요.',
+        '저는 첫 칸 초안을 잡을게요. ' + nextNm + '는 겹치는 일정이 있는지 확인해 줄 수 있어요?',
+        '확인했어요. 목요일 오후가 비어 있어서 그때 마무리하면 좋아요.',
+        '정리한 내용은 책꽂이에 메모로 남겨 두면 다음에 바로 이어서 할 수 있어요.'
+      ][k] });
+    }
   }
   return lines;
 }
@@ -3611,10 +4247,13 @@ function demoMeetingTurns(topic) {
 /* ---------------- live API ---------------- */
 function systemPrompt(a, opts) {
   opts = opts || {};
-  var other = cfg.names[a.id === 'a' ? 'b' : 'a'];
+  var c = agentCfg(a.id) || {};
+  var me = c.name || agentName(a.id);
+  var others = cfg.agents.filter(function (x) { return x.id !== a.id; }).map(function (x) { return x.name; });
   var parts = [];
-  parts.push('너는 "합동 AI 비서실"에서 일하는 다정하고 유능한 AI 비서 "' + cfg.names[a.id] + '"이야.');
-  parts.push('같은 사무실에서 다른 비서 "' + other + '"와 함께 사용자를 돕고 있어.');
+  parts.push('너는 "합동 AI 비서실"에서 일하는 다정하고 유능한 AI 비서 "' + me + '"이야.');
+  if (others.length) parts.push('같은 사무실에서 함께 일하는 비서: ' + others.join(', ') + '.');
+  if (c.persona) parts.push('너의 역할과 성격: ' + c.persona);
   parts.push('항상 한국어로, 친근하고 귀엽지만 일 처리는 또렷하게. 이모지는 1~2개만 써.');
   parts.push('답변은 짧게 3~6줄. 필요하면 "- "로 시작하는 목록을 써. 모르는 것은 솔직히 말해.');
   parts.push('실제로 하지 않은 일을 했다고 말하지 마. 초안과 제안 중심으로 말해.');
@@ -3745,15 +4384,17 @@ function callGemini(key, model, sys, msgs) {
 }
 
 function callModel(a, text, opts) {
-  var provider = cfg.providers[a.id];
+  var c = agentCfg(a.id) || {};
+  var provider = c.provider || 'openai';
+  var model = c.model || PROVIDER_DEFAULTS[provider];
   var key = (cfg.keys[provider] || '').trim();
   if (!key) return Promise.reject(new Error('API 키가 없어요.'));
   var sys = systemPrompt(a, opts);
   var msgs = a.history.slice(-10).map(function (m) { return { role: m.role, content: m.content }; });
   msgs.push({ role: 'user', content: text });
-  if (provider === 'openai') return callOpenAI(key, cfg.models[a.id], sys, msgs);
-  if (provider === 'anthropic') return callAnthropic(key, cfg.models[a.id], sys, msgs);
-  if (provider === 'gemini') return callGemini(key, cfg.models[a.id], sys, msgs);
+  if (provider === 'openai') return callOpenAI(key, model, sys, msgs);
+  if (provider === 'anthropic') return callAnthropic(key, model, sys, msgs);
+  if (provider === 'gemini') return callGemini(key, model, sys, msgs);
   return Promise.reject(new Error('알 수 없는 AI 제공사예요.'));
 }
 
@@ -3775,70 +4416,70 @@ function friendlyError(err) {
 /* ---------------- demo replies ---------------- */
 function demoReply(a, text) {
   var t = (text || '').toLowerCase();
-  var nm = cfg.names[a.id];
+  var nm = agentName(a.id);
   var snip = (text || '').replace(/\s+/g, ' ').trim();
   if (snip.length > 28) snip = snip.slice(0, 28) + '…';
   if (!snip) snip = '이번 일';
   var shelfLine = shelves.length ? '\n📚 책꽂이의 「' + shelves[shelves.length - 1].title + '」도 함께 볼게요.' : '';
 
   if (/안녕|하이|반가|헬로|hello|하이루|굿모닝/.test(t)) {
-    if (a.id === 'a') {
+    if (agentIndex(a.id) % 2 === 0) {
       return '네, 불렀어요? ✨ ' + nm + ' 여기 있어요!\n오늘은 뭐부터 같이 해볼까요?\n· 할 일 정리\n· 자료 조사\n· 메일 초안';
     }
-    return '안녕하세요, ' + nm + '이에요 🌿\n급한 일부터 차근차근 같이 해봐요.\n무엇을 먼저 도와드릴까요?';
+    return '안녕하세요, ' + withEyo(nm) + ' 🌿\n급한 일부터 차근차근 같이 해봐요.\n무엇을 먼저 도와드릴까요?';
   }
   if (/회의|미팅|논의/.test(t)) {
-    if (a.id === 'a') {
-      return '좋아요, 회의로 정리해볼까요? ✨\n· 주제: ' + snip + '\n· 먼저 결론, 그다음 이유\n📣 회의 소집 버튼을 누르면 둘이 회의실로 총총 갈게요!';
+    if (agentIndex(a.id) % 2 === 0) {
+      return '좋아요, 회의로 정리해볼까요? ✨\n· 주제: ' + snip + '\n· 먼저 결론, 그다음 이유\n📣 회의 소집 버튼을 누르면 다 같이 회의실로 총총 갈게요!';
     }
     return '회의로 풀면 빨라요 🌿\n· 주제 한 문장\n· 각자 의견 1개씩\n· 다음 행동 정하기\n회의 소집 버튼으로 시작해요.';
   }
   if (/일정|할 ?일|스케줄|캘린더|약속|시간표/.test(t)) {
-    if (a.id === 'a') {
+    if (agentIndex(a.id) % 2 === 0) {
       return '일정과 할 일을 한 번에 정리해볼게요 ✨\n· 오전: 집중 업무 90분\n· 오후: 연락·미팅 몰아서\n· 저녁: 내일 준비 10분\n이렇게 잡으면 하루가 가벼워져요. 시간표 초안 더 다듬어볼까요?' + shelfLine;
     }
     return '일정이 겹치지 않게 정리해볼게요 🌿\n· 꼭 해야 할 일 3개만 먼저\n· 이동·준비 시간 15분씩 확보\n· 저녁은 비워두기\n표로 정리해 드릴까요?' + shelfLine;
   }
   if (/요약|정리|정돈|목록/.test(t)) {
-    if (a.id === 'a') {
+    if (agentIndex(a.id) % 2 === 0) {
       return '「' + snip + '」 기준으로 정리해볼게요 ✨\n· 핵심 한 줄\n· 결정할 것\n· 다음 행동\n원문을 붙여주시면 실제 내용으로 채워드릴게요!';
     }
     return '「' + snip + '」을 세 부분으로 나눠볼게요 🌿\n1) 지금 할 일\n2) 확인할 것\n3) 나중에 볼 것\n원문이나 메모를 주시면 더 정확히 정리해요.';
   }
   if (/메일|이메일|답장|메일함/.test(t)) {
-    if (a.id === 'a') {
+    if (agentIndex(a.id) % 2 === 0) {
       return '메일 답장 초안을 잡아볼게요 ✨\n제목: Re. ' + snip + '\n본문: 안녕하세요, 확인했습니다. 일정 조율해서 다시 말씀드릴게요. 감사합니다.\n더 정중하게 또는 더 짧게 다듬어 드릴까요?';
     }
     return '답장은 이 순서로 쓰면 깔끔해요 🌿\n· 인사 → 확인 → 다음 일정 → 마무리\n받은 메일을 붙여주시면 문장을 다듬어 드릴게요.';
   }
   if (/조사|검색|알아봐|찾아|리서치/.test(t)) {
-    if (a.id === 'a') {
+    if (agentIndex(a.id) % 2 === 0) {
       return '조사 계획을 이렇게 잡아볼게요 ✨\n1) 핵심 질문 3개\n2) 믿을 만한 출처 2~3곳\n3) 비교표로 정리\n주제를 알려주시면 첫 검색어부터 뽑아볼게요!' + shelfLine;
     }
     return '자료 조사는 범위를 먼저 좁히면 빨라져요 🌿\n· 알고 싶은 것 한 문장\n· 기준 날짜\n· 출처 신뢰도\n이 세 가지부터 정해요.';
   }
   if (/코드|개발|버그|html|자바스크립트|javascript|\bjs\b|앱|웹사이트|에러/.test(t)) {
-    if (a.id === 'a') {
+    if (agentIndex(a.id) % 2 === 0) {
       return '개발 쪽이네요! ✨\n· 재현 순서 → 원인 → 수정 → 확인 순으로 볼게요\n· 콘솔 에러와 재현 코드를 붙여주시면 바로 짚어볼게요';
     }
     return '코드는 작게 나눠 확인하는 게 좋아요 🌿\n1) 에러 재현\n2) 입력값 확인\n3) 경계값 테스트\n관련 코드나 로그를 보여주세요.';
   }
   if (/아이디어|기획|제안|브레인/.test(t)) {
-    if (a.id === 'a') {
+    if (agentIndex(a.id) % 2 === 0) {
       return '아이디어를 세 갈래로 뽑아봤어요 ✨\n1) 작게 시작하는 버전\n2) 재미 요소를 더한 버전\n3) 자동화하는 버전\n어느 쪽을 키워볼까요?';
     }
     return '아이디어는 넓게 편 다음 좁혀요 🌿\n· 사용자 문제 → 해결책 → 차별점\n· 바로 해볼 수 있는 것 1개\n상황을 조금만 더 알려주세요.';
   }
   if (/자료|파일|책꽂이|첨부|문서/.test(t)) {
-    if (a.id === 'a') {
+    if (agentIndex(a.id) % 2 === 0) {
       return '자료 책꽂이는 이렇게 쓰고 있어요 ✨\n· 지시할 때 최근 자료 4개를 참고해요\n· 메모는 바로 꽂을 수 있어요\n📚 자료실 버튼에서 확인해 보세요!';
     }
     return '책꽂이에 꽂힌 자료는 제가 답할 때 참고해요 🌿\n파일은 300KB까지, 메모는 자유롭게!\n지금 ' + shelves.length + '개가 꽂혀 있어요.';
   }
   if (/고마|땡큐|thanks|최고/.test(t)) {
-    return a.id === 'a' ? '히히, 도움이 되었다니 기뻐요! ✨ 또 불러주세요.' : '천만에요 🌿 다음 일도 편하게 맡겨주세요.';
+    return (agentIndex(a.id) % 2 === 0) ? '히히, 도움이 되었다니 기뻐요! ✨ 또 불러주세요.' : '천만에요 🌿 다음 일도 편하게 맡겨주세요.';
   }
-  if (a.id === 'a') {
+  if (agentIndex(a.id) % 2 === 0) {
     return '좋아요, 「' + snip + '」 같이 볼게요 ✨\n· 먼저 핵심 한 줄로 정리\n· 필요한 자료 확인\n· 첫 단계 하나 정하기\n제가 초안부터 잡아볼까요?' + shelfLine;
   }
   return '네, 「' + snip + '」 말씀이시죠 🌿\n· 목표 한 문장\n· 필요한 재료\n· 첫 번째 단계\n이 순서로 차근차근 가요.';
@@ -3882,12 +4523,11 @@ function respond(a, text) {
 /* ---------------- idle chatter ---------------- */
 function idleChatter() {
   if (meeting.active || cafeBusy) return;
-  ['a', 'b'].forEach(function (id) {
+  agentIds().forEach(function (id) {
     var a = agents[id];
+    if (!a) return;
     if (a.zone === 'desk' && !a.busy && !a.route.length && Math.random() < 0.55) {
-      var lines = id === 'a'
-        ? ['집중 중 💻', '음… 좋아요 ✨', '메모 정리 중 ✍️', '이거 괜찮네요!']
-        : ['차근차근 🌿', '확인 중 🔍', '정리 완료 📋', '한 줄만 더!'];
+      var lines = ['집중 중 💻', '음… 좋아요 ✨', '메모 정리 중 ✍️', '확인 중 🔍', '정리 완료 📋', '한 줄만 더!'];
       setBubble(a, pick(lines), 2600);
       if (Math.random() < 0.35) spawnBurst(a.x, a.y - 58, 'spark', 2);
     }
@@ -3954,6 +4594,7 @@ function publish(payload) {
     });
     const msgPayload = (m) => ({
       role: m.role,
+      name: String(m.name || ''),
       text: String(m.text == null ? '' : m.text),
       ts: m.ts || Date.now()
     });
