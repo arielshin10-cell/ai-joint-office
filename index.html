@@ -1344,6 +1344,7 @@ function applyRemoteShelf(list) {
 
 function rebuildChat(list) {
   if (!list || !chatLog) return;
+  if (!list.length) return; /* 서버에 아직 기록이 없으면 지금 화면(환영 인사 등)을 그대로 둔다 */
   SYNC.applying = true;
   var remoteIds = {};
   var merged = [];
