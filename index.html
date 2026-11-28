@@ -5456,23 +5456,39 @@ function drawHeart(x, y, s, color) {
 
 /* ---------------- screen overlays ---------------- */
 function drawNameTags() {
-  agentIds().forEach(function (id) {
-    var a = agents[id];
-    if (!a) return;
-    var p = w2s(a.x, a.y + 6);
+  var font = '800 9.5px "Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif';
+  var narrow = ui.w < 460;
+  var items = agentIds().filter(function (id) { return !!agents[id]; }).map(function (id) {
+    var demoMark = agentMode(id) === 'demo' && agents[id].zone === 'cafe';
+    return {
+      a: agents[id],
+      demo: demoMark,
+      txt: agentName(id) + (demoMark ? (narrow ? ' ☕' : ' · ☕ 데모') : '')
+    };
+  });
+  /* 왼쪽부터 놓고, 이름표가 겹치면 위로 한 칸씩 쌓는다 */
+  items.sort(function (p, q) { return p.a.x - q.a.x; });
+  var placed = [];
+  items.forEach(function (it) {
+    var p = w2s(it.a.x, it.a.y + 6);
     ctx.save();
-    ctx.font = '800 9.5px "Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif';
-    var demoMark = agentMode(id) === 'demo' && a.zone === 'cafe';
-    var txt = agentName(id) + (demoMark ? ' · ☕ 데모' : '');
-    var w = ctx.measureText(txt).width + 16;
+    ctx.font = font;
+    var w = ctx.measureText(it.txt).width + 16;
     var x = clamp(p.x - w / 2, 4, ui.w - w - 4);
     var y = clamp(p.y, 4, ui.h - 16);
-    fillRR(x, y, w, 14, 7, demoMark ? 'rgba(255,246,222,.94)' : 'rgba(255,253,247,.86)');
-    strokeRR(x, y, w, 14, 7, demoMark ? 'rgba(233,195,120,.75)' : 'rgba(217,185,143,.45)', 1);
-    ctx.fillStyle = demoMark ? '#8A6516' : '#8A6F56';
+    var box = { x: x, y: y, w: w, h: 14 };
+    for (var k = 0; k < 6; k++) {
+      var hit = placed.some(function (b) { return rectsOverlap(box, b); });
+      if (!hit) break;
+      box.y = Math.max(4, box.y - 15);
+    }
+    placed.push(box);
+    fillRR(box.x, box.y, w, 14, 7, it.demo ? 'rgba(255,246,222,.94)' : 'rgba(255,253,247,.86)');
+    strokeRR(box.x, box.y, w, 14, 7, it.demo ? 'rgba(233,195,120,.75)' : 'rgba(217,185,143,.45)', 1);
+    ctx.fillStyle = it.demo ? '#8A6516' : '#8A6F56';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(txt, x + w / 2, y + 7.5);
+    ctx.fillText(it.txt, box.x + w / 2, box.y + 7.5);
     ctx.restore();
   });
 }
