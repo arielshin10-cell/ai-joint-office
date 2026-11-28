@@ -1902,9 +1902,10 @@ function toggleTgReceive(force) {
   safeSet(CFG_KEY, JSON.stringify(cfg));
   renderTgRecvChip();
   pushSettings();
+  /* next 는 '수신을 멈출지' 값 — 멈출 때와 다시 받을 때의 안내를 바꾼다 */
   toast(next
-    ? '📥 텔레그램 수신을 켰어요. 텔레그램 메시지도 여기로 와요'
-    : '🔕 텔레그램 수신을 껐어요. 텔레그램 메시지는 받지 않아요');
+    ? '🔕 텔레그램 수신을 껐어요. 텔레그램 메시지는 받지 않아요'
+    : '📥 텔레그램 수신을 켰어요. 텔레그램 메시지도 여기로 와요');
   renderChatFromCache();
 }
 
