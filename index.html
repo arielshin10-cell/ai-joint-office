@@ -4671,21 +4671,18 @@ function copyPlainText(text) {
   });
 }
 
-/* 정적 HTML에서 런타임 입력값이 섞일 수 있는 value 속성만 지운다(원본에는 값이 없음) */
-function scrubStaticHtml(html) {
-  return String(html || '').replace(/<input\b[^>]*>/gi, function (tag) {
-    return tag.replace(/\svalue="[^"]*"/gi, '').replace(/\svalue='[^']*'/gi, '');
-  });
-}
-
+/* 화면의 DOM 이 아니라 서버에 있는 정적 파일을 그대로 받아 온다.
+   → 지금 입력한 대화·메모·API 키가 섞일 수 없고, 받은 파일은 그대로 실행된다. */
 function fetchCleanHtml() {
   var url = location.href.split('#')[0];
   return fetch(url, { cache: 'no-store', credentials: 'same-origin' }).then(function (res) {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     return res.text();
   }).then(function (text) {
-    if (!/<!DOCTYPE html/i.test(text) || !/합동 AI 비서실/.test(text)) throw new Error('not-this-page');
-    return scrubStaticHtml(text);
+    if (!/<!DOCTYPE html/i.test(text) || !/id="office"/.test(text) || !/합동 AI 비서실/.test(text)) {
+      throw new Error('not-this-page');
+    }
+    return text;
   });
 }
 
@@ -5042,24 +5039,6 @@ function boot() {
     window.visualViewport.addEventListener('resize', resizeCanvas);
   }
 
-  /* TEMP-VERIFY-START 레이아웃 검증용(?pose=meeting|desk|cafe) — 확인 후 제거 */
-  (function () {
-    var q = new URLSearchParams(location.search);
-    var pose = q.get('pose');
-    if (!pose) return;
-    setTimeout(function () {
-      runtimeAgents().forEach(function (a) {
-        a.busy = true;
-        if (SEATS[pose] && SEATS[pose][a.id]) snapAgentToZone(a, pose);
-      });
-      if (q.get('bubble')) {
-        runtimeAgents().forEach(function (a, i) {
-          setBubble(a, i ? '여기 자리 좋다 ☕' : '같이 회의해요 📝', 60000);
-        });
-      }
-    }, 1500);
-  })();
-  /* TEMP-VERIFY-END */
 
   requestAnimationFrame(loop);
   setInterval(function () {
