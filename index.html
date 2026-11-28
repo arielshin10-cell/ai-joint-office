@@ -5039,6 +5039,24 @@ function boot() {
     window.visualViewport.addEventListener('resize', resizeCanvas);
   }
 
+  /* TEMP-VERIFY-START 레이아웃 검증용(?pose=meeting|desk|cafe) — 확인 후 제거 */
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var pose = q.get('pose');
+    if (!pose) return;
+    setTimeout(function () {
+      runtimeAgents().forEach(function (a) {
+        if (SEATS[pose] && SEATS[pose][a.id]) snapAgentToZone(a, pose);
+      });
+      if (q.get('bubble')) {
+        runtimeAgents().forEach(function (a, i) {
+          setBubble(a, i ? '여기 자리 좋다 ☕' : '같이 회의해요 📝', 60000);
+        });
+      }
+    }, 700);
+  })();
+  /* TEMP-VERIFY-END */
+
   requestAnimationFrame(loop);
   setInterval(function () {
     runtimeAgents().forEach(function (a) { updateAgentChip(a); });
