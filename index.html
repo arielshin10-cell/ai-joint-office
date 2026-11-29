@@ -961,6 +961,36 @@ body.crowded .mini-name{max-width:64px}
 .chat-log{scrollbar-color:#DDE2E8 transparent}
 .chat-log::-webkit-scrollbar-thumb{background:#DDE2E8;border:2px solid #fff}
 .chat-log::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- 💬 채팅창 접기/열기(ON/OFF) ---------- */
+.chat-toggle .ct-ico{font-size:13px;line-height:1}
+.chat-toggle .ct-state{
+  font-size:9.5px;font-weight:900;letter-spacing:.06em;line-height:1.5;
+  padding:2px 6px;border-radius:6px;background:#EDF1F6;color:#7B8794;
+}
+.action-btn.chat-toggle{border-color:#DCE6F2;background:#F7FAFE;color:#3C6391}
+.action-btn.chat-toggle:hover{background:#EFF6FF;border-color:#CBDCEE}
+.action-btn.chat-toggle[aria-pressed="true"]{border-color:#BFE7D3;background:#F0FBF6;color:#047857}
+.action-btn.chat-toggle[aria-pressed="true"] .ct-state{background:#D8F3E6;color:#047857}
+.chat-toggle .count-badge.unread{background:#E8455F;border-color:#E8455F;color:#fff;animation:blip 1.6s infinite}
+.chat-toggle .count-badge[hidden]{display:none}
+/* 채팅을 닫으면 오른쪽 패널을 걷어 내고, 3D 오피스를 크게 + 구역 요약을 옆에 두어 가운데로 모은다 */
+body.chat-closed .stage{grid-template-columns:minmax(0,1fr)}
+body.chat-closed .stage-left{width:100%;max-width:1180px;margin:0 auto}
+body.chat-closed .chat-card{display:none}
+@media (min-width:901px){
+  body.chat-closed .stage-left{flex-direction:row;align-items:stretch}
+  body.chat-closed .office-card{flex:1 1 auto;min-width:0}
+  body.chat-closed .zone-panel{flex:0 0 clamp(300px,30%,372px);height:100%;max-height:100%}
+  body.chat-closed .zone-panel .zp-body{flex:1 1 auto}
+}
+.chat-close{
+  flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);
+  background:#F7F8FA;color:#6B7280;font-size:12px;font-weight:900;line-height:1;
+  cursor:pointer;display:grid;place-items:center;transition:background .15s,transform .12s;
+}
+.chat-close:hover{background:#EFF2F6}
+.chat-close:active{transform:scale(.94)}
 .ava{border:2px solid #fff;box-shadow:0 0 0 2px #EEF1F5}
 .msg-name b{color:#5B6472}
 .bubble{
@@ -1094,6 +1124,9 @@ body.crowded .mini-name{max-width:64px}
   .cs-head{align-items:flex-start}
 }
 @media (max-width:430px){
+  /* 아주 좁은 폰에서는 토글을 조금 줄여 툴바가 덜 밀리게 */
+  .chat-toggle{padding:6px 7px;gap:4px}
+  .chat-toggle .ct-state{font-size:8.5px;padding:1px 5px}
   .zone-pin{font-size:11px;height:24px}
   .zone-pin .pin-dot{width:8px;height:8px;margin:0 7px;box-shadow:0 0 5px rgba(52,211,153,.9),0 0 0 2px rgba(52,211,153,.18)}
   .zone-pin.is-active{padding:0 11px 0 0}
@@ -1169,6 +1202,7 @@ body.crowded .mini-name{max-width:64px}
           <div class="office-hint" id="officeHint">💡 구역 핀을 눌러 열기 · 비서를 콕 눌러 선택</div>
         </div>
         <div class="office-actions">
+          <button type="button" class="action-btn chat-toggle" id="btnChatToggle" aria-pressed="false" aria-expanded="false" aria-controls="chatCard" title="채팅 열기" aria-label="채팅 열기"><span class="ct-ico">💬</span><span class="ct-txt">채팅</span><span class="ct-state" id="chatToggleState">OFF</span><span class="count-badge unread" id="chatUnread" hidden>0</span></button>
           <button type="button" class="action-btn meeting" id="btnMeeting">📣 회의 소집</button>
           <button type="button" class="action-btn cafe" id="btnCafe">☕ 카페 휴식</button>
           <button type="button" class="action-btn shelf" id="btnShelf">📚 자료실 <span class="count-badge" id="shelfCount">0</span></button>
@@ -1192,12 +1226,13 @@ body.crowded .mini-name{max-width:64px}
       </section>
     </div>
 
-    <section class="chat-card" aria-label="실시간 채팅과 지시">
+    <section class="chat-card" id="chatCard" aria-label="실시간 채팅과 지시">
       <div class="chat-head">
         <div class="agents-mini" id="agentsMini"></div>
         <button type="button" class="tg-recv-chip on" id="btnTgRecv" aria-pressed="false"
           title="텔레그램에서 온 메시지를 받고 있어요 · 눌러서 끄기">📥 텔레그램 수신 ON</button>
         <div class="live-dot"><i></i> 실시간</div>
+        <button type="button" class="chat-close" id="btnChatClose" aria-label="채팅 닫기" title="채팅 닫기">✕</button>
       </div>
       <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
       <form class="composer" id="composer" autocomplete="off">
@@ -1905,6 +1940,12 @@ var canvas, ctx, wrap;
 var chatLog, input, toastWrap;
 /* 동기화로 대화를 처음 불러온 순간인지 — 그때만 맨 아래로 확실히 내린다(그 뒤엔 읽던 위치 유지) */
 var chatScrollInit = false;
+/* 채팅을 접었을 때 오른쪽에 새 소식이 쌓인 수 */
+var CHAT_VIS_KEY = 'jointOffice.chatVisible.v1';
+var chatVisible = false;
+var chatUnread = 0;
+/* 환영 인사가 끝나기 전의 메시지는 안 읽음으로 치지 않는다 */
+var chatBooted = false;
 var ui = { w: 0, h: 0, scale: 1, offX: 0, offY: 0, dpr: 1 };
 
 /* ---------------- chat ---------------- */
@@ -1935,6 +1976,8 @@ function addMsg(role, text, opts) {
   trimChat();
   scrollChat(true);
   if (!m.pending && m.role !== 'system' && !opts.local) pushChat(m);
+  /* 채팅을 접어 둔 사이에 온 비서의 새 말은 버튼 배지로 알린다 */
+  if (chatBooted && !chatVisible && !opts.local && role !== 'user' && role !== 'system') bumpChatUnread(1);
   refreshZonePanelSoon();
   return m;
 }
@@ -2036,6 +2079,65 @@ function scrollChatToBottom() {
   }
   setTimeout(apply, 120);
   setTimeout(apply, 400);
+}
+
+/* ============================================================
+   💬 채팅창 접기/열기(ON/OFF)
+   — 기본은 접힌 상태. 3D 오피스 + 구역 요약만 깔끔하게 보여 주고,
+     버튼을 누르면 채팅창이 나타나며 맨 아래 최신 대화로 내려간다.
+   ============================================================ */
+function renderChatUnread() {
+  var badge = $('#chatUnread');
+  var show = (!chatVisible && chatUnread > 0);
+  if (!badge) return;
+  if (show) {
+    badge.textContent = chatUnread > 99 ? '99+' : String(chatUnread);
+    badge.removeAttribute('hidden');
+  } else {
+    badge.setAttribute('hidden', '');
+    badge.textContent = '0';
+  }
+}
+
+function bumpChatUnread(n) {
+  if (chatVisible) return;
+  chatUnread += (n || 1);
+  if (chatUnread > 99) chatUnread = 99;
+  renderChatUnread();
+}
+
+function setChatVisible(on, opts) {
+  opts = opts || {};
+  chatVisible = !!on;
+  if (document.body) document.body.classList.toggle('chat-closed', !chatVisible);
+  var btn = $('#btnChatToggle');
+  if (btn) {
+    btn.setAttribute('aria-pressed', chatVisible ? 'true' : 'false');
+    btn.setAttribute('aria-expanded', chatVisible ? 'true' : 'false');
+    var label = chatVisible ? '채팅 닫기' : '채팅 열기';
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
+  }
+  var st = $('#chatToggleState');
+  if (st) st.textContent = chatVisible ? 'ON' : 'OFF';
+  if (!opts.silent) safeSet(CHAT_VIS_KEY, chatVisible ? '1' : '0');
+
+  if (chatVisible) {
+    /* 열자마자 맨 아래(최신 대화)로 — 레이아웃·글꼴 높이가 잡힌 뒤 한 번 더 맞춘다 */
+    chatUnread = 0;
+    renderChatUnread();
+    scrollChatToBottom();
+    setTimeout(scrollChatToBottom, 60);
+    setTimeout(scrollChatToBottom, 260);
+    var card = $('#chatCard');
+    if (card && card.scrollIntoView && window.innerWidth <= 900) {
+      try { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+    }
+  } else {
+    renderChatUnread();
+  }
+  /* 3D 오피스 칸 너비가 바뀌었으니 캔버스를 새 크기에 맞춘다 */
+  if (typeof resizeCanvas === 'function') resizeCanvas();
 }
 
 function refreshNamesInChat() {
@@ -3116,6 +3218,8 @@ function applyRemoteShelf(list) {
 
 function rebuildChat(list) {
   if (!list || !chatLog) return;
+  var prevList = SYNC.lastMessages;
+  var firstLoad = !chatScrollInit;
   SYNC.lastMessages = list;
   if (!list.length) return; /* 서버에 아직 기록이 없으면 지금 화면(환영 인사 등)을 그대로 둔다 */
   SYNC.applying = true;
@@ -3148,6 +3252,19 @@ function rebuildChat(list) {
   chatLog.innerHTML = '';
   messages.forEach(function (m) { chatLog.appendChild(buildMsgEl(m)); });
   if (paused) chatLog.appendChild(tgRecvNoticeEl(blocked));
+  /* 동기화로 새로 들어온 비서·텔레그램 말을 접힌 채팅의 배지로 센다 (첫 로드는 제외) */
+  if (!firstLoad && !chatVisible && prevList) {
+    var seenIds = {};
+    prevList.forEach(function (d) { if (d && d.id) seenIds[d.id] = true; });
+    var fresh = 0;
+    list.forEach(function (d) {
+      if (!d || !d.id || seenIds[d.id]) return;
+      if (d.role === 'user' || d.role === 'system') return;
+      if ((d.ts || 0) <= (SYNC.startedAt || 0)) return;
+      fresh++;
+    });
+    if (fresh > 0) bumpChatUnread(fresh);
+  }
   if (!chatScrollInit) {
     /* 첫 동기화 로드: 새로고침해도 늘 최신 대화부터 보이게 */
     chatScrollInit = true;
@@ -4992,6 +5109,10 @@ function openMeetingModal() {
 }
 
 function wireOfficeActions() {
+  var btnChatToggle = $('#btnChatToggle');
+  if (btnChatToggle) btnChatToggle.addEventListener('click', function () { setChatVisible(!chatVisible); });
+  var btnChatClose = $('#btnChatClose');
+  if (btnChatClose) btnChatClose.addEventListener('click', function () { setChatVisible(false); });
   $('#btnMeeting').addEventListener('click', function () {
     if (meeting.active) { toast('이미 회의 중이에요 💬'); return; }
     openMeetingModal();
@@ -5027,6 +5148,9 @@ function boot() {
   chatLog = $('#chatLog');
   input = $('#msgInput');
   toastWrap = $('#toastWrap');
+
+  /* 💬 채팅창은 기본 접힘 — 지난번에 열어 둔 브라우저면 그 상태를 그대로 이어 쓴다 */
+  setChatVisible(safeGet(CHAT_VIS_KEY) === '1', { silent: true });
 
   applyAgents();
   /* 키 유무로 각자 라이브/데모 상태를 잡고, 데모 비서는 휴게실에 앉힌다 */
@@ -5064,7 +5188,9 @@ function boot() {
   if (shelves.length) {
     addMsg('system', '📚 책꽂이에 자료 ' + shelves.length + '개가 꽂혀 있어요.');
   }
-  addMsg('system', '💡 비서를 콕 누르면 대상 선택 · 📣 회의 소집 · ☕ 카페 휴식 · 📚 자료실 · 📊 상태창');
+  addMsg('system', '💡 비서를 콕 누르면 대상 선택 · 📣 회의 소집 · ☕ 카페 휴식 · 📚 자료실 · 📊 상태창 · 💬 채팅 ON/OFF');
+  /* 이제부터 들어오는 새 말은 접힌 채팅에서 배지로 알린다 */
+  chatBooted = true;
 
   runtimeAgents().forEach(function (a, i) {
     setTimeout(function () { setBubble(a, pick(['오늘도 화이팅! ✨', '준비 완료예요 🌿', '같이 힘내요! 🐾']), 3600); }, i * 900);
