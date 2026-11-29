@@ -387,6 +387,8 @@ body.crowded .mini-name{max-width:64px}
   width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:16px;
   background:#fff;border:2px solid #fff;box-shadow:0 0 0 2px #EEE0CC;margin-bottom:14px;
 }
+.ava{overflow:hidden}
+.ava-img{width:118%;height:118%;object-fit:contain;object-position:center bottom;display:block;transform:translateY(7%)}
 .ava.a{background:linear-gradient(160deg,#EFE8FF,#E1D7FF);box-shadow:0 0 0 2px #E2D8FB}
 .ava.b{background:linear-gradient(160deg,#E4F8EF,#CEF1E1);box-shadow:0 0 0 2px #D2F0E2}
 .msg-body{min-width:0;max-width:84%;display:flex;flex-direction:column;gap:3px}
@@ -816,27 +818,37 @@ body.crowded .mini-name{max-width:64px}
   box-shadow:0 4px 12px rgba(17,24,39,.06);transition:opacity .4s;
 }
 
-/* 구역 핀 — 다크 슬레이트 알약 + 에메랄드 점 */
+/* 구역 핀 — 평소엔 작은 다크 원 + 빛나는 초록 점, 누르면 이름표로 펼쳐진다 */
 .zone-pin{
   position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);
-  display:inline-flex;align-items:center;gap:7px;pointer-events:auto;cursor:pointer;
-  padding:8px 14px 8px 11px;border-radius:999px;border:1.5px solid rgba(255,255,255,.16);
-  background:rgba(31,41,55,.93);color:#F8FAFC;
+  display:inline-flex;align-items:center;gap:0;pointer-events:auto;cursor:pointer;
+  height:26px;padding:0;border-radius:999px;border:1px solid rgba(255,255,255,.24);
+  background:rgba(29,38,50,.44);color:#F8FAFC;
   font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.01em;line-height:1.2;
-  box-shadow:0 10px 22px rgba(17,24,39,.24);backdrop-filter:blur(6px);
-  transition:transform .16s cubic-bezier(.34,1.4,.64,1),box-shadow .16s,background .16s,border-color .16s;
+  box-shadow:0 6px 16px rgba(17,24,39,.20);backdrop-filter:blur(4px);
+  transition:transform .16s cubic-bezier(.34,1.4,.64,1),padding .24s cubic-bezier(.34,1.25,.64,1),
+    background .2s,border-color .2s,box-shadow .2s;
   white-space:nowrap;
 }
-.zone-pin:hover{transform:translate(-50%,-50%) scale(1.05)}
-.zone-pin:active{transform:translate(-50%,-50%) scale(.98)}
+/* 손가락으로도 누르기 쉽게 보이지 않는 터치 여백 */
+.zone-pin::before{content:"";position:absolute;inset:-10px;border-radius:999px}
+.zone-pin:hover{transform:translate(-50%,-50%) scale(1.08);background:rgba(29,38,50,.58)}
+.zone-pin:active{transform:translate(-50%,-50%) scale(.95)}
 .zone-pin .pin-dot{
-  width:9px;height:9px;border-radius:50%;flex:none;
-  background:#34D399;box-shadow:0 0 0 3px rgba(52,211,153,.20);
+  width:9px;height:9px;border-radius:50%;flex:none;margin:0 7.5px;
+  background:#34D399;box-shadow:0 0 6px rgba(52,211,153,.9),0 0 0 2px rgba(52,211,153,.18);
+  transition:margin .24s cubic-bezier(.34,1.25,.64,1),box-shadow .2s;
+}
+.zone-pin .pin-name{
+  max-width:0;opacity:0;overflow:hidden;
+  transition:max-width .26s cubic-bezier(.34,1.25,.64,1),opacity .2s;
 }
 .zone-pin.is-active{
-  border-color:#34D399;background:rgba(20,35,30,.96);
-  box-shadow:0 0 0 3px rgba(52,211,153,.22),0 12px 26px rgba(16,185,129,.30);
+  padding:0 13px 0 0;border-color:rgba(52,211,153,.6);background:rgba(23,32,28,.94);
+  box-shadow:0 0 0 3px rgba(52,211,153,.16),0 10px 24px rgba(16,185,129,.26);
 }
+.zone-pin.is-active .pin-dot{margin:0 8px 0 10px;box-shadow:0 0 10px rgba(52,211,153,1),0 0 0 3px rgba(52,211,153,.26)}
+.zone-pin.is-active .pin-name{max-width:150px;opacity:1}
 .zone-pin .pin-open{
   position:absolute;left:50%;top:calc(100% + 9px);transform:translateX(-50%) translateY(-4px);
   background:#fff;color:#1F2937;font-size:11px;font-weight:800;letter-spacing:-.01em;
@@ -1082,8 +1094,10 @@ body.crowded .mini-name{max-width:64px}
   .cs-head{align-items:flex-start}
 }
 @media (max-width:430px){
-  .zone-pin{font-size:10.5px;padding:6px 10px 6px 8px;gap:5px}
-  .zone-pin .pin-dot{width:7px;height:7px;box-shadow:0 0 0 2px rgba(52,211,153,.2)}
+  .zone-pin{font-size:11px;height:24px}
+  .zone-pin .pin-dot{width:8px;height:8px;margin:0 7px;box-shadow:0 0 5px rgba(52,211,153,.9),0 0 0 2px rgba(52,211,153,.18)}
+  .zone-pin.is-active{padding:0 11px 0 0}
+  .zone-pin.is-active .pin-dot{margin:0 7px 0 9px}
   .zone-pin .pin-open{font-size:9.5px;padding:4px 9px;top:calc(100% + 6px)}
   .office-hint{font-size:9.5px;padding:5px 9px;left:8px;top:8px}
   .zp-title{font-size:15.5px}
@@ -1130,23 +1144,23 @@ body.crowded .mini-name{max-width:64px}
             </picture>
             <canvas id="office" aria-label="오피스 위에 움직이는 비서 캐릭터. 비서를 누르면 대화 대상으로 선택됩니다."></canvas>
             <div class="pin-layer" id="pinLayer" role="group" aria-label="오피스 구역 열기">
-              <button type="button" class="zone-pin" data-zone="command" style="--x:54%;--y:24%" aria-pressed="false">
+              <button type="button" class="zone-pin" data-zone="command" style="--x:54%;--y:24%" aria-pressed="false" aria-label="지휘실" title="지휘실">
                 <span class="pin-dot" aria-hidden="true"></span><span class="pin-name">지휘실</span>
                 <span class="pin-open" aria-hidden="true">탭해서 열기</span>
               </button>
-              <button type="button" class="zone-pin" data-zone="meeting" style="--x:22%;--y:31%" aria-pressed="false">
+              <button type="button" class="zone-pin" data-zone="meeting" style="--x:22%;--y:31%" aria-pressed="false" aria-label="회의실" title="회의실">
                 <span class="pin-dot" aria-hidden="true"></span><span class="pin-name">회의실</span>
                 <span class="pin-open" aria-hidden="true">탭해서 열기</span>
               </button>
-              <button type="button" class="zone-pin" data-zone="desk" style="--x:47%;--y:56%" aria-pressed="false">
+              <button type="button" class="zone-pin" data-zone="desk" style="--x:47%;--y:56%" aria-pressed="false" aria-label="업무 데스크" title="업무 데스크">
                 <span class="pin-dot" aria-hidden="true"></span><span class="pin-name">업무 데스크</span>
                 <span class="pin-open" aria-hidden="true">탭해서 열기</span>
               </button>
-              <button type="button" class="zone-pin" data-zone="shelf" style="--x:83%;--y:37%" aria-pressed="false">
+              <button type="button" class="zone-pin" data-zone="shelf" style="--x:83%;--y:37%" aria-pressed="false" aria-label="자료 책꽂이" title="자료 책꽂이">
                 <span class="pin-dot" aria-hidden="true"></span><span class="pin-name">자료 책꽂이</span>
                 <span class="pin-open" aria-hidden="true">탭해서 열기</span>
               </button>
-              <button type="button" class="zone-pin" data-zone="cafe" style="--x:73%;--y:71%" aria-pressed="false">
+              <button type="button" class="zone-pin" data-zone="cafe" style="--x:73%;--y:71%" aria-pressed="false" aria-label="라운지" title="라운지">
                 <span class="pin-dot" aria-hidden="true"></span><span class="pin-name">라운지</span>
                 <span class="pin-open" aria-hidden="true">탭해서 열기</span>
               </button>
@@ -1933,7 +1947,17 @@ function buildMsgEl(m) {
   if (isAgent) {
     var av = document.createElement('div');
     av.className = 'ava';
-    av.textContent = charEmoji(m.role);
+    var artSrc = CHAR_ART[agentChar(m.role)];
+    if (artSrc) {
+      var avImg = document.createElement('img');
+      avImg.className = 'ava-img';
+      avImg.src = artSrc;
+      avImg.alt = '';
+      avImg.draggable = false;
+      av.appendChild(avImg);
+    } else {
+      av.textContent = charEmoji(m.role);
+    }
     av.style.background = 'linear-gradient(160deg,#fff,' + th.deep + ')';
     av.style.boxShadow = '0 0 0 2px ' + th.deep;
     el.appendChild(av);
@@ -4563,6 +4587,19 @@ function wireZoneUi() {
   });
   var closeBtn = $('#zpClose');
   if (closeBtn) closeBtn.addEventListener('click', closeZone);
+  /* 빈 배경(캐릭터·책꽂이 제외)을 누르면 펼쳐진 핀을 다시 접는다 */
+  var scene = $('#canvasWrap');
+  if (scene) {
+    scene.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest('.zone-pin')) return;
+      if (t && t.id === 'office' && canvas) {
+        var p = canvasPoint(e);
+        if (hitAgent(p) || inShelfBox(p)) return;
+      }
+      if (zoneView !== 'home') closeZone();
+    });
+  }
   var panel = $('#zonePanel');
   if (panel) {
     panel.addEventListener('click', function (e) {
@@ -4600,7 +4637,7 @@ var STRUCTURE_SUMMARY = [
   '1) 화면 구성',
   '- 상단: 브랜드 / ☁️ 동기화 / 모드 칩(🎬 데모 또는 🔑 실제 n/m) / ⚙️ 설정',
   '- 3D 오피스 카드: office-3d.png(아이소메트릭 미니어처 오피스) 위에 투명 canvas로 비서 캐릭터를 그리고,',
-  '  구역 핀(다크 슬레이트 알약 + 에메랄드 점, 선택 시 민트/에메랄드 테두리 + "탭해서 열기")을 %좌표로 얹습니다.',
+  '  구역 핀(평소엔 작은 반투명 다크 원 + 빛나는 초록 점, 누르면 그 핀만 이름표 + "탭해서 열기"로 펼쳐짐)을 %좌표로 얹습니다.',
   '  핀 5개 좌표: 지휘실(54%, 24%) · 회의실(22%, 31%) · 업무 데스크(47%, 56%) · 자료 책꽂이(83%, 37%) · 라운지(73%, 71%)',
   '- 구역 요약 카드: 핀을 누르면 아래 흰 카드가 바뀝니다.',
   '  · 지휘실 = 비서실 요약(전체 비서 / 실제 API / 데모 수 + 📊 상태창 · ⚙️ 설정)',
@@ -4614,7 +4651,8 @@ var STRUCTURE_SUMMARY = [
   '2) 비서 모델',
   '- agents: [{ id, name, char, theme, persona, provider(openai|anthropic|gemini), model }] — 최대 6명.',
   '- char: cat | bunny | dog | bear | chick | mascot | jamo · theme: lavender | mint | peach | sky | lemon | coral',
-  '- 캐릭터는 canvas로 그립니다. 데모 모드 비서는 라운지(cafe)로, 실제 API가 되면 업무 데스크(desk)로 이동합니다.',
+  '- 캐릭터는 3D 클레이 피규어 PNG(char-cat/rabbit/dog/bear/chick/jamo.png, 투명 256×256)를 canvas 에 그립니다(로딩 전엔 간단한 폴백).',
+  '- 데모 모드 비서는 라운지(cafe)로, 실제 API가 되면 업무 데스크(desk)로 이동합니다.',
   '- 이동 경로는 각 구역 문(gate) → 중앙 복도(HUB) → 도착 구역 문 → 자기 자리.',
   '',
   '3) Firebase (프로젝트 ai-joint-office-sync, Google 로그인)',
@@ -5001,6 +5039,7 @@ function boot() {
   renderZonePanel();
   bootSync();
 
+  preloadCharArt();
   addMsg('system', '🏢 합동 AI 비서실에 오신 걸 환영해요!');
   cfg.agents.forEach(function (c, i) {
     var prov = PROVIDER_LABEL[c.provider] || 'AI';
@@ -5131,164 +5170,100 @@ function resizeCanvas() {
   ui.offX = 0; ui.offY = 0;
 }
 
-/* ---------------- 캐릭터 그리기 ---------------- */
+/* ---------------- 캐릭터 그리기 (3D 클레이 피규어 PNG) ---------------- */
+/* 캐릭터 6종은 투명 배경 256×256 PNG(발끝 기준선 248/256)로 그린다.
+   이미지가 아직 안 왔을 때는 아래 폴백(동그란 몸통)으로 그려 화면이 비지 않게 한다. */
+var CHAR_ART = {
+  cat:    'char-cat.png',
+  bunny:  'char-rabbit.png',
+  dog:    'char-dog.png',
+  bear:   'char-bear.png',
+  chick:  'char-chick.png',
+  mascot: 'char-jamo.png',
+  jamo:   'char-jamo.png'
+};
+var CHAR_BOX = 84;                 /* 캐릭터를 그리는 정사각 박스(월드 단위) */
+var CHAR_BOTTOM = 248 / 256;       /* PNG 안에서 발끝이 놓인 세로 위치 */
+var charArtCache = {};
+
+function charArt(kind) {
+  var src = CHAR_ART[kind] || CHAR_ART.cat;
+  var img = charArtCache[src];
+  if (!img) {
+    img = new Image();
+    img.decoding = 'async';
+    img.src = src;
+    charArtCache[src] = img;
+  }
+  return (img.complete && img.naturalWidth) ? img : null;
+}
+
+function preloadCharArt() {
+  Object.keys(CHAR_ART).forEach(function (k) { charArt(k); });
+}
+
 function drawAgentWorld(a, t) {
-  var th = themeOf(a.id);
   var kind = agentChar(a.id);
-  /* 'jamo'(파란 ㅂ 피클)는 마스코트와 같은 몸통으로 그린다 — 테마 색(sky)이 파란 몸이 된다 */
-  if (kind === 'jamo') kind = 'mascot';
-  var moving = a.moving;
-  var seated = a.state === 'meeting';
-  var bounce = moving ? Math.abs(Math.sin(a.walkPhase)) * 2.4 : Math.sin(t * 1.7 + a.phase) * 0.7;
+  var th = themeOf(a.id);
+  var moving = !!a.moving;
+  var bounce = moving ? Math.abs(Math.sin(a.walkPhase)) * 2.6 : Math.sin(t * 1.7 + a.phase) * 0.9;
   var x = a.x, y = a.y;
 
-  shadowEllipse(x, y + 1.5, moving ? 16 : 14.5, 5.2, 0.17);
+  /* 부드러운 바닥 타원 그림자 */
+  shadowEllipse(x, y + 1.5, moving ? 17 : 15.5, 5.4, 0.16);
 
-  var CS = 1.15;
   ctx.save();
   ctx.translate(x, y - bounce);
-  ctx.scale(CS * (a.facing < 0 ? -1 : 1), CS);
-
-  // tail
-  if (kind === 'cat' || kind === 'dog') {
-    ctx.strokeStyle = th.bodyDark;
-    ctx.lineWidth = kind === 'dog' ? 3.4 : 4;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-10, -14);
-    if (kind === 'dog') {
-      ctx.quadraticCurveTo(-22, -18 + Math.sin(t * 5 + a.phase) * 3, -20, -28);
-    } else {
-      ctx.quadraticCurveTo(-24, -12 + Math.sin(t * 3 + a.phase) * 3, -19, -26);
-    }
-    ctx.stroke();
-  }
-
-  // legs
-  if (!seated) {
-    var swing = moving ? Math.sin(a.walkPhase) * 3 : 0;
-    ctx.fillStyle = th.bodyDark;
-    ctx.beginPath(); ctx.ellipse(-5.5 + swing * 0.35, -2.5, 4.3, 3.2, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(5.5 - swing * 0.35, -2.5, 4.3, 3.2, 0, 0, Math.PI * 2); ctx.fill();
-  }
-
-  // body
-  ctx.fillStyle = th.body;
-  rrPath(-12.5, -33, 25, 30, 12);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(90,70,50,.10)';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  ellipseFill(0, -15, 7.5, 8, 'rgba(255,253,247,.6)');
-
-  // arms
-  ctx.fillStyle = th.bodyDark;
-  var armSwing = moving ? Math.sin(a.walkPhase + 1.6) * 2.4 : 0;
-  ctx.beginPath(); ctx.ellipse(-13, -22 + armSwing, 3.8, 5.2, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(13, -22 - armSwing, 3.8, 5.2, 0, 0, Math.PI * 2); ctx.fill();
-
-  drawEars(th, t, a, kind);
-
-  // head
-  ctx.fillStyle = th.body;
-  if (kind === 'mascot') {
-    rrPath(-15, -61, 30, 30, 10);
-    ctx.fill();
+  if (a.facing < 0) ctx.scale(-1, 1);
+  var art = charArt(kind);
+  if (art) {
+    ctx.drawImage(art, -CHAR_BOX / 2, -CHAR_BOX * CHAR_BOTTOM, CHAR_BOX, CHAR_BOX);
   } else {
-    ctx.beginPath(); ctx.arc(0, -46, 15, 0, Math.PI * 2); ctx.fill();
+    drawAgentFallback(th, t, a, kind);
   }
-  ctx.strokeStyle = 'rgba(90,70,50,.10)';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  ellipseFill(0, -42.5, kind === 'mascot' ? 8.6 : 9.6, 8.2, '#FFF9F1');
+  ctx.restore();
 
-  // eyes
-  var blink = ((t * 1000 + a.blinkAt) % 4400) < 140;
-  if (blink) {
-    ctx.strokeStyle = '#5B4433';
-    ctx.lineWidth = 1.4;
-    ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-7.4, -46); ctx.lineTo(-3.4, -46); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(3.4, -46); ctx.lineTo(7.4, -46); ctx.stroke();
-  } else {
-    ctx.fillStyle = '#4E3A2C';
-    ctx.beginPath(); ctx.ellipse(-5.4, -46, 1.9, 2.2, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(5.4, -46, 1.9, 2.2, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(-4.8, -46.9, 0.7, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(6, -46.9, 0.7, 0, Math.PI * 2); ctx.fill();
+  /* 라운지(데모·휴식)엔 옆에 작은 ☕, 책꽂이에서 읽는 중이면 📖 */
+  if (a.state === 'coffee' || (a.zone === 'cafe' && agentMode(a.id) === 'demo')) {
+    drawCharEmoji('☕', x + 23, y - 40, t, a, 13);
+  } else if (a.state === 'reading') {
+    drawCharEmoji('📖', x + 23, y - 40, t, a, 12);
   }
+}
 
-  // blush
-  ctx.fillStyle = 'rgba(255,150,175,.42)';
-  ctx.beginPath(); ctx.ellipse(-9.6, -41.4, 3.1, 1.9, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(9.6, -41.4, 3.1, 1.9, 0, 0, Math.PI * 2); ctx.fill();
-
-  // mouth / 부리 / ㅂ
-  var talking = performance.now() < a.bubbleUntil;
-  if (kind === 'chick') {
-    ctx.fillStyle = '#F3B44F';
-    ctx.beginPath();
-    ctx.moveTo(-4, -41.5); ctx.lineTo(4, -41.5); ctx.lineTo(0, -37.5);
-    ctx.closePath(); ctx.fill();
-  } else if (kind === 'mascot') {
-    ctx.fillStyle = th.accent;
-    ctx.font = '900 12px "Pretendard","Apple SD Gothic Neo",sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('ㅂ', 0, -38.4);
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-  } else if (talking) {
-    ctx.fillStyle = '#C9707A';
-    ctx.beginPath(); ctx.ellipse(0, -38.6, 1.9, 1.5, 0, 0, Math.PI * 2); ctx.fill();
-  } else {
-    ctx.strokeStyle = '#8A5F45';
-    ctx.lineWidth = 1.1;
-    ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.arc(0, -40.5, 2.4, 0.18 * Math.PI, 0.82 * Math.PI); ctx.stroke();
-  }
-
-  // 코
-  if (kind === 'dog' || kind === 'bear') {
-    ctx.fillStyle = kind === 'dog' ? '#6B4A35' : '#8A5F45';
-    ctx.beginPath(); ctx.ellipse(0, -42.6, 2.1, 1.6, 0, 0, Math.PI * 2); ctx.fill();
-  }
-
-  // whiskers
-  if (kind === 'cat' || kind === 'dog') {
-    ctx.strokeStyle = 'rgba(120,90,70,.35)';
-    ctx.lineWidth = 0.8;
-    ctx.beginPath(); ctx.moveTo(-10, -41); ctx.lineTo(-16, -42.5); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-10, -38.5); ctx.lineTo(-16, -38); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(10, -41); ctx.lineTo(16, -42.5); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(10, -38.5); ctx.lineTo(16, -38); ctx.stroke();
-  }
-
-  // accessory: 비서마다 작은 장식
-  var ai = Math.max(0, agentIndex(a.id));
-  if (ai % 3 === 0) {
-    drawStar(12, -58, 3.4, th.accent, t * 0.4);
-  } else if (ai % 3 === 1) {
-    ctx.fillStyle = '#FFB7CB';
-    for (var k = 0; k < 5; k++) {
-      var ang = k / 5 * Math.PI * 2;
-      ctx.beginPath();
-      ctx.arc(-12 + Math.cos(ang) * 2.2, -58 + Math.sin(ang) * 2.2, 1.9, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    circleFill(-12, -58, 1.4, '#FFE9A8');
-  } else {
-    circleFill(12, -57, 3, th.accent);
-    circleFill(12, -57, 1.3, '#FFFDF8');
-  }
-
-  // props
-  if (a.state === 'coffee') drawCoffeeProp(t, a);
-  else if (a.state === 'reading') drawBookProp();
-
+function drawCharEmoji(ch, x, y, t, a, size) {
+  ctx.save();
+  ctx.font = (size || 12) + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.globalAlpha = 0.95;
+  ctx.fillText(ch, x, y + Math.sin(t * 1.8 + a.phase) * 1.4);
   ctx.restore();
 }
+
+/* PNG 로딩 전 폴백 — 테마 색 동그란 몸통 + 눈 */
+function drawAgentFallback(th, t, a, kind) {
+  var h = 66, w = 30;
+  ctx.fillStyle = th.body;
+  rrPath(-w / 2, -h + 16, w, h - 16, 13);
+  ctx.fill();
+  circleFill(0, -h + 11, 15.5, th.body);
+  if (kind === 'bear' || kind === 'mascot' || kind === 'jamo') {
+    circleFill(-11, -h - 1, 6, th.bodyDark);
+    circleFill(11, -h - 1, 6, th.bodyDark);
+  }
+  ctx.fillStyle = '#4E3A2C';
+  var blink = ((t * 1000 + a.blinkAt) % 4400) < 140;
+  if (blink) {
+    ctx.strokeStyle = '#5B4433'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-7.4, -h + 11); ctx.lineTo(-3.4, -h + 11); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(3.4, -h + 11); ctx.lineTo(7.4, -h + 11); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.ellipse(-5.4, -h + 11, 1.9, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(5.4, -h + 11, 1.9, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
 
 function drawEars(th, t, a, kind) {
   kind = kind || 'cat';
