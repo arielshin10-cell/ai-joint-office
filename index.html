@@ -395,7 +395,7 @@ body.crowded .mini-name{max-width:64px}
   background:#fff;border:2px solid #fff;box-shadow:0 0 0 2px #EEE0CC;margin-bottom:14px;
 }
 .ava{overflow:hidden}
-.ava-img{width:118%;height:118%;object-fit:contain;object-position:center bottom;display:block;transform:translateY(7%)}
+.ava-img{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block}
 .ava.a{background:linear-gradient(160deg,#EFE8FF,#E1D7FF);box-shadow:0 0 0 2px #E2D8FB}
 .ava.b{background:linear-gradient(160deg,#E4F8EF,#CEF1E1);box-shadow:0 0 0 2px #D2F0E2}
 .msg-body{min-width:0;max-width:84%;display:flex;flex-direction:column;gap:3px}
@@ -563,6 +563,12 @@ body.crowded .mini-name{max-width:64px}
 }
 .char-btn:hover{background:#FFFCF5}
 .char-btn.active{border-color:#F6BCCD;background:#FFF1F6;color:#B9526C;box-shadow:0 2px 0 #F6BCCD}
+/* 사람 비서 썸네일(아바타·상태창·설정 카드 공통) */
+.char-thumb{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block;pointer-events:none}
+.char-thumb.round{border-radius:50%}
+.char-btn-img{width:22px;height:22px;object-fit:contain;object-position:center bottom;display:block;flex:none;pointer-events:none}
+.char-btn{padding:3px 8px 3px 5px}
+.agent-preview,.status-ava,.zp-ava,.mini-ava{overflow:hidden}
 .theme-dot{
   width:27px;height:27px;border-radius:50%;border:2px solid #fff;cursor:pointer;padding:0;
   box-shadow:0 0 0 1.5px var(--line);transition:transform .12s, box-shadow .12s;
@@ -1706,28 +1712,41 @@ var ZONES = {
 function wp(fx, fy) { return { x: fx * W, y: fy * H }; }
 /* 자리 좌표 + 앉았을 때 바라보는 방향(1 = 오른쪽, -1 = 왼쪽) */
 function wps(fx, fy, face) { return { x: fx * W, y: fy * H, face: face < 0 ? -1 : 1 }; }
+/* 의자·소파에 실제로 앉는 자리(대각선 위 진행면이 가리는 y 는 clip) */
+function sitAt(fx, fy, face, clipY) {
+  var p = wps(fx, fy, face);
+  p.sit = 1;
+  if (clipY) p.clip = clipY * H;
+  return p;
+}
+/* 자리가 모자랄 때 곁에 서서 일하는 자리 */
+function standAt(fx, fy, face) { var p = wps(fx, fy, face); p.sit = 0; return p; }
 
 /* 3D 오피스 안에서 비서가 앉는 자리(비율 좌표) — office-3d.png(1402×1122)의
-   실제 의자 좌석·소파 쿠션에서 잰 값이에요. y 는 캐릭터 발끝이 닿는 쿠션 위치. */
+   실제 의자 쿠션·소파 방석을 하나하나 재서 맞춘 값이에요.
+   y 는 엉덩이가 닿는 쿠션 위치이고, 발끝은 POSE_META 의 lift 만큼 그 아래로 내려간다.
+   앞쪽 의자(중앙·좌하단 책상)는 3/4 시점이라 그대로 앉히고,
+   지휘실 의자는 책상이 앞을 가리므로 clip(책상 뒤쪽 모서리)으로 하반신을 가린다. */
 var SEAT_ANCHORS = {
-  /* 1: 중앙 책상 앞 가죽 의자 · 2: 좌하단 책상 앞 가죽 의자 · 3: 지휘실 책상 의자 · 4~6: 책상 옆 보조 자리 */
+  /* 1: 중앙 책상 가죽 의자 · 2: 좌하단 책상 의자 · 3: 지휘실 의자(책상 뒤 모서리에 가림) · 4~6: 곁에 서서 일하는 자리 */
   desk: [
-    wps(.545, .560, 1), wps(.341, .700, 1), wps(.596, .278, -1),
-    wps(.640, .620, 1), wps(.430, .640, 1), wps(.300, .790, 1)
+    sitAt(.520, .542, 1), sitAt(.343, .688, 1), sitAt(.584, .245, -1, .235),
+    standAt(.640, .620, 1), standAt(.430, .640, 1), standAt(.300, .790, 1)
   ],
-  /* 1·2: 베이지 3인 소파 왼쪽/오른쪽 쿠션 · 3: 1인용 안락의자 · 4~6: 소파 앞 러그 자리 */
+  /* 1·2: 베이지 3인 소파 왼쪽/가운데 방석 · 3: 1인용 안락의자 · 4~6: 라운지 러그에 서서 */
   cafe: [
-    wps(.695, .690, -1), wps(.805, .694, -1), wps(.549, .830, 1),
-    wps(.598, .740, 1), wps(.748, .848, 1), wps(.700, .895, 1)
+    sitAt(.695, .678, 1), sitAt(.775, .684, -1), sitAt(.549, .838, 1),
+    standAt(.598, .740, 1), standAt(.748, .848, 1), standAt(.700, .895, 1)
   ],
-  /* 회의실 원형 테이블 둘레 세이지 그린 의자 — 왼쪽 · 오른쪽 · 오른아래 · 왼아래 · 건너편 */
+  /* 회의실 원형 테이블 둘레 세이지 그린 의자 — 왼쪽 · 오른쪽 · 오른아래 · 아래 · 5~6: 서서 */
   meeting: [
-    wps(.113, .402, 1), wps(.283, .364, -1), wps(.277, .430, -1),
-    wps(.198, .458, -1), wps(.202, .338, -1), wps(.150, .352, 1)
+    sitAt(.105, .378, 1), sitAt(.292, .352, -1), sitAt(.270, .436, -1), sitAt(.192, .450, 1),
+    standAt(.072, .452, 1), standAt(.318, .408, -1)
   ],
+  /* 책꽂이 앞 — 서서 책을 보는 자리 */
   shelf: [
-    wp(.786, .466), wp(.842, .498), wp(.726, .496),
-    wp(.876, .430), wp(.768, .546), wp(.836, .558)
+    standAt(.655, .545, 1), standAt(.700, .575, 1), standAt(.745, .602, 1),
+    standAt(.790, .630, 1), standAt(.835, .655, 1), standAt(.870, .628, -1)
   ]
 };
 /* 구역을 드나드는 문(비율 좌표) — 복도(HUB)를 거쳐 자연스럽게 걷는다 */
@@ -1752,7 +1771,7 @@ function layoutSeats() {
     var gate = ZONE_GATES[zone];
     ids.forEach(function (id, i) {
       var a = anchors[i % anchors.length];
-      SEATS[zone][id] = { x: a.x, y: a.y, face: a.face || 1 };
+      SEATS[zone][id] = { x: a.x, y: a.y, face: a.face || 1, sit: a.sit ? 1 : 0, clip: a.clip || 0 };
       DOORS[zone][id] = { x: gate.x, y: gate.y };
     });
   });
@@ -1769,15 +1788,23 @@ var MAX_AGENTS = 6;
 /* 새 비서 id는 뒤쪽 알파벳부터 채워, 삭제한 비서의 지난 대화와 이름이 겹치지 않게 한다 */
 var AGENT_IDS = 'zyxwvutsrqponmlkjihgfedcba'.split('');
 
-/* 캐릭터 프리셋: 모양과 기본 이모지 */
+/* 캐릭터 프리셋: 사람 비서(3D 클레이 피규어) — 모양과 기본 이모지
+   키(cat/bunny/… )는 예전 저장값과 Firestore 문서 호환을 위해 그대로 두고,
+   화면에는 모두 사람 비서로 그린다. */
 var CHARACTERS = {
-  cat:    { label: '고양이', emoji: '🐱' },
-  bunny:  { label: '토끼',   emoji: '🐰' },
-  dog:    { label: '강아지', emoji: '🐶' },
-  bear:   { label: '곰',     emoji: '🐻' },
-  chick:  { label: '병아리', emoji: '🐤' },
-  mascot: { label: 'ㅂ 마스코트', emoji: '🟦' },
-  jamo:   { label: 'ㅂ 파란 피클', emoji: '🟦' }
+  cat:    { label: '크림 가디건', emoji: '👩🏻‍💼' },
+  bunny:  { label: '안경 베스트', emoji: '👨🏻‍💼' },
+  dog:    { label: '단발 블라우스', emoji: '👩🏼‍💼' },
+  bear:   { label: '곱슬 베이지', emoji: '👨🏽‍💼' },
+  chick:  { label: '포니테일',    emoji: '👩🏽‍💼' },
+  mascot: { label: '네이비 재킷', emoji: '👨🏼‍💼' },
+  jamo:   { label: '네이비 재킷', emoji: '👨🏼‍💼' }
+};
+/* 예전 이름(동물)으로 저장된 값도 사람 비서로 옮겨 준다 */
+var CHAR_ALIAS = {
+  rabbit: 'bunny', bunny: 'bunny', cat: 'cat', kitty: 'cat',
+  dog: 'dog', puppy: 'dog', bear: 'bear', chick: 'chick', chicken: 'chick',
+  mascot: 'jamo', jamo: 'jamo', human: 'cat', human1: 'cat', human2: 'bunny'
 };
 
 /* 테마 색 프리셋 */
@@ -1790,7 +1817,7 @@ var THEMES = {
   coral:    { label: '코랄',   body: '#FFC3CC', bodyDark: '#F293A3', inner: '#FFDCE1', accent: '#D9627F', soft: '#FFF1F4', deep: '#FFDDE3' }
 };
 var THEME_KEYS = ['lavender', 'mint', 'peach', 'sky', 'lemon', 'coral'];
-var CHAR_KEYS = ['cat', 'bunny', 'dog', 'bear', 'chick', 'mascot', 'jamo'];
+var CHAR_KEYS = ['cat', 'bunny', 'dog', 'bear', 'chick', 'jamo'];
 
 var DEFAULT_CFG = {
   agents: [
@@ -1849,7 +1876,9 @@ function normalizeAgents(input) {
     }
     if (!id) return;
     used[id] = true;
-    var char = CHARACTERS[raw.char] ? raw.char : CHAR_KEYS[i % CHAR_KEYS.length];
+    var rawChar = String(raw.char || '').toLowerCase();
+    rawChar = CHAR_ALIAS[rawChar] || rawChar;
+    var char = CHARACTERS[rawChar] ? rawChar : CHAR_KEYS[i % CHAR_KEYS.length];
     var theme = THEMES[raw.theme] ? raw.theme : THEME_KEYS[i % THEME_KEYS.length];
     var provider = PROVIDER_DEFAULTS[raw.provider] ? raw.provider : 'openai';
     var model = String(raw.model || '').trim() || PROVIDER_DEFAULTS[provider];
@@ -2127,6 +2156,11 @@ function addMsg(role, text, opts) {
   return m;
 }
 
+/* 사람 비서 썸네일 — 아바타·상태창·설정 카드에서 공통으로 쓴다 */
+function charThumbHTML(kind, cls) {
+  return '<img class="' + (cls || 'char-thumb') + '" src="' + charArtSrc(kind, 'face') + '" alt="" draggable="false">';
+}
+
 function buildMsgEl(m) {
   var isAgent = (m.role !== 'system' && m.role !== 'user');
   var th = themeOf(m.role);
@@ -2141,17 +2175,7 @@ function buildMsgEl(m) {
   if (isAgent) {
     var av = document.createElement('div');
     av.className = 'ava';
-    var artSrc = CHAR_ART[agentChar(m.role)];
-    if (artSrc) {
-      var avImg = document.createElement('img');
-      avImg.className = 'ava-img';
-      avImg.src = artSrc;
-      avImg.alt = '';
-      avImg.draggable = false;
-      av.appendChild(avImg);
-    } else {
-      av.textContent = charEmoji(m.role);
-    }
+    av.innerHTML = charThumbHTML(agentChar(m.role), 'ava-img');
     av.style.background = 'linear-gradient(160deg,#fff,' + th.deep + ')';
     av.style.boxShadow = '0 0 0 2px ' + th.deep;
     el.appendChild(av);
@@ -3498,7 +3522,7 @@ function statusOf(a) {
   if (a.state === 'walking') {
     var dz = a.destZone || a.zone;
     var where = dz === 'meeting' ? '회의실' : (dz === 'desk' ? '데스크' : (dz === 'cafe' ? '휴게실' : (ZONES[dz] ? ZONES[dz].label : '')));
-    return { t: (where ? where + '로 ' : '') + '이동 중 🐾', c: 'away' };
+    return { t: (where ? where + '로 ' : '') + '이동 중 🚶', c: 'away' };
   }
   if (a.state === 'meeting') return { t: '회의 중 💬', c: 'busy' };
   if (a.state === 'coffee') {
@@ -3520,7 +3544,7 @@ function renderAgentChips() {
     el.className = 'mini-agent';
     el.dataset.id = c.id;
     el.innerHTML =
-      '<div class="mini-ava" style="background:linear-gradient(160deg,#fff,' + th.deep + ')">' + CHARACTERS[c.char].emoji + '</div>' +
+      '<div class="mini-ava" style="background:linear-gradient(160deg,#fff,' + th.deep + ')">' + charThumbHTML(c.char, 'char-thumb') + '</div>' +
       '<div class="mini-txt"><div class="mini-name">' + esc(c.name) +
       '<span class="mini-prov">' + (PROVIDER_LABEL[c.provider] || 'AI') + '</span></div>' +
       '<div class="mini-status"><i></i><span class="st">대기 중</span></div></div>';
@@ -3871,7 +3895,7 @@ function renderStatusPanel() {
     var mode = info.mode;
     return '<div class="status-card ' + mode + '">' +
       '<div class="status-ava" style="background:linear-gradient(160deg,#fff,' + th.deep + ')">' +
-        (CHARACTERS[c.char] ? CHARACTERS[c.char].emoji : '🐱') +
+        charThumbHTML(c.char, 'char-thumb') +
         '<span class="status-dot ' + mode + '"></span>' +
       '</div>' +
       '<div class="status-main">' +
@@ -4021,7 +4045,7 @@ function renderAgentCards() {
     card.dataset.id = c.id;
     var chars = CHAR_KEYS.map(function (k) {
       return '<button type="button" class="char-btn' + (c.char === k ? ' active' : '') + '" data-act="char" data-value="' + k + '" aria-pressed="' + (c.char === k) + '" title="' + CHARACTERS[k].label + '">' +
-        CHARACTERS[k].emoji + ' ' + CHARACTERS[k].label + '</button>';
+        charThumbHTML(k, 'char-btn-img') + '<span>' + CHARACTERS[k].label + '</span></button>';
     }).join('');
     var themes = THEME_KEYS.map(function (k) {
       var t = THEMES[k];
@@ -4029,7 +4053,7 @@ function renderAgentCards() {
     }).join('');
     card.innerHTML =
       '<div class="agent-card-head">' +
-        '<span class="agent-preview" data-role="preview" style="background:linear-gradient(160deg,#fff,' + th.deep + ')">' + CHARACTERS[c.char].emoji + '</span>' +
+        '<span class="agent-preview" data-role="preview" style="background:linear-gradient(160deg,#fff,' + th.deep + ')">' + charThumbHTML(c.char, 'char-thumb') + '</span>' +
         '<div><span class="agent-title" data-role="title">' + esc(c.name || ('비서 ' + (i + 1))) + '</span>' +
         '<span class="agent-sub" data-role="sub">' + (i + 1) + '번 비서 · ' + CHARACTERS[c.char].label + '</span></div>' +
         '<button type="button" class="mini-btn" data-act="del" title="이 비서 삭제" aria-label="이 비서 삭제">🗑</button>' +
@@ -4068,7 +4092,7 @@ function refreshAgentCard(card, c) {
   var th = THEMES[c.theme] || THEMES.lavender;
   var pv = card.querySelector('[data-role="preview"]');
   if (pv) {
-    pv.textContent = CHARACTERS[c.char].emoji;
+    pv.innerHTML = charThumbHTML(c.char, 'char-thumb');
     pv.style.background = 'linear-gradient(160deg,#fff,' + th.deep + ')';
   }
   var sub = card.querySelector('[data-role="sub"]');
@@ -4704,7 +4728,7 @@ function zpEscape(v) { return esc(v); }
 
 function zpAgentRow(c, tag, tagCls) {
   var th = THEMES[c.theme] || THEMES.lavender;
-  var emoji = (CHARACTERS[c.char] || {}).emoji || '🐾';
+  var emoji = charThumbHTML(c.char, 'char-thumb');
   return '<li class="zp-row">' +
     '<span class="zp-ava" style="background:linear-gradient(160deg,#fff,' + th.deep + ')">' + emoji + '</span>' +
     '<div class="zp-who"><b>' + zpEscape(c.name) + '</b><span>' +
@@ -4887,7 +4911,7 @@ function wireZoneUi() {
       if (act === 'settings') { openSettings(); return; }
       if (act === 'meeting') { openMeetingModal(); return; }
       if (act === 'cafe') {
-        if (meeting.active) { toast('회의 중엔 쉬면 안 돼요 😹'); return; }
+        if (meeting.active) { toast('회의 중엔 쉬면 안 돼요 🙂'); return; }
         runCafe();
         return;
       }
@@ -4927,8 +4951,8 @@ var STRUCTURE_SUMMARY = [
   '',
   '2) 비서 모델',
   '- agents: [{ id, name, char, theme, persona, provider(openai|anthropic|gemini), model }] — 최대 6명.',
-  '- char: cat | bunny | dog | bear | chick | mascot | jamo · theme: lavender | mint | peach | sky | lemon | coral',
-  '- 캐릭터는 3D 클레이 피규어 PNG(char-cat/rabbit/dog/bear/chick/jamo.png, 투명 256×256)를 canvas 에 그립니다(로딩 전엔 간단한 폴백).',
+  '- char: cat | bunny | dog | bear | chick | jamo(사람 비서 6종 · mascot/rabbit 등 예전 값은 자동 매핑) · theme: lavender | mint | peach | sky | lemon | coral',
+  '- 캐릭터는 사람 비서 6명의 3D 클레이 피규어 PNG 를 canvas 에 그립니다 — 서기(char-cat.png…) · 업무 데스크(-desk) · 라운지(-cafe) · 회의실(-meet) 포즈를 상황에 맞게 자동 전환(투명 256×256, 로딩 전엔 간단한 폴백).',
   '- 데모 모드 비서는 라운지(cafe)로, 실제 API가 되면 업무 데스크(desk)로 이동합니다.',
   '- 이동 경로는 각 구역 문(gate) → 중앙 복도(HUB) → 도착 구역 문 → 자기 자리.',
   '',
@@ -5478,7 +5502,7 @@ function wireOfficeActions() {
     openMeetingModal();
   });
   $('#btnCafe').addEventListener('click', function () {
-    if (meeting.active) { toast('회의 중엔 쉬면 안 돼요 😹'); return; }
+    if (meeting.active) { toast('회의 중엔 쉬면 안 돼요 🙂'); return; }
     runCafe();
   });
   $('#btnShelf').addEventListener('click', openShelf);
@@ -5663,24 +5687,37 @@ function resizeCanvas() {
   ui.offX = 0; ui.offY = 0;
 }
 
-/* ---------------- 캐릭터 그리기 (3D 클레이 피규어 PNG) ---------------- */
-/* 캐릭터 6종은 투명 배경 256×256 PNG(발끝 기준선 248/256)로 그린다.
+/* ---------------- 캐릭터 그리기 (사람 비서 · 3D 클레이 피규어 PNG) ---------------- */
+/* 사람 비서 6명 × 4포즈(서기/업무 데스크/라운지/회의실)를 투명 배경 256×256 PNG
+   (발끝 기준선 248/256)로 그린다. 포즈마다 앉은 자세·소품이 달라 상황이 한눈에 보인다.
    이미지가 아직 안 왔을 때는 아래 폴백(동그란 몸통)으로 그려 화면이 비지 않게 한다. */
 var CHAR_ART = {
-  cat:    'char-cat.png',
-  bunny:  'char-rabbit.png',
-  dog:    'char-dog.png',
-  bear:   'char-bear.png',
-  chick:  'char-chick.png',
-  mascot: 'char-jamo.png',
-  jamo:   'char-jamo.png'
+  cat:   { stand: 'char-cat.png',   desk: 'char-cat-desk.png',   cafe: 'char-cat-cafe.png',   meet: 'char-cat-meet.png',   face: 'char-cat-face.png' },
+  bunny: { stand: 'char-bunny.png', desk: 'char-bunny-desk.png', cafe: 'char-bunny-cafe.png', meet: 'char-bunny-meet.png', face: 'char-bunny-face.png' },
+  dog:   { stand: 'char-dog.png',   desk: 'char-dog-desk.png',   cafe: 'char-dog-cafe.png',   meet: 'char-dog-meet.png',   face: 'char-dog-face.png' },
+  bear:  { stand: 'char-bear.png',  desk: 'char-bear-desk.png',  cafe: 'char-bear-cafe.png',  meet: 'char-bear-meet.png',  face: 'char-bear-face.png' },
+  chick: { stand: 'char-chick.png', desk: 'char-chick-desk.png', cafe: 'char-chick-cafe.png', meet: 'char-chick-meet.png', face: 'char-chick-face.png' },
+  jamo:  { stand: 'char-jamo.png',  desk: 'char-jamo-desk.png',  cafe: 'char-jamo-cafe.png',  meet: 'char-jamo-meet.png',  face: 'char-jamo-face.png' }
 };
 var CHAR_BOX = 84;                 /* 캐릭터를 그리는 정사각 박스(월드 단위) */
 var CHAR_BOTTOM = 248 / 256;       /* PNG 안에서 발끝이 놓인 세로 위치 */
+/* 포즈별 그리기 값(월드 단위)
+   · lift: 앉았을 때 발끝이 의자·소파 쿠션(자리 y)보다 아래로 내려가는 정도 — 엉덩이가 쿠션에 닿는다
+   · sw/sh/sa: 자리에 닿는 타원 그림자(가로/세로/진하기) */
+var POSE_META = {
+  stand: { lift: 0,  sw: 15.5, sh: 5.4, sa: .16 },
+  desk:  { lift: 15, sw: 13.6, sh: 4.4, sa: .18 },
+  cafe:  { lift: 13, sw: 14.6, sh: 4.8, sa: .18 },
+  meet:  { lift: 14, sw: 13.8, sh: 4.4, sa: .17 }
+};
 var charArtCache = {};
 
-function charArt(kind) {
-  var src = CHAR_ART[kind] || CHAR_ART.cat;
+function charArtSrc(kind, pose) {
+  var set = CHAR_ART[kind] || CHAR_ART.cat;
+  return set[pose] || set.stand;
+}
+function charArt(kind, pose) {
+  var src = charArtSrc(kind, pose);
   var img = charArtCache[src];
   if (!img) {
     img = new Image();
@@ -5692,56 +5729,94 @@ function charArt(kind) {
 }
 
 function preloadCharArt() {
-  Object.keys(CHAR_ART).forEach(function (k) { charArt(k); });
+  Object.keys(CHAR_ART).forEach(function (k) {
+    Object.keys(CHAR_ART[k]).forEach(function (p) { charArt(k, p); });
+  });
 }
 
-/* 의자·소파에 앉은 자세 — 몸을 살짝 줄이고(SEAT_SCALE), 쿠션 위 작은 그림자와
-   통통 튀지 않는 잔잔한 숨쉬기로 “기대어 쉬는” 모습을 만든다. */
-var SEAT_SCALE = 0.87;
-var SIT_ZONES = { desk: 1, cafe: 1, meeting: 1 };
-function agentSeated(a) {
-  if (!a) return false;
-  if (a.moving || (a.route && a.route.length)) return false;
-  return !!SIT_ZONES[a.zone];
+/* 지금 상황에 맞는 포즈 — 앉은 자리(업무/라운지/회의)와 이동 중(서기)을 구분한다.
+   의자가 모자라 곁에 선 비서는 서서 일한다. */
+function agentSeat(a) {
+  if (!a) return null;
+  var z = SEATS[a.zone];
+  return (z && z[a.id]) || null;
 }
+function agentPose(a) {
+  if (!a) return 'stand';
+  if (a.moving || (a.route && a.route.length)) return 'stand';
+  var s = agentSeat(a);
+  if (!s || !s.sit) return 'stand';
+  if (a.zone === 'desk') return 'desk';
+  if (a.zone === 'cafe') return 'cafe';
+  if (a.zone === 'meeting') return 'meet';
+  return 'stand';
+}
+function agentSeated(a) { return agentPose(a) !== 'stand'; }
 /* 말풍선·효과가 향하는 머리 높이(월드 단위) */
-function agentHeadY(a) { return a.y - (agentSeated(a) ? 74 : 80); }
+function agentHeadY(a) {
+  var a2 = a || {};
+  return a2.y - (agentSeated(a) ? 58 : 80);
+}
 
 function drawAgentWorld(a, t) {
   var kind = agentChar(a.id);
   var th = themeOf(a.id);
   var moving = !!a.moving;
-  var seated = agentSeated(a);
-  var s = seated ? SEAT_SCALE : 1;
-  var bounce = moving
-    ? Math.abs(Math.sin(a.walkPhase)) * 2.6
-    : (seated ? Math.sin(t * 1.15 + a.phase) * 0.7   /* 앉아선 숨만 쉬는 잔잔한 자세 */
-              : Math.sin(t * 1.7 + a.phase) * 0.9);
-  var x = a.x, y = a.y;
+  var pose = agentPose(a);
+  var m = POSE_META[pose] || POSE_META.stand;
+  var seated = pose !== 'stand';
+  var x = a.x, y = a.y + m.lift;
+
+  /* 포즈별 잔잔한 움직임 — 타이핑·숨쉬기·손짓·걷기 */
+  var bounce = 0, tilt = 0;
+  if (moving) {
+    bounce = Math.abs(Math.sin(a.walkPhase)) * 2.6;
+    tilt = Math.sin(a.walkPhase) * 0.035;
+  } else if (pose === 'desk') {
+    bounce = Math.sin(t * 2.4 + a.phase) * 0.45 + Math.sin(t * 5.1 + a.phase) * 0.18; /* 자판 두드리는 잔떨림 */
+    tilt = Math.sin(t * 2.4 + a.phase) * 0.012;
+  } else if (pose === 'cafe') {
+    bounce = Math.sin(t * 0.95 + a.phase) * 0.85;   /* 천천히 쉬는 숨결 */
+    tilt = Math.sin(t * 0.62 + a.phase) * 0.014;
+  } else if (pose === 'meet') {
+    bounce = Math.sin(t * 1.35 + a.phase) * 0.6;
+    tilt = Math.sin(t * 1.05 + a.phase) * 0.028;    /* 말하며 몸을 살짝 흔드는 손짓 */
+  } else {
+    bounce = Math.sin(t * 1.7 + a.phase) * 0.9;
+  }
+
+  /* 앞이 책상에 가리는 자리(지휘실 책상)는 책상 뒤 모서리 위로만 그린다 */
+  var seat = agentSeat(a);
+  var clipY = seat && seat.clip ? seat.clip : 0;
+  if (clipY) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(a.x - 46, -200, 92, clipY + 200);
+    ctx.clip();
+  }
 
   /* 서 있으면 발밑 바닥 그림자, 앉아 있으면 의자·소파 쿠션에 닿는 작은 타원 그림자 */
-  if (seated) shadowEllipse(x, y - 0.6, 13.4, 4.4, 0.17);
-  else shadowEllipse(x, y + 1.5, moving ? 17 : 15.5, 5.4, 0.16);
+  if (seated) shadowEllipse(a.x, a.y + 1, m.sw, m.sh, m.sa);
+  else shadowEllipse(a.x, a.y + 1.5, moving ? 17 : 15.5, 5.4, 0.16);
 
   ctx.save();
   ctx.translate(x, y - bounce);
   if (a.facing < 0) ctx.scale(-1, 1);
-  ctx.scale(s, s);
-  var art = charArt(kind);
+  if (tilt) ctx.rotate(tilt);
+  var art = charArt(kind, pose);
   if (art) {
     ctx.drawImage(art, -CHAR_BOX / 2, -CHAR_BOX * CHAR_BOTTOM, CHAR_BOX, CHAR_BOX);
   } else {
     drawAgentFallback(th, t, a, kind);
   }
   ctx.restore();
+  if (clipY) ctx.restore();
 
-  /* 라운지(데모·휴식)엔 옆에 작은 ☕, 책꽂이에서 읽는 중이면 📖 */
-  var emX = x + (a.facing < 0 ? -23 : 23) * s;
-  var emY = y - 40 * s;
-  if (a.state === 'coffee' || (a.zone === 'cafe' && agentMode(a.id) === 'demo')) {
-    drawCharEmoji('☕', emX, emY, t, a, 13 * s);
-  } else if (a.state === 'reading') {
-    drawCharEmoji('📖', emX, emY, t, a, 12 * s);
+  /* 책꽂이에서 자료를 보는 중이면 옆에 작은 📖 (커피잔은 라운지 포즈가 직접 들고 있다) */
+  var emX = a.x + (a.facing < 0 ? -23 : 23);
+  var emY = a.y - m.lift - 40;
+  if (!moving && pose === 'stand' && a.state === 'reading') {
+    drawCharEmoji('📖', emX, emY, t, a, 12);
   }
 }
 
@@ -5959,7 +6034,8 @@ function drawNameTags() {
   items.sort(function (p, q) { return p.a.x - q.a.x; });
   var placed = [];
   items.forEach(function (it) {
-    var p = w2s(it.a.x, it.a.y + (agentSeated(it.a) ? 5 : 6));
+    var pm = POSE_META[agentPose(it.a)] || POSE_META.stand;
+    var p = w2s(it.a.x, it.a.y + (pm.lift ? pm.lift + 11 : 6));
     ctx.save();
     ctx.font = font;
     var w = ctx.measureText(it.txt).width + 16;
@@ -6260,7 +6336,7 @@ function shortBubble(text) {
 /* ---------------- cafe break ---------------- */
 function runCafe() {
   if (cafeBusy) return;
-  if (meeting.active) { toast('회의 중엔 쉬면 안 돼요 😹'); return; }
+  if (meeting.active) { toast('회의 중엔 쉬면 안 돼요 🙂'); return; }
   cafeBusy = true;
   setActionDisabled(true);
   addMsg('system', '☕ 커피 타임! 비서들이 셀프 카페로 향해요.');
