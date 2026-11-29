@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f2ea">
+<title>호야 오피스</title>
+<style>
+  :root{
+    --paper:#f6f2ea;
+    --paper-2:#efe7db;
+    --ink:#1d2733;
+    --ink-2:#5b6673;
+    --ink-3:#8b95a1;
+    --line:#e8e3da;
+    --mint:#17b978;
+    --mint-deep:#0f8f5c;
+    --mint-soft:#e7f8f0;
+    --amber:#b8791a;
+    --amber-soft:#fdf3e2;
+    --red:#c8443c;
+    --red-soft:#fdeceb;
+    --blue:#3b6ea8;
+    --blue-soft:#eaf1f9;
+    --card:#ffffff;
+    --shadow:0 10px 30px rgba(38,42,35,.08), 0 2px 6px rgba(38,42,35,.05);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(120% 60% at 50% 0%, #fffdf9 0%, rgba(255,253,249,0) 60%),
+      linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
+    background-attachment:fixed;
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.45;
+    min-height:100vh;
+  }
+  .app{
+    max-width:540px;
+    margin:0 auto;
+    padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+  }
+
+  /* ---------- header ---------- */
+  .top{display:flex;align-items:center;gap:11px;margin:2px 2px 16px;}
+  .brand{
+    width:42px;height:42px;flex:0 0 42px;border-radius:14px;
+    background:linear-gradient(160deg,#ffe9cf,#ffd9b0 60%,#ffcaa0);
+    display:grid;place-items:center;font-size:21px;
+    box-shadow:0 6px 14px rgba(200,150,90,.22), inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .top h1{margin:0;font-size:19px;letter-spacing:-.4px;font-weight:800;}
+  .top p{margin:1px 0 0;font-size:11.5px;color:var(--ink-3);letter-spacing:-.1px;}
+  .live{
+    margin-left:auto;display:inline-flex;align-items:center;gap:5px;
+    font-size:10.5px;font-weight:800;letter-spacing:.6px;color:var(--mint-deep);
+    background:var(--mint-soft);border:1px solid #cdefe0;border-radius:999px;padding:5px 9px;
+  }
+  .live i{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 3px rgba(23,185,120,.18);animation:blink 2.2s ease-in-out infinite;}
+
+  /* ---------- office map ---------- */
+  .office-wrap{position:relative;}
+  .office{
+    position:relative;border-radius:24px;overflow:hidden;background:#fff;
+    box-shadow:var(--shadow), inset 0 0 0 1px rgba(255,255,255,.9);
+    aspect-ratio:1329 / 1183;
+  }
+  .office img{display:block;width:100%;height:100%;object-fit:cover;}
+  .office::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(120% 80% at 50% 10%, rgba(0,0,0,0) 55%, rgba(60,50,35,.06) 100%);
+  }
+
+  .pin{
+    position:absolute;transform:translate(-50%,-50%);
+    display:inline-flex;align-items:center;gap:6px;
+    padding:6px 11px 6px 9px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.16);
+    background:rgba(21,31,42,.84);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    color:#fff;font:inherit;font-weight:800;letter-spacing:-.2px;
+    font-size:clamp(10.5px,3vw,12.5px);line-height:1;white-space:nowrap;
+    box-shadow:0 6px 16px rgba(20,28,38,.32);
+    cursor:pointer;transition:transform .22s cubic-bezier(.2,.9,.25,1), background .22s, box-shadow .22s, border-color .22s;
+    z-index:2;
+  }
+  .pin .dot{
+    width:7px;height:7px;border-radius:50%;flex:0 0 7px;background:#3fe495;
+    box-shadow:0 0 0 3px rgba(63,228,149,.2), 0 0 10px 2px rgba(63,228,149,.8);
+    animation:blink 2.4s ease-in-out infinite;
+  }
+  .pin.active{
+    background:#122430;
+    border-color:#3ddc97;
+    transform:translate(-50%,-50%) scale(1.07);
+    box-shadow:0 0 0 1px rgba(61,220,151,.9), 0 0 24px rgba(61,220,151,.5), 0 10px 22px rgba(10,30,24,.4);
+    z-index:3;
+  }
+  .pin:active{transform:translate(-50%,-50%) scale(.97);}
+  .pin.active:active{transform:translate(-50%,-50%) scale(1.02);}
+
+  .hint{
+    position:absolute;left:50%;bottom:10px;transform:translateX(-50%);
+    background:rgba(255,255,255,.94);color:var(--ink-2);
+    font-size:11.5px;font-weight:700;letter-spacing:-.2px;
+    padding:7px 14px;border-radius:999px;
+    box-shadow:0 4px 14px rgba(60,50,35,.14), inset 0 0 0 1px rgba(255,255,255,.9);
+    pointer-events:none;transition:opacity .3s ease, transform .3s ease;
+  }
+  .hint.off{opacity:0;transform:translateX(-50%) translateY(6px);}
+
+  /* ---------- detail card ---------- */
+  .card{
+    background:var(--card);border-radius:26px;margin-top:14px;
+    padding:18px 18px 16px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    transition:opacity .28s ease, transform .28s ease;
+  }
+  .card.closed{display:none;}
+
+  .card-head{display:flex;align-items:flex-start;gap:10px;}
+  .head-text{min-width:0;flex:1;}
+  .card-head h2{
+    margin:0;font-size:17.5px;font-weight:800;letter-spacing:-.6px;
+    display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;
+  }
+  .card-head h2 .sub{font-size:11.5px;font-weight:700;color:var(--ink-3);letter-spacing:-.2px;}
+  .card-head h2 .dotsep{color:#cfc9bf;font-size:11px;}
+  .headline{margin:5px 0 0;font-size:13px;font-weight:700;color:var(--mint-deep);letter-spacing:-.2px;}
+  .close{
+    flex:0 0 32px;width:32px;height:32px;border-radius:50%;border:0;
+    background:#f1f2f4;color:#8b95a1;font-size:13px;font-weight:700;
+    display:grid;place-items:center;cursor:pointer;transition:background .18s,color .18s;
+  }
+  .close:hover{background:#e7e9ec;color:#5b6673;}
+
+  .card-body{transition:opacity .16s ease, transform .16s ease;}
+  .card-body.swap{opacity:0;transform:translateY(7px);}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px;}
+  .tile{
+    background:linear-gradient(180deg,#f6f7f9,#f2f4f6);
+    border-radius:18px;padding:12px 10px 11px;
+    display:flex;flex-direction:column;gap:1px;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.7);
+  }
+  .tile .val{
+    font-size:clamp(17px,5.2vw,21px);font-weight:800;letter-spacing:-.8px;color:#1b2530;
+    display:flex;align-items:baseline;gap:2px;
+  }
+  .tile .unit{font-size:10.5px;font-weight:800;color:#9aa3ae;letter-spacing:0;}
+  .tile .label{font-size:10.5px;font-weight:700;color:#8b95a1;letter-spacing:-.3px;margin-top:2px;word-break:keep-all;}
+
+  .items{list-style:none;margin:10px 0 0;padding:0;}
+  .items li{
+    display:flex;align-items:flex-start;gap:9px;
+    padding:11px 0;border-top:1px solid #f1efe9;
+  }
+  .items li:first-child{border-top:0;}
+  .items .txt{min-width:0;flex:1;}
+  .items .t{font-size:13.5px;font-weight:800;letter-spacing:-.35px;}
+  .items .s{font-size:12px;color:var(--ink-2);letter-spacing:-.25px;margin-top:2px;word-break:keep-all;}
+  .tag{
+    flex:0 0 auto;font-size:10.5px;font-weight:800;letter-spacing:-.2px;
+    padding:4px 8px;border-radius:999px;white-space:nowrap;margin-top:1px;
+    background:#f1f2f4;color:#7b8694;
+  }
+  .tag.done{background:#eef4ff;color:#4a6b9e;}
+  .tag.live{background:var(--mint-soft);color:var(--mint-deep);}
+  .tag.soon{background:var(--amber-soft);color:var(--amber);}
+  .tag.urgent{background:var(--red-soft);color:var(--red);}
+  .tag.note{background:#f4f1fb;color:#6d5b9e;}
+
+  .footnote{
+    margin:12px 0 0;padding:10px 12px;border-radius:14px;background:#faf9f6;
+    font-size:11.5px;color:var(--ink-3);letter-spacing:-.2px;line-height:1.5;word-break:keep-all;
+  }
+
+  .foot{
+    margin:14px 4px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+    font-size:10.5px;color:#a6aca8;letter-spacing:-.1px;
+  }
+  .foot b{color:#8b95a1;font-weight:700;}
+  .foot .dot{width:3px;height:3px;border-radius:50%;background:#d5d0c6;}
+
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+
+  @media (max-width:360px){
+    .tile{padding:11px 8px 10px;}
+    .items .t{font-size:13px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand" aria-hidden="true">🏢</div>
+    <div>
+      <h1 id="officeName">호야 오피스</h1>
+      <p id="tagline">사장님의 일을 대신 굴러가는 작은 사무실</p>
+    </div>
+    <span class="live"><i></i>LIVE</span>
+  </header>
+
+  <div class="office-wrap">
+    <div class="office" id="office">
+      <img src="office-bg.png" alt="호야 오피스 — 지휘실, 협찬실, 리뷰·포인트, 세일·혜택, 라운지가 있는 미니어처 사무실">
+      <!-- pins are injected here -->
+    </div>
+    <div class="hint" id="hint">핀을 탭해서 열기</div>
+  </div>
+
+  <section class="card closed" id="card" aria-live="polite">
+    <div class="card-head">
+      <div class="head-text">
+        <h2 id="roomTitle"></h2>
+        <p class="headline" id="roomHeadline"></p>
+      </div>
+      <button class="close" id="closeBtn" type="button" aria-label="상세 카드 닫기">✕</button>
+    </div>
+    <div class="card-body" id="cardBody">
+      <div class="stats" id="stats"></div>
+      <ul class="items" id="items"></ul>
+      <p class="footnote" id="footnote"></p>
+    </div>
+  </section>
+
+  <div class="foot">
+    <b id="ownerName">사장님</b>의 오피스
+    <span class="dot"></span>
+    <span id="updatedLabel">불러오는 중…</span>
+    <span class="dot"></span>
+    <span id="sourceNote">data.json</span>
+  </div>
+</div>
+
+<script>
+/* ------------------------------------------------------------------
+   data.json 을 불러오고, 실패하면(로컬 file:// 등) 내장 데이터를 씁니다.
+------------------------------------------------------------------ */
+const FALLBACK_DATA = {"updated":"2026-11-29T13:00:00+09:00","updatedLabel":"2026-11-29 13:00 기준","owner":"사장님","officeName":"호야 오피스","tagline":"사장님의 일을 대신 굴러가는 작은 사무실","defaultRoom":"command","rooms":[{"id":"command","name":"지휘실","subtitle":"예약 작업과 오늘의 진행 상황","pin":{"x":65,"y":30},"headline":"오늘 예약 작업 5건 중 4건 실행 완료","stats":[{"value":"5","unit":"건","label":"오늘 예약 작업"},{"value":"4","unit":"건","label":"오늘 실행 완료"},{"value":"5","unit":"분","label":"텔레그램 확인 주기"}],"items":[{"title":"08:51 · 아침 브리핑","sub":"동네 날씨·대기질, 그날 열리는 지역 행사","tag":"완료","tone":"done"},{"title":"09:15 · 선착순 세일 확인","sub":"네이버·쿠팡 대형 선착순 쿠폰 세일 공지","tag":"완료","tone":"done"},{"title":"09:30 · 출석체크·포인트 적립","sub":"네이버페이 N클릭, 지마켓 출첵캐시","tag":"완료","tone":"done"},{"title":"10:00 · 체험단·혜택 스캔","sub":"11번가·쓱닷컴 등 대상 몰, 당첨 변동까지 확인","tag":"완료","tone":"done"},{"title":"5분마다 · 텔레그램 호야봇","sub":"새 메시지를 확인하고 '호야' 부르면 답장","tag":"가동 중","tone":"live"},{"title":"12/01 10:05 · 11번가 신규 5건 신청","sub":"12/1에 다시 보고 신청하기로 예약된 일회성 작업","tag":"예약","tone":"soon"},{"title":"매월 15일 10:00 · SKT 장기고객 혜택","sub":"T 장기고객 데이 응모 일정과 연말 만료 혜택 확인","tag":"예약","tone":"soon"}],"footnote":"등록된 정기 작업 6개 · 일회성 예약 1개. 실행 결과는 앱 알림과 텔레그램으로 전달됩니다."},{"id":"sponsor","name":"협찬실","subtitle":"몰 내 후기형 체험단","pin":{"x":23,"y":52},"headline":"진행 중인 응모 16건 · 발표는 11/30부터","stats":[{"value":"16","unit":"건","label":"진행 중 응모"},{"value":"5","unit":"건","label":"12/01 신규 예약"},{"value":"12/03","unit":"","label":"마지막 발표일"}],"items":[{"title":"11번가 · 신청 10건","sub":"발표 11/30 2건 · 12/01 1건 · 12/02 4건 · 12/03 3건 (11톡으로 안내)","tag":"발표 대기","tone":"live"},{"title":"쓱닷컴 · 응모 6건","sub":"11/29 기준 6건 모두 정상 접수 · 11/30부터 발표 (소븐 룸스프레이 · 농심 불오징어집 · 셀다움 앰플 미스트 · 신농작소 저당현미 · 고단백 혼합곡 · 순작 진쌍화차)","tag":"정상 접수","tone":"live"},{"title":"12/01 10:05 · 11번가 신규 5건","sub":"넬라 로션 · SREX 타이머 · 리벤스 아기물티슈 · 디엘리안 마스크 · 펫토리아 습식캔 (12/03 마감, 12/04 발표)","tag":"신청 예약","tone":"soon"},{"title":"아모레몰 · 롯데온 · CJ더마켓 · 29CM","sub":"아직 로그인 전이라 스캔에서 빠져 있어요. 연결하면 매일 10시 스캔에 함께 들어갑니다","tag":"연결 필요","tone":"note"}],"footnote":"모두 몰 안에 후기를 쓰는 체험단만 골랐습니다. 순작은 포토리뷰 필수, 소븐은 당첨 시 SNS 항목을 다시 확인합니다."},{"id":"review","name":"리뷰·포인트","subtitle":"리뷰 적립과 매일 포인트","pin":{"x":48,"y":71},"headline":"완료 리뷰 7건 · 네이버페이 883원","stats":[{"value":"883","unit":"원","label":"네이버페이 포인트"},{"value":"7","unit":"건","label":"완료한 리뷰"},{"value":"20","unit":"원","label":"지마켓 스마일캐시"}],"items":[{"title":"네이버페이 883원","sub":"최근 확인 11/29 · 오늘 N클릭 5건 75원 적립 (808원 → 883원)","tag":"보유","tone":"done"},{"title":"완료 리뷰 7건","sub":"쿠팡 2건 · 네이버 5건, 5점 만족 위주로 정성껏 작성 (사진·동영상은 생략)","tag":"등록 완료","tone":"done"},{"title":"지마켓 스마일캐시 20원","sub":"생일 쿠폰 함께 수령 · 매일 출첵하고캐시받기 진행","tag":"보유","tone":"done"},{"title":"매일 09:30 · N클릭 15원 미션","sub":"하루 최대 10건. 보험 견적·카드 발급·유료 가입·개인정보 입력 미션은 건너뜁니다","tag":"매일","tone":"live"}],"footnote":"포인트는 로그인 세션에 따라 적립이 비는 날이 있어요. 11/29 출석체크는 로그인 유지 여부를 확인 중입니다."},{"id":"deals","name":"세일·혜택","subtitle":"오늘 마감되는 세일과 상시 혜택","pin":{"x":21,"y":30},"headline":"오늘(11/29) 마감되는 세일 3건","stats":[{"value":"3","unit":"건","label":"오늘 마감"},{"value":"6","unit":"장","label":"SKT 데이터 리필 쿠폰"},{"value":"15","unit":"일","label":"SKT 혜택 확인일"}],"items":[{"title":"11번가 · 겨울 간식 특가","sub":"오늘(11/29) 마감","tag":"오늘 마감","tone":"urgent"},{"title":"네이버 · 김장대전","sub":"오늘(11/29) 마감","tag":"오늘 마감","tone":"urgent"},{"title":"쿠팡 · 가전 블랙프라이데이","sub":"오늘(11/29) 마감 · 로켓직구는 12/01까지","tag":"오늘 마감","tone":"urgent"},{"title":"네이버 · 스포츠메가위크","sub":"11/23 ~ 12/02 진행 중","tag":"진행 중","tone":"live"},{"title":"SKT 10년 3개월 · T 멤버십 VIP","sub":"데이터 리필 쿠폰 6장(2027.07.31까지) · 선물 가능 데이터 8.0GB · VIP PICK 9/12 · NOL 티켓 할인 ~12/31","tag":"매월 15일","tone":"note"}],"footnote":"새 대형 선착순 세일은 매일 09:15에 확인해서 알려드립니다. 쿠폰은 지금 받기보다 다음 선착순 세일을 기다리기로 하셨어요."},{"id":"lounge","name":"라운지","subtitle":"호야와 이야기하는 곳","pin":{"x":84,"y":47},"headline":"피클 앱 · 텔레그램 어디서든","stats":[{"value":"ㅎ","unit":"","label":"호야"},{"value":"ON","unit":"","label":"텔레그램 호야네"},{"value":"24","unit":"시간","label":"앱에서 대화"}],"items":[{"title":"호야","sub":"사장님의 피클 비서. 매일 굴러가는 일을 대신 챙깁니다","tag":"소개","tone":"note"},{"title":"텔레그램 호야봇","sub":"'호야네' 단체방에 연결됨 · 5분마다 새 메시지를 확인하고 '호야' 부르면 답장","tag":"연결됨","tone":"live"},{"title":"피클 앱","sub":"앱에서 언제든 대화. 결제·예약·전화처럼 되돌리기 힘든 일은 먼저 여쭙고 진행합니다","tag":"사용 중","tone":"done"}],"footnote":"하고 싶은 일이 있으면 이 방에 말만 걸어 주세요. 알아서 준비해 두겠습니다."}]};
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const el = {
+  office: document.getElementById('office'),
+  hint: document.getElementById('hint'),
+  card: document.getElementById('card'),
+  title: document.getElementById('roomTitle'),
+  headline: document.getElementById('roomHeadline'),
+  stats: document.getElementById('stats'),
+  items: document.getElementById('items'),
+  footnote: document.getElementById('footnote'),
+  body: document.getElementById('cardBody'),
+  close: document.getElementById('closeBtn'),
+  officeName: document.getElementById('officeName'),
+  tagline: document.getElementById('tagline'),
+  owner: document.getElementById('ownerName'),
+  updated: document.getElementById('updatedLabel'),
+  source: document.getElementById('sourceNote')
+};
+
+let DATA = null;
+let currentId = null;
+let cardOpen = false;
+let switchTimer = null;
+
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+async function loadData(){
+  // GitHub Pages(http/https)에서는 fetch, 로컬 파일에서는 내장 데이터를 씁니다.
+  if (location.protocol === 'http:' || location.protocol === 'https:'){
+    try{
+      const res = await fetch('data.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+      if (!json || !Array.isArray(json.rooms) || !json.rooms.length) throw new Error('empty');
+      return { data: json, live: true };
+    }catch(err){
+      console.warn('[호야오피스] data.json 을 읽지 못해 내장 데이터로 표시합니다:', err && err.message);
+    }
+  }
+  return { data: FALLBACK_DATA, live: false };
+}
+
+function renderPins(rooms){
+  rooms.forEach(function(room){
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pin';
+    b.dataset.id = room.id;
+    b.style.left = room.pin.x + '%';
+    b.style.top = room.pin.y + '%';
+    b.setAttribute('aria-label', room.name + ' 열기');
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = '<span class="dot"></span><span class="label">' + esc(room.name) + '</span>';
+    b.addEventListener('click', function(){ selectRoom(room.id); });
+    el.office.appendChild(b);
+  });
+}
+
+function animateNumber(node, raw){
+  const target = Number(raw);
+  if (!/^\d+$/.test(String(raw)) || !isFinite(target) || reduceMotion || target === 0){
+    node.textContent = raw;
+    return;
+  }
+  const dur = 520;
+  const start = performance.now();
+  function step(now){
+    const p = Math.min(1, (now - start) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    node.textContent = String(Math.round(target * eased));
+    if (p < 1) requestAnimationFrame(step);
+    else node.textContent = String(target);
+  }
+  node.textContent = '0';
+  requestAnimationFrame(step);
+}
+
+function fillCard(room){
+  el.title.innerHTML =
+    '<span>' + esc(room.name) + '</span>' +
+    '<span class="dotsep">·</span>' +
+    '<span class="sub">' + esc(room.subtitle || '') + '</span>';
+  el.headline.textContent = room.headline || '';
+
+  el.stats.innerHTML = (room.stats || []).map(function(s){
+    return '<div class="tile">' +
+      '<div class="val"><span data-num>' + esc(s.value) + '</span>' +
+        (s.unit ? '<span class="unit">' + esc(s.unit) + '</span>' : '') +
+      '</div>' +
+      '<div class="label">' + esc(s.label) + '</div>' +
+    '</div>';
+  }).join('');
+  el.stats.querySelectorAll('[data-num]').forEach(function(node){
+    animateNumber(node, node.textContent.trim());
+  });
+
+  el.items.innerHTML = (room.items || []).map(function(it){
+    return '<li>' +
+      '<div class="txt">' +
+        '<div class="t">' + esc(it.title) + '</div>' +
+        (it.sub ? '<div class="s">' + esc(it.sub) + '</div>' : '') +
+      '</div>' +
+      (it.tag ? '<span class="tag ' + esc(it.tone || '') + '">' + esc(it.tag) + '</span>' : '') +
+    '</li>';
+  }).join('');
+
+  el.footnote.textContent = room.footnote || '';
+  el.footnote.style.display = room.footnote ? '' : 'none';
+}
+
+function markPins(id){
+  el.office.querySelectorAll('.pin').forEach(function(p){
+    const on = p.dataset.id === id;
+    p.classList.toggle('active', on);
+    p.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+
+function openCard(){
+  cardOpen = true;
+  el.card.classList.remove('closed');
+  el.hint.classList.add('off');
+}
+
+function selectRoom(id){
+  const room = (DATA.rooms || []).find(function(r){ return r.id === id; });
+  if (!room) return;
+  const same = currentId === id && cardOpen;
+  currentId = id;
+  markPins(id);
+  openCard();
+
+  if (same) return;                      // 같은 방을 다시 눌렀을 때는 그대로 둡니다.
+
+  if (reduceMotion){
+    fillCard(room);
+    return;
+  }
+  clearTimeout(switchTimer);
+  el.body.classList.add('swap');
+  switchTimer = setTimeout(function(){
+    fillCard(room);
+    el.body.classList.remove('swap');
+  }, 150);
+}
+
+el.close.addEventListener('click', function(){
+  cardOpen = false;
+  el.card.classList.add('closed');
+  markPins(null);
+  el.hint.classList.remove('off');
+});
+
+(async function init(){
+  const loaded = await loadData();
+  DATA = loaded.data;
+
+  el.officeName.textContent = DATA.officeName || '호야 오피스';
+  el.tagline.textContent = DATA.tagline || '';
+  el.owner.textContent = DATA.owner || '';
+  el.updated.textContent = DATA.updatedLabel || '';
+  el.source.textContent = loaded.live ? 'data.json 연동' : '내장 데이터';
+
+  renderPins(DATA.rooms || []);
+
+  // 열자마자 지휘실을 보여 줍니다.
+  const first = DATA.defaultRoom || (DATA.rooms && DATA.rooms[0] && DATA.rooms[0].id);
+  if (first) selectRoom(first);
+})();
+</script>
+</body>
+</html>
