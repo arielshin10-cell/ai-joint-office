@@ -1152,7 +1152,7 @@ body.crowded .mini-name{max-width:64px}
                 <span class="pin-dot" aria-hidden="true"></span><span class="pin-name">회의실</span>
                 <span class="pin-open" aria-hidden="true">탭해서 열기</span>
               </button>
-              <button type="button" class="zone-pin" data-zone="desk" style="--x:47%;--y:56%" aria-pressed="false" aria-label="업무 데스크" title="업무 데스크">
+              <button type="button" class="zone-pin" data-zone="desk" style="--x:43.5%;--y:54%" aria-pressed="false" aria-label="업무 데스크" title="업무 데스크">
                 <span class="pin-dot" aria-hidden="true"></span><span class="pin-name">업무 데스크</span>
                 <span class="pin-open" aria-hidden="true">탭해서 열기</span>
               </button>
@@ -1160,7 +1160,7 @@ body.crowded .mini-name{max-width:64px}
                 <span class="pin-dot" aria-hidden="true"></span><span class="pin-name">자료 책꽂이</span>
                 <span class="pin-open" aria-hidden="true">탭해서 열기</span>
               </button>
-              <button type="button" class="zone-pin" data-zone="cafe" style="--x:72%;--y:63%" aria-pressed="false" aria-label="라운지" title="라운지">
+              <button type="button" class="zone-pin" data-zone="cafe" style="--x:68%;--y:77.5%" aria-pressed="false" aria-label="라운지" title="라운지">
                 <span class="pin-dot" aria-hidden="true"></span><span class="pin-name">라운지</span>
                 <span class="pin-open" aria-hidden="true">탭해서 열기</span>
               </button>
@@ -1524,20 +1524,26 @@ var ZONES = {
   shelf:   { label: '자료 책꽂이', emoji: '📚' }
 };
 function wp(fx, fy) { return { x: fx * W, y: fy * H }; }
+/* 자리 좌표 + 앉았을 때 바라보는 방향(1 = 오른쪽, -1 = 왼쪽) */
+function wps(fx, fy, face) { return { x: fx * W, y: fy * H, face: face < 0 ? -1 : 1 }; }
 
-/* 3D 오피스 안에서 비서가 서는 자리(비율 좌표) — 지휘실/업무 데스크 · 회의실 · 라운지 · 책꽂이 */
+/* 3D 오피스 안에서 비서가 앉는 자리(비율 좌표) — office-3d.png(1402×1122)의
+   실제 의자 좌석·소파 쿠션에서 잰 값이에요. y 는 캐릭터 발끝이 닿는 쿠션 위치. */
 var SEAT_ANCHORS = {
+  /* 1: 중앙 책상 앞 가죽 의자 · 2: 좌하단 책상 앞 가죽 의자 · 3: 지휘실 책상 의자 · 4~6: 책상 옆 보조 자리 */
   desk: [
-    wp(.585, .560), wp(.342, .704), wp(.470, .688),
-    wp(.648, .636), wp(.300, .768), wp(.520, .762)
+    wps(.528, .556, 1), wps(.341, .700, 1), wps(.596, .278, -1),
+    wps(.640, .620, 1), wps(.430, .640, 1), wps(.300, .790, 1)
   ],
+  /* 1·2: 베이지 3인 소파 왼쪽/오른쪽 쿠션 · 3: 1인용 안락의자 · 4~6: 소파 앞 러그 자리 */
   cafe: [
-    wp(.612, .852), wp(.778, .828), wp(.566, .790),
-    wp(.702, .868), wp(.800, .744), wp(.560, .734)
+    wps(.703, .694, -1), wps(.816, .697, -1), wps(.549, .830, 1),
+    wps(.598, .740, 1), wps(.748, .848, 1), wps(.700, .895, 1)
   ],
+  /* 회의실 원형 테이블 둘레 세이지 그린 의자 — 왼쪽 · 오른쪽 · 오른아래 · 왼아래 · 건너편 */
   meeting: [
-    wp(.132, .405), wp(.288, .398), wp(.226, .296),
-    wp(.188, .438), wp(.142, .330), wp(.286, .330)
+    wps(.113, .402, 1), wps(.283, .364, -1), wps(.277, .430, -1),
+    wps(.198, .458, -1), wps(.202, .338, -1), wps(.150, .352, 1)
   ],
   shelf: [
     wp(.786, .466), wp(.842, .498), wp(.726, .496),
@@ -1566,7 +1572,7 @@ function layoutSeats() {
     var gate = ZONE_GATES[zone];
     ids.forEach(function (id, i) {
       var a = anchors[i % anchors.length];
-      SEATS[zone][id] = { x: a.x, y: a.y };
+      SEATS[zone][id] = { x: a.x, y: a.y, face: a.face || 1 };
       DOORS[zone][id] = { x: gate.x, y: gate.y };
     });
   });
@@ -1870,7 +1876,7 @@ function syncRuntimeAgents() {
       a.route = buildRoute(a, a.destZone || a.zone);
     } else {
       var s = SEATS[a.zone][id];
-      if (s) { a.x = s.x; a.y = s.y; }
+      if (s) { a.x = s.x; a.y = s.y; if (s.face) a.facing = s.face; }
       a.state = zoneState(a.zone);
     }
   });
@@ -4361,6 +4367,7 @@ function snapAgentToZone(a, zone) {
   a.zone = zone;
   a.x = SEATS[zone][a.id].x;
   a.y = SEATS[zone][a.id].y;
+  if (SEATS[zone][a.id].face) a.facing = SEATS[zone][a.id].face;
   a.state = zoneState(zone);
   a.arrivedAt = performance.now();
 }
@@ -5202,19 +5209,38 @@ function preloadCharArt() {
   Object.keys(CHAR_ART).forEach(function (k) { charArt(k); });
 }
 
+/* 의자·소파에 앉은 자세 — 몸을 살짝 줄이고(SEAT_SCALE), 쿠션 위 작은 그림자와
+   통통 튀지 않는 잔잔한 숨쉬기로 “기대어 쉬는” 모습을 만든다. */
+var SEAT_SCALE = 0.87;
+var SIT_ZONES = { desk: 1, cafe: 1, meeting: 1 };
+function agentSeated(a) {
+  if (!a) return false;
+  if (a.moving || (a.route && a.route.length)) return false;
+  return !!SIT_ZONES[a.zone];
+}
+/* 말풍선·효과가 향하는 머리 높이(월드 단위) */
+function agentHeadY(a) { return a.y - (agentSeated(a) ? 74 : 80); }
+
 function drawAgentWorld(a, t) {
   var kind = agentChar(a.id);
   var th = themeOf(a.id);
   var moving = !!a.moving;
-  var bounce = moving ? Math.abs(Math.sin(a.walkPhase)) * 2.6 : Math.sin(t * 1.7 + a.phase) * 0.9;
+  var seated = agentSeated(a);
+  var s = seated ? SEAT_SCALE : 1;
+  var bounce = moving
+    ? Math.abs(Math.sin(a.walkPhase)) * 2.6
+    : (seated ? Math.sin(t * 1.15 + a.phase) * 0.7   /* 앉아선 숨만 쉬는 잔잔한 자세 */
+              : Math.sin(t * 1.7 + a.phase) * 0.9);
   var x = a.x, y = a.y;
 
-  /* 부드러운 바닥 타원 그림자 */
-  shadowEllipse(x, y + 1.5, moving ? 17 : 15.5, 5.4, 0.16);
+  /* 서 있으면 발밑 바닥 그림자, 앉아 있으면 의자·소파 쿠션에 닿는 작은 타원 그림자 */
+  if (seated) shadowEllipse(x, y - 0.6, 13.4, 4.4, 0.17);
+  else shadowEllipse(x, y + 1.5, moving ? 17 : 15.5, 5.4, 0.16);
 
   ctx.save();
   ctx.translate(x, y - bounce);
   if (a.facing < 0) ctx.scale(-1, 1);
+  ctx.scale(s, s);
   var art = charArt(kind);
   if (art) {
     ctx.drawImage(art, -CHAR_BOX / 2, -CHAR_BOX * CHAR_BOTTOM, CHAR_BOX, CHAR_BOX);
@@ -5224,10 +5250,12 @@ function drawAgentWorld(a, t) {
   ctx.restore();
 
   /* 라운지(데모·휴식)엔 옆에 작은 ☕, 책꽂이에서 읽는 중이면 📖 */
+  var emX = x + (a.facing < 0 ? -23 : 23) * s;
+  var emY = y - 40 * s;
   if (a.state === 'coffee' || (a.zone === 'cafe' && agentMode(a.id) === 'demo')) {
-    drawCharEmoji('☕', x + 23, y - 40, t, a, 13);
+    drawCharEmoji('☕', emX, emY, t, a, 13 * s);
   } else if (a.state === 'reading') {
-    drawCharEmoji('📖', x + 23, y - 40, t, a, 12);
+    drawCharEmoji('📖', emX, emY, t, a, 12 * s);
   }
 }
 
@@ -5445,7 +5473,7 @@ function drawNameTags() {
   items.sort(function (p, q) { return p.a.x - q.a.x; });
   var placed = [];
   items.forEach(function (it) {
-    var p = w2s(it.a.x, it.a.y + 6);
+    var p = w2s(it.a.x, it.a.y + (agentSeated(it.a) ? 5 : 6));
     ctx.save();
     ctx.font = font;
     var w = ctx.measureText(it.txt).width + 16;
@@ -5527,7 +5555,7 @@ function layoutBubbles() {
     var fs = ui.w < 560 ? 10.5 : 11.5;
     var maxW = ui.w < 560 ? 104 : 142;
     var m = measureBubble(a.bubble, fs, maxW);
-    var head = w2s(a.x, a.y - 80);
+    var head = w2s(a.x, agentHeadY(a));
     var x = clamp(head.x - m.w / 2, 6, Math.max(6, ui.w - m.w - 6));
     var y = Math.max(6, head.y - m.h - 4);
     items.push({
@@ -5636,6 +5664,9 @@ function updateAgents(dt, t) {
           a.moving = false;
           if (a.destZone) a.zone = a.destZone;
           a.state = zoneState(a.zone);
+          /* 앉은 자리에서 책상·테이블을 바라보게 방향을 맞춘다 */
+          var seat = SEATS[a.zone] && SEATS[a.zone][a.id];
+          if (seat && seat.face) a.facing = seat.face;
           a.arrivedAt = performance.now();
           var res = a.resolve;
           a.resolve = null;
