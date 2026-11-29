@@ -6,6 +6,13 @@
 <meta name="theme-color" content="#F4F6F8">
 <meta name="description" content="3D 미니어처 오피스에서 AI 비서들과 함께 일하는 합동 비서실">
 <title>합동 AI 비서실 🏢 · 3D 오피스</title>
+<!-- 📲 홈 화면에 추가(PWA) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI 비서실">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A2%3C/text%3E%3C/svg%3E">
 <style>
 /* ============================================================
@@ -689,6 +696,55 @@ body.crowded .mini-name{max-width:64px}
 .quick-chip:hover{background:#FFF1D6}
 .row-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 
+/* ---------- 📲 홈 화면에 추가(설치 안내) ---------- */
+.action-menu-sep{height:1px;flex:none;margin:4px 5px;border-radius:2px;background:#EDF0F4}
+.action-menu-item.install{color:#0B7A57}
+.action-menu-item.install:hover{background:#F0FBF6;color:#046A4F}
+.action-menu-item.install .am-ico{font-size:13px}
+.inst-lead{margin:0 0 11px;font-size:12px;font-weight:700;color:var(--ink-soft);line-height:1.55}
+.inst-lead b{color:#0E7A57}
+.inst-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 12px}
+.inst-tab{
+  display:inline-flex;align-items:center;gap:4px;cursor:pointer;
+  border:1.5px solid var(--line);background:#fff;border-radius:999px;
+  padding:5px 9px;font-size:10.5px;font-weight:800;color:#7B8492;white-space:nowrap;
+  transition:background .13s,border-color .13s,color .13s;
+}
+.inst-tab:hover{background:#F7F8FA;color:#3E4855}
+.inst-tab[aria-selected="true"]{border-color:#A6DFC8;background:#F0FBF6;color:#047857;box-shadow:0 0 0 2px rgba(166,223,200,.22)}
+.inst-tab:focus-visible{outline:2px solid #0E9F6E;outline-offset:2px}
+.inst-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.inst-step{
+  display:flex;gap:10px;align-items:flex-start;
+  background:linear-gradient(160deg,#FFFDF8,#FFF9F0);
+  border:1.5px solid #F0E6D6;border-radius:14px;padding:10px 12px;
+}
+.inst-step .num{
+  flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
+  font-size:11px;font-weight:900;background:#E9F8F0;color:#0B7A57;border:1.5px solid #BFE7D3;
+}
+.inst-step .txt{font-size:12px;font-weight:700;color:#5D4433;line-height:1.5;padding-top:1px}
+.inst-step .txt b{color:#111827;font-weight:900}
+.inst-tip{
+  display:flex;gap:7px;margin-top:10px;padding:9px 11px;border-radius:12px;
+  font-size:11px;font-weight:700;color:#8A7A66;line-height:1.5;
+  background:#FFF8EA;border:1px dashed #F2DFC2;
+}
+.inst-tip b{color:#8A6432}
+.inst-tip[hidden]{display:none}
+.inst-copy{margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.inst-copy code{
+  flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:10.5px;font-weight:600;color:#4B5563;
+  background:#F6F7F9;border:1.5px solid #EDF0F4;border-radius:11px;padding:9px 10px;
+}
+.inst-copy .btn{white-space:nowrap;flex:none}
+.inst-note{
+  margin:11px 0 0;font-size:10.5px;font-weight:700;color:#98A1AE;line-height:1.55;
+  padding-left:2px;
+}
+
 /* toast */
 .toast-wrap{position:fixed;left:50%;top:calc(74px + env(safe-area-inset-top));transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:92vw}
 .toast{
@@ -1257,11 +1313,13 @@ body.chat-closed .chat-card{display:none}
         <div class="office-actions">
           <button type="button" class="action-btn chat-toggle" id="btnChatToggle" aria-pressed="false" aria-expanded="false" aria-controls="chatCard" title="채팅 열기" aria-label="채팅 열기"><span class="ct-ico">💬</span><span class="ct-txt">채팅</span><span class="ct-state" id="chatToggleState">OFF</span><span class="count-badge unread" id="chatUnread" hidden>0</span></button>
           <div class="action-menu-wrap" id="actionMenuWrap">
-            <button type="button" class="action-btn menu" id="btnMenu" aria-haspopup="menu" aria-expanded="false" aria-controls="actionMenu" title="회의 소집 · 카페 휴식 · 자료실"><span class="mn-ico">🧰</span><span class="mn-lbl">메뉴</span><span class="mn-caret">▾</span><span class="count-badge" id="shelfCount" hidden>0</span></button>
+            <button type="button" class="action-btn menu" id="btnMenu" aria-haspopup="menu" aria-expanded="false" aria-controls="actionMenu" title="회의 소집 · 카페 휴식 · 자료실 · 홈 화면에 추가"><span class="mn-ico">🧰</span><span class="mn-lbl">메뉴</span><span class="mn-caret">▾</span><span class="count-badge" id="shelfCount" hidden>0</span></button>
             <div class="action-menu" id="actionMenu" role="menu" aria-labelledby="btnMenu" hidden>
               <button type="button" class="action-menu-item" id="btnMeeting" role="menuitem" data-act="meeting"><span class="am-ico">📣</span>회의 소집</button>
               <button type="button" class="action-menu-item" id="btnCafe" role="menuitem" data-act="cafe"><span class="am-ico">☕</span>카페 휴식</button>
               <button type="button" class="action-menu-item" id="btnShelf" role="menuitem" data-act="shelf"><span class="am-ico">📚</span>자료실 <span class="count-badge" id="shelfCount3" hidden>0</span></button>
+              <span class="action-menu-sep" role="separator" aria-orientation="horizontal"></span>
+              <button type="button" class="action-menu-item install" id="btnInstall" role="menuitem" data-act="install" title="이 기기의 홈 화면·바탕화면에 추가"><span class="am-ico">📲</span>홈 화면에 추가</button>
             </div>
           </div>
           <a class="action-btn hoya" id="btnHoya" href="https://arielshin10-cell.github.io/ai-joint-office/hoya-office/" target="_blank" rel="noopener noreferrer" title="호야 오피스 새 창으로 열기"><span class="ho-ico">🏢</span>호야</a>
@@ -1565,6 +1623,34 @@ body.chat-closed .chat-card{display:none}
       <button type="button" class="btn" id="btnStatusRefresh">🔄 화면 새로고침</button>
       <span class="spacer"></span>
       <button type="button" class="btn" data-close="statusModal">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 📲 홈 화면에 추가(설치 안내) 모달 ============ -->
+<div class="modal" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+  <div class="sheet sheet-sm">
+    <div class="sheet-head">
+      <div>
+        <h2 id="installTitle">📲 홈 화면에 추가</h2>
+        <p class="sub">바탕화면·홈 화면 아이콘으로 앱처럼 열기</p>
+      </div>
+      <button type="button" class="close-btn" data-close="installModal" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <p class="inst-lead" id="installLead">지금 쓰는 기기에서는 이렇게 추가해요.</p>
+      <div class="inst-tabs" id="installTabs" role="tablist" aria-label="기기·브라우저 선택"></div>
+      <ol class="inst-steps" id="installSteps"></ol>
+      <div class="inst-tip" id="installTip" hidden></div>
+      <div class="inst-copy">
+        <code id="installUrl">https://arielshin10-cell.github.io/ai-joint-office/</code>
+        <button type="button" class="btn sm mint" id="btnCopyUrl">🔗 주소 복사</button>
+      </div>
+      <p class="inst-note">💡 아이콘으로 열면 주소창 없이 전체 화면에 가깝게 열리고, 같은 주소라서 대화·자료가 그대로 이어져요.</p>
+    </div>
+    <div class="sheet-foot">
+      <span class="spacer"></span>
+      <button type="button" class="btn" data-close="installModal">닫기</button>
     </div>
   </div>
 </div>
@@ -5175,6 +5261,177 @@ function openMeetingModal() {
   setTimeout(function () { try { $('#meetingTopic').focus(); } catch (e) {} }, 160);
 }
 
+/* ---------------- 📲 홈 화면에 추가(PWA 설치) ---------------- */
+var deferredPrompt = null;
+var INSTALL_URL = 'https://arielshin10-cell.github.io/ai-joint-office/';
+var INSTALL_PLATFORMS = {
+  android: {
+    tab: '🤖 안드로이드 Chrome',
+    label: '안드로이드 Chrome',
+    steps: [
+      '오른쪽 위 <b>⋮</b>(점 세 개) 메뉴를 열어요',
+      '<b>홈 화면에 추가</b> (또는 <b>앱 설치</b>)를 골라요',
+      '<b>추가</b> / <b>설치</b>를 누르면 홈 화면에 아이콘이 생겨요'
+    ],
+    tip: '문구가 <b>앱 설치</b>로 보이면 그걸 눌러도 같은 결과예요. 이미 설치했다면 <b>앱 열기</b>로 보여요.'
+  },
+  samsung: {
+    tab: '🌐 삼성 인터넷',
+    label: '삼성 인터넷',
+    steps: [
+      '오른쪽 아래(또는 위) <b>≡</b> 메뉴를 열어요',
+      '<b>현재 페이지 추가</b>를 골라요',
+      '<b>홈 화면</b>을 선택하고 <b>추가</b>를 눌러요'
+    ],
+    tip: '삼성 인터넷은 “앱 설치” 대신 <b>홈 화면 바로가기</b>로 추가돼요. 주소창 없이 열립니다.'
+  },
+  ios: {
+    tab: '📱 아이폰 Safari',
+    label: '아이폰 Safari',
+    steps: [
+      '하단 가운데 <b>공유</b> 버튼(<b>□↑</b>)을 눌러요',
+      '목록을 내려 <b>홈 화면에 추가</b>를 골라요',
+      '오른쪽 위 <b>추가</b>를 누르면 끝이에요'
+    ],
+    tip: '아이폰은 <b>Safari</b>에서만 추가할 수 있어요. Chrome·네이버 앱으로 열었다면 주소를 복사해 Safari에서 열어 주세요.'
+  },
+  desktop: {
+    tab: '💻 PC Chrome·Edge',
+    label: 'PC 브라우저',
+    steps: [
+      '주소창 오른쪽의 <b>설치</b> 아이콘(모니터 ↓)을 눌러요',
+      '없으면 <b>⋮</b> → <b>전송, 저장 및 공유</b> → <b>바로가기 만들기</b>',
+      '<b>설치</b>를 누르면 바탕화면·앱 목록에 아이콘이 생겨요'
+    ],
+    tip: 'Edge는 <b>⋯</b> → <b>앱</b> → <b>이 사이트를 앱으로 설치</b>를 쓰면 돼요.'
+  }
+};
+
+function detectInstallPlatform() {
+  var ua = navigator.userAgent || '';
+  var iOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (iOS) return 'ios';
+  if (/SamsungBrowser/i.test(ua)) return 'samsung';
+  if (/Android/i.test(ua)) return 'android';
+  return 'desktop';
+}
+function isStandaloneApp() {
+  try {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  } catch (e) { return false; }
+}
+
+/* 기기·브라우저에 맞춘 안내를 그린다(탭으로 다른 기기 방법도 볼 수 있음) */
+function renderInstallGuide(key, canceled) {
+  var active = INSTALL_PLATFORMS[key] ? key : detectInstallPlatform();
+  var p = INSTALL_PLATFORMS[active];
+  var tabs = $('#installTabs'), lead = $('#installLead'), steps = $('#installSteps'), tip = $('#installTip');
+  if (tabs) {
+    tabs.innerHTML = Object.keys(INSTALL_PLATFORMS).map(function (k) {
+      var q = INSTALL_PLATFORMS[k];
+      return '<button type="button" class="inst-tab" role="tab" data-plat="' + k + '" aria-selected="' +
+        (k === active ? 'true' : 'false') + '">' + q.tab + '</button>';
+    }).join('');
+  }
+  if (lead) {
+    if (canceled) {
+      lead.innerHTML = '설치 창을 닫았어요. 아래 방법으로 직접 추가할 수 있어요.';
+    } else if (isStandaloneApp()) {
+      lead.innerHTML = '이미 홈 화면에서 바로 열리고 있어요 🎉 다른 기기에 추가할 땐 이렇게 해요.';
+    } else {
+      lead.innerHTML = '지금 쓰는 기기(<b>' + p.label + '</b>)에서는 이렇게 추가해요.';
+    }
+  }
+  if (steps) {
+    steps.innerHTML = p.steps.map(function (s, i) {
+      return '<li class="inst-step"><span class="num">' + (i + 1) + '</span><span class="txt">' + s + '</span></li>';
+    }).join('');
+  }
+  if (tip) {
+    tip.innerHTML = '<span aria-hidden="true">💡</span><span>' + p.tip + '</span>';
+    tip.hidden = !p.tip;
+  }
+}
+
+function openInstallGuide(opts) {
+  opts = opts || {};
+  renderInstallGuide(opts.plat, !!opts.canceled);
+  openModal('installModal');
+}
+
+function copyInstallUrl() {
+  var url = INSTALL_URL;
+  function done() { toast('주소를 복사했어요 🔗'); }
+  function fallback() {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = url;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { ta.setSelectionRange(0, url.length); } catch (e) {}
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (ok) done(); else toast('주소를 길게 눌러 복사해 주세요');
+    } catch (e) { toast('주소를 길게 눌러 복사해 주세요'); }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done).catch(fallback);
+  } else fallback();
+}
+
+/* 메뉴 항목 클릭: 네이티브 설치 창이 잡혀 있으면 바로 띄우고, 아니면 기기 맞춤 안내 */
+function onInstallClick() {
+  var p = deferredPrompt;
+  if (p && typeof p.prompt === 'function') {
+    deferredPrompt = null;   /* 프롬프트는 한 번만 쓸 수 있다 */
+    try {
+      p.prompt();
+      if (p.userChoice && p.userChoice.then) {
+        p.userChoice.then(function (choice) {
+          if (choice && choice.outcome === 'accepted') toast('설치를 시작했어요 📲');
+          else openInstallGuide({ canceled: true });
+        }).catch(function () { openInstallGuide({ canceled: true }); });
+      }
+    } catch (e) { openInstallGuide({}); }
+    return;
+  }
+  openInstallGuide({});
+}
+
+function wireInstallPrompt() {
+  var btnInstall = $('#btnInstall');
+  if (btnInstall) btnInstall.addEventListener('click', onInstallClick);
+  var tabs = $('#installTabs');
+  if (tabs) tabs.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.inst-tab') : null;
+    if (!b) return;
+    renderInstallGuide(b.dataset.plat, false);
+    try { b.focus(); } catch (err) {}
+  });
+  var btnCopy = $('#btnCopyUrl');
+  if (btnCopy) btnCopy.addEventListener('click', copyInstallUrl);
+  /* 안드로이드 Chrome·PC Chrome/Edge가 보내는 설치 프롬프트를 잡아 둔다 */
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+  window.addEventListener('appinstalled', function () {
+    deferredPrompt = null;
+    closeModal('installModal');
+    toast('홈 화면에 추가했어요 📲');
+  });
+  /* 서비스 워커: 설치 조건만 충족하고 캐싱은 하지 않음(HTML 꼬임 방지) */
+  function registerSw() {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    if (document.readyState === 'complete') registerSw();
+    else window.addEventListener('load', registerSw);
+  }
+}
+
 /* 🧰 통합 메뉴: 바깥 클릭·Esc·스크롤·창 크기 변경에서 닫히고, 항목을 고르면 닫힌다 */
 function wireActionMenu() {
   var btn = $('#btnMenu'), panel = $('#actionMenu');
@@ -5211,6 +5468,7 @@ function wireActionMenu() {
 
 function wireOfficeActions() {
   wireActionMenu();
+  wireInstallPrompt();
   var btnChatToggle = $('#btnChatToggle');
   if (btnChatToggle) btnChatToggle.addEventListener('click', function () { setChatVisible(!chatVisible); });
   var btnChatClose = $('#btnChatClose');
@@ -5290,7 +5548,7 @@ function boot() {
   if (shelves.length) {
     addMsg('system', '📚 책꽂이에 자료 ' + shelves.length + '개가 꽂혀 있어요.');
   }
-  addMsg('system', '💡 비서를 콕 누르면 대상 선택 · 🧰 메뉴(📣 회의 소집 · ☕ 카페 휴식 · 📚 자료실) · 🏢 호야 · 📊 상태창 · 💬 채팅 ON/OFF');
+  addMsg('system', '💡 비서를 콕 누르면 대상 선택 · 🧰 메뉴(📣 회의 소집 · ☕ 카페 휴식 · 📚 자료실 · 📲 홈 화면에 추가) · 🏢 호야 · 📊 상태창 · 💬 채팅 ON/OFF');
   /* 이제부터 들어오는 새 말은 접힌 채팅에서 배지로 알린다 */
   chatBooted = true;
 
