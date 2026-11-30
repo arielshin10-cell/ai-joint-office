@@ -109,6 +109,49 @@
     50%{opacity:.45;transform:scale(.82);}
   }
 
+  /* ---------- office nav (합동 · 호야1 · 호야2) ---------- */
+  .officenav{
+    display:flex;align-items:center;gap:3px;
+    margin:2px 0 0;
+    padding:4px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:rgba(255,255,255,0.035);
+    box-shadow:inset 0 0 22px -16px rgba(34,197,94,.9);
+  }
+  .obar{
+    flex:1 1 0;min-width:0;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    padding:7px 6px;
+    border:1px solid transparent;
+    border-radius:999px;
+    color:var(--muted);
+    font-size:11.5px;font-weight:700;letter-spacing:-0.02em;line-height:1.15;
+    text-decoration:none;
+    white-space:nowrap;
+    transition:background .18s ease,border-color .18s ease,color .18s ease,transform .12s ease;
+  }
+  .obar .obico{font-size:12px;line-height:1;flex:0 0 auto;font-weight:400;letter-spacing:0;}
+  .obar .obtx{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+  .obar .obdot{
+    width:5px;height:5px;border-radius:50%;flex:0 0 auto;
+    background:var(--green);
+    box-shadow:0 0 7px 1px rgba(34,197,94,.8);
+  }
+  .obar:hover{color:#e9ece5;background:rgba(255,255,255,0.055);border-color:rgba(255,255,255,0.1);}
+  .obar:active{transform:scale(.985);}
+  .obar:focus-visible{outline:2px solid #7ee2a0;outline-offset:2px;}
+  .obar[aria-current="page"]{
+    color:#8ff0b0;
+    background:var(--green-soft);
+    border-color:rgba(34,197,94,.34);
+    box-shadow:0 0 18px -9px rgba(34,197,94,.85);
+  }
+  @media (max-width:380px){
+    .obar{font-size:10.5px;padding:7px 4px;gap:4px;}
+    .obar .obico{font-size:11px;}
+  }
+
   /* ---------- section label ---------- */
   .sec-head{
     display:flex;align-items:center;justify-content:space-between;
@@ -396,6 +439,18 @@
     </div>
     <div class="live"><span class="dot"></span>LIVE</div>
   </header>
+
+  <nav class="officenav" aria-label="오피스 바로가기">
+    <a class="obar" href="https://arielshin10-cell.github.io/ai-joint-office/">
+      <span class="obico e">🏠</span><span class="obtx">합동 오피스</span>
+    </a>
+    <a class="obar" href="https://arielshin10-cell.github.io/ai-joint-office/hoya1-office/" aria-current="page">
+      <span class="obico e">🏢</span><span class="obtx">호야1</span><span class="obdot" aria-hidden="true"></span>
+    </a>
+    <a class="obar" href="https://arielshin10-cell.github.io/ai-joint-office/hoya-office/">
+      <span class="obico e">🏢</span><span class="obtx">호야2</span>
+    </a>
+  </nav>
 
   <div class="sec-head">
     <h2>오피스 맵</h2>
