@@ -57,8 +57,9 @@
 
 - 키를 넣지 않으면 **데모 모드**로 답합니다. 화면과 흐름을 먼저 확인하기 좋아요.
 - 키를 넣으면 브라우저에서 그 제공사의 API로 직접 호출합니다. (비서마다 제공사·모델을 따로 고를 수 있어요.)
-- **🟢 NVIDIA NIM (무료)**: ⚙️ 설정 → 🔑 API 키의 `NVIDIA NIM` 칸에 `nvapi-…` 키를 넣으면 비서 제공사로 `NVIDIA (NIM)` 을 고를 수 있어요. 기본 모델은 `nvidia/nemotron-3.5-lightning-30b-a3b`.
-  - 호출은 `https://api.nvcf.nvidia.com/v1/chat/completions` 로 **브라우저에서 직접** 갑니다(이 오리진을 CORS로 허용). 직접 호출이 막히는 환경(네트워크·CORS·404)에서는 Vercel 브리지의 `/api/nvidia` 프록시로 한 번 더 시도해요. 프록시는 키를 저장하지 않고 그대로 전달만 합니다.
+- **🟢 NVIDIA NIM (무료)**: ⚙️ 설정 → 🔑 API 키의 `NVIDIA NIM` 칸에 `nvapi-…` 키를 넣으면 비서 제공사로 `NVIDIA (NIM)` 을 고를 수 있어요. 기본 모델은 `nvidia/nemotron-3.5-bolt-e4b`(가장 빠름), `nvidia/nemotron-3.5-lightning-30b-a3b`(더 큼)도 있습니다.
+  - NVIDIA API(`integrate.api.nvidia.com`)는 **CORS 헤더를 주지 않아 브라우저 직접 호출이 막힙니다.** 그래서 앱은 **프록시**를 거쳐 호출합니다 — Google Apps Script 웹앱(`telegram-bridge/gas/Code.gs`, 주소는 `index.html` 의 `NVIDIA_PROXY_URL`), 본문을 `text/plain` 으로 보내 preflight 없이 전달합니다. 프록시까지 막히면 NVIDIA 직접 호출을 한 번 더 시도합니다.
+  - 프록시는 키를 저장하지 않고 그대로 전달만 합니다. Vercel 브리지(`telegram-bridge/api/nvidia.js`)에 같은 동작의 함수도 준비되어 있습니다.
   - 무료 키는 NVIDIA Developer Program의 시험·평가용이라, 생성물의 외부 배포나 프로덕션 사용은 제한됩니다. 민감정보는 넣지 마세요.
 - **비서별 개별 키**: ⚙️ 설정 → 🐾 비서 프로필의 각 카드에 `🔑 개별 API 키 (선택)` 칸이 있어요. 그 비서에 개별 키를 넣으면 공통 키 대신 **개별 키를 먼저** 쓰고, 비워 두면 위의 공통 키를 씁니다. 둘 다 없으면 그 비서만 데모로 답해요.
 - **🔄 예비 Gemini 키**: ⚙️ 설정 → 🔑 API 키의 `Google Gemini` 아래에 `🔄 예비 Gemini 키` 칸이 있어요. `＋ 예비 키 추가`로 여러 개를 넣어두면, 기본 키가 **한도 초과(429)·키 오류(401/403)** 로 실패할 때 **다음 키로 자동 전환**해 답합니다. 모든 키가 막혔을 때만 데모 모드로 내려가요.

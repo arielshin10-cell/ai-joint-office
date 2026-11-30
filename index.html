@@ -1617,7 +1617,7 @@ body.chat-closed .chat-card{display:none}
         <div class="note-box">
           <b>🔒 키는 이 브라우저(localStorage)에만 저장돼요.</b> 서버로 보내지 않고, 입력한 제공사 API로만 호출해요.
           <span class="n">🌐 브라우저에서 직접 호출하므로 제공사가 CORS를 막으면 오류가 날 수 있어요. 그럴 땐 프록시 서버를 두거나 데모 모드를 써 주세요.</span>
-          <span class="n">🟢 NVIDIA NIM 키는 `api.nvcf.nvidia.com` 으로 직접 호출하고, 막히면 비서실 프록시(`/api/nvidia`)를 거쳐요. 키는 이 브라우저에만 저장되고, 프록시는 키를 저장하지 않고 그대로 넘겨주기만 해요.</span>
+          <span class="n">🟢 NVIDIA NIM 키는 비서실 프록시(Google Apps Script 웹앱)를 거쳐 호출해요(NVIDIA API가 브라우저 직접 호출을 CORS로 막고 있어서). 키는 이 브라우저에만 저장되고, 프록시는 키를 저장하지 않고 그대로 넘겨주기만 해요.</span>
           <span class="n">💰 실제 API 모드에서는 제공사 요금이 발생할 수 있어요.</span>
           <span class="n">🧪 키가 없는 비서는 자동으로 데모 모드로 답해요.</span>
           <span class="n">🔑 아래 비서 프로필에서 비서별 개별 키를 넣으면, 그 비서는 공통 키 대신 개별 키로 답해요.</span>
@@ -1874,7 +1874,7 @@ function layoutSeats() {
 /* ---------------- config & storage ---------------- */
 var CFG_KEY = 'jointOffice.cfg.v1';
 var SHELF_KEY = 'jointOffice.shelf.v1';
-var PROVIDER_DEFAULTS = { openai: 'gpt-4o-mini', anthropic: 'claude-sonnet-4-5', gemini: 'gemini-3.5-flash', nvidia: 'nvidia/nemotron-3.5-lightning-30b-a3b' };
+var PROVIDER_DEFAULTS = { openai: 'gpt-4o-mini', anthropic: 'claude-sonnet-4-5', gemini: 'gemini-3.5-flash', nvidia: 'nvidia/nemotron-3.5-bolt-e4b' };
 /* 더 이상 제공되지 않는 예전 Gemini 기본 모델 — 저장된 설정을 새 기본값으로 옮겨요 */
 var RETIRED_GEMINI_MODELS = ['gemini-2.0-flash'];
 var PROVIDER_LABEL = { openai: 'GPT', anthropic: 'Claude', gemini: 'Gemini', nvidia: 'NVIDIA NIM' };
@@ -2574,11 +2574,10 @@ function toggleSyncKeys(on) {
    텔레그램에서 온 메시지를 화면에 그리는 경로(rebuildChat)는 여기를 부르지 않는다 → 무한 루프 없음. */
 var TG_NOTIFY_URL = 'https://telegram-bridge-ashy.vercel.app/api/notify';
 /* 🟢 NVIDIA NIM — OpenAI 호환 규격.
-   integrate.api.nvidia.com 은 CORS 헤더가 없어 브라우저에서 못 부르지만,
-   api.nvcf.nvidia.com 은 이 오리진을 허용한다(2026-11-30 확인).
-   직접 호출이 막히면(네트워크·CORS·404) Vercel 브리지의 /api/nvidia 프록시로 한 번 더 시도한다. */
-var NVIDIA_API_URL = 'https://api.nvcf.nvidia.com/v1/chat/completions';
-var NVIDIA_PROXY_URL = 'https://telegram-bridge-ashy.vercel.app/api/nvidia';
+   integrate.api.nvidia.com 은 CORS 헤더가 없어 브라우저에서 직접 못 부른다(2026-11-30 확인).
+   그래서 앱은 프록시(/api/nvidia)를 거쳐 호출하고, 프록시까지 막혔을 때만 직접 호출을 한 번 더 시도한다. */
+var NVIDIA_API_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
+var NVIDIA_PROXY_URL = 'https://script.google.com/macros/s/AKfycbzTb0Oogm7OuPmJoNJz2kwv010JahtmrGZVBgedECl4-g-lM8zG6f5zzUebqN9_dja8nA/exec';
 var TG = { last: null, lastToastAt: 0, queue: Promise.resolve() };
 /* 서버의 중복 판단 창(4초)보다 조금 길게 — 같은 문장을 다음 방으로 다시 보낼 때의 간격 */
 var TG_RETRY_GAP_MS = 4200;
@@ -5370,8 +5369,9 @@ var STRUCTURE_SUMMARY = [
   '- 비서별 개별 키(agentKeys)가 있으면 공통 키보다 먼저 사용합니다.',
   '',
   '4-3) NVIDIA NIM (무료 제공사)',
-  '- provider: nvidia — 기본 모델 nvidia/nemotron-3.5-lightning-30b-a3b, 키는 nvapi-… (설정 창 #keyNvidia).',
-  '- 호출: POST https://api.nvcf.nvidia.com/v1/chat/completions (Authorization: Bearer nvapi-…) — 이 오리진을 CORS로 허용.',
+  '- provider: nvidia — 기본 모델 nvidia/nemotron-3.5-bolt-e4b(빠름) / nvidia/nemotron-3.5-lightning-30b-a3b(더 큼), 키는 nvapi-… (설정 창 #keyNvidia).',
+  '- 호출: POST https://integrate.api.nvidia.com/v1/chat/completions — 이 API는 CORS 헤더가 없어 브라우저 직접 호출이 막히므로,',
+  '  앱은 Google Apps Script 웹앱 프록시를 거쳐 호출합니다(본문 text/plain + key 필드). 프록시가 막히면 직접 호출을 한 번 더 시도.',
   '  직접 호출이 막히면(네트워크·CORS·404) Vercel 의 /api/nvidia 프록시로 한 번 더 시도합니다.',
   '',
   '4-2) 🤝 연동 피클 (호야 · 호야1 · 호야2)',
@@ -7334,10 +7334,15 @@ function callGemini(key, model, sys, msgs) {
 
 /* NVIDIA NIM — api.nvcf.nvidia.com 직접 호출 → 막히면 프록시 */
 function callNvidiaOnce(url, key, body) {
+  /* 본문을 text/plain 으로 보냅니다 — 프록시가 브라우저 preflight(OPTIONS)를 못 받는 환경(Apps Script 웹앱 등)에서도
+     '단순 요청'이라 그대로 전달됩니다. 키는 헤더와 본문(key 필드)에 함께 실어 보냅니다. */
+  var payload = {};
+  Object.keys(body || {}).forEach(function (k) { payload[k] = body[k]; });
+  payload.key = key;
   return fetchJSON(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
-    body: JSON.stringify(body)
+    headers: { 'Content-Type': 'text/plain;charset=UTF-8', 'Authorization': 'Bearer ' + key },
+    body: JSON.stringify(payload)
   }).then(function (j) {
     var c = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
     if (!c) throw new Error('빈 응답을 받았어요.');
@@ -7352,12 +7357,12 @@ function callNvidia(key, model, sys, msgs) {
     max_tokens: 800,
     messages: [{ role: 'system', content: sys }].concat(toProviderMessages(msgs, 'assistant'))
   };
-  return callNvidiaOnce(NVIDIA_API_URL, key, body).catch(function (err) {
+  /* ① 프록시 → ② 프록시가 없거나 막혔을 때만 NVIDIA 직접(일부 환경에서 CORS 허용) */
+  return callNvidiaOnce(NVIDIA_PROXY_URL, key, body).catch(function (err) {
     var m = String((err && err.message) || err || '');
-    /* 연결 자체가 막힌 경우(CORS·네트워크)나 경로가 없는 경우만 프록시로 재시도 */
-    if (!/Failed to fetch|NetworkError|Load failed|Network request failed|HTTP 404|HTTP 405/i.test(m)) throw err;
-    return callNvidiaOnce(NVIDIA_PROXY_URL, key, body).catch(function (err2) {
-      throw new Error('직접 호출: ' + m + ' · 프록시: ' + String((err2 && err2.message) || err2));
+    if (!/Failed to fetch|NetworkError|Load failed|Network request failed|HTTP 404|HTTP 405|HTTP 500/i.test(m)) throw err;
+    return callNvidiaOnce(NVIDIA_API_URL, key, body).catch(function (err2) {
+      throw new Error('프록시: ' + m + ' · 직접: ' + String((err2 && err2.message) || err2));
     });
   });
 }
