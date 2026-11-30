@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-30T16:00:00+09:00",
-  "updatedLabel": "2026-11-30 16:00 기준",
+  "updated": "2026-11-30T16:20:00+09:00",
+  "updatedLabel": "2026-11-30 16:20 기준",
   "owner": "호야2",
   "officeName": "호야2 오피스",
   "tagline": "호야2님의 일을 챙기는 파란 'ㅂ' 비서실",
@@ -38,6 +38,7 @@
         { "value": "PWA", "unit": "", "label": "홈 화면 설치" }
       ],
       "items": [
+        { "title": "🧾 이음오피스 CLI · 엑셀 편집 환경", "sub": "ieumoffice 0.13.4 연결 + openpyxl 3.1.5 설치. .xlsx 시트를 읽고 셀을 고치고 다시 저장하는 편집 경로를 이 작업환경에서 바로 쓸 수 있습니다", "tag": "신규", "tone": "note" },
         { "title": "🟢 NVIDIA NIM 무료 제공사 추가", "sub": "합동 비서실에 NVIDIA (NIM) 제공사를 넣었습니다. nvapi-… 무료 키를 넣으면 nemotron 등으로 답하고, api.nvcf.nvidia.com 직접 호출 → 막히면 /api/nvidia 프록시 순서로 시도합니다", "tag": "신규", "tone": "note" },
         { "title": "🤝 연동 피클 3명 · 실시간 현황", "sub": "호야(지휘실 책상) · 호야1(회의실) · 호야2(자료실) — 각자 오피스 data.json을 60초마다 읽어 지금 하는 일을 보여 줍니다", "tag": "신규", "tone": "note" },
         { "title": "합동 AI 비서실 · 3D 웹 앱", "sub": "구역 핀 5개 · 사람 비서 6명 · 채팅 ON/OFF · 📊 상태창 · 🧰 통합 메뉴까지 한 파일로 동작", "tag": "운영 중", "tone": "live" },
@@ -132,6 +133,13 @@
     }
   ],
   "recent": [
+    {
+      "time": "16:18",
+      "title": "🧾 이음오피스 CLI · 엑셀(.xlsx) 편집 환경 구축",
+      "note": "ieumoffice 0.13.4 연결 · openpyxl 3.1.5 설치 · xlsx 시트 읽기/쓰기 경로 확인",
+      "tag": "완료",
+      "tone": "done"
+    },
     {
       "time": "15:55",
       "title": "🟢 NVIDIA NIM 무료 제공사 추가",
