@@ -1056,6 +1056,64 @@ body.crowded .mini-name{max-width:64px}
 .zp-btn.primary{border-color:#0E9F6E;background:#0E9F6E;color:#fff;box-shadow:0 4px 12px rgba(16,185,129,.22)}
 .zp-btn.primary:hover{background:#0B8A5F;border-color:#0B8A5F}
 
+/* ---------- 🤝 연동 피클 (호야 · 호야1 · 호야2) ---------- */
+.pk-sec{margin-top:9px;padding-top:9px;border-top:1px dashed #E6EAEF}
+.pk-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 7px}
+.pk-sec-head b{font-size:11.5px;font-weight:900;letter-spacing:-.01em;color:#1F2937}
+.pk-sec-head span{font-size:9.5px;font-weight:800;color:#A2ABB8;white-space:nowrap}
+.pk-list{display:flex;flex-direction:column;gap:6px;list-style:none;margin:0;padding:0}
+.pk-card{
+  display:flex;align-items:center;gap:7px;width:100%;
+  border:1px solid #EDF1F6;background:#FCFDFE;border-radius:12px;padding:6px 8px;
+  transition:background .15s,border-color .15s;
+}
+.pk-card:hover{background:#F7FBFE;border-color:#D8E7F5}
+.pk-main{
+  display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:left;cursor:pointer;
+  font-family:inherit;color:inherit;border:0;background:none;padding:0;border-radius:10px;
+}
+.pk-main:active{transform:translateY(1px)}
+.pk-ava{
+  flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:10px;
+  background:linear-gradient(160deg,#fff,#EAF5FB);border:1px solid #E7EFF7;overflow:hidden;
+}
+.pk-ava img{width:26px;height:26px;object-fit:contain;object-position:center bottom;margin-top:3px}
+.pk-who{flex:1;min-width:0;line-height:1.25}
+.pk-who b{display:block;font-size:11.5px;font-weight:900;color:#1F2937;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-who span{display:block;font-size:10px;font-weight:700;color:#7C8695;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-go{
+  flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:8px;
+  background:#F1F6FA;color:#5B7A94;font-size:11px;text-decoration:none;font-weight:900;
+}
+.pk-go:hover{background:#E4EFF8;color:#2F6FA0}
+.pk-tag{flex:none;font-size:9px;font-weight:900;color:#4F7FA3;background:#EEF6FC;border-radius:999px;padding:3px 7px}
+.pk-tag.demo{color:#9A7A2E;background:#FDF6E4}
+/* 상세 보기 */
+.pk-detail{display:flex;flex-direction:column;gap:9px}
+.pk-detail-head{display:flex;align-items:center;gap:10px}
+.pk-detail-head .pk-big{
+  width:46px;height:46px;border-radius:14px;object-fit:contain;object-position:center bottom;
+  background:radial-gradient(circle at 50% 30%,#fff,#EAF5FB 75%);border:1px solid #E7EFF7;padding:2px;
+}
+.pk-detail-head b{display:block;font-size:13px;font-weight:900;color:#111827}
+.pk-detail-head span{display:block;font-size:10.5px;font-weight:800;color:#8A94A3;margin-top:2px}
+.pk-now{border:1px solid #E6EFF7;background:#F7FBFE;border-radius:12px;padding:8px 10px}
+.pk-now i{display:block;font-style:normal;font-size:9.5px;font-weight:900;color:#6C8CA5;letter-spacing:.02em}
+.pk-now b{display:block;margin-top:3px;font-size:12px;font-weight:900;color:#16202C;line-height:1.35}
+.pk-now p{margin:3px 0 0;font-size:10.5px;font-weight:700;color:#6B7787;line-height:1.5}
+.pk-item{display:flex;align-items:flex-start;gap:7px;border:1px solid #F0F3F7;background:#FCFDFE;border-radius:11px;padding:6px 8px}
+.pk-dot{flex:none;width:6px;height:6px;border-radius:50%;margin-top:4px;background:#B9C4CF}
+.pk-dot.done{background:#3B82F6}.pk-dot.live{background:#10B981}.pk-dot.soon{background:#E0A93B}.pk-dot.urgent{background:#EF6B6B}
+.pk-item-t{min-width:0;flex:1}
+.pk-item-t b{display:block;font-size:10.5px;font-weight:900;color:#293341;line-height:1.35}
+.pk-item-t span{display:block;font-size:9.5px;font-weight:700;color:#8A94A3;line-height:1.45;margin-top:2px}
+.pk-foot{margin:0;font-size:9.5px;font-weight:800;color:#A2ABB8;line-height:1.5}
+.pk-foot .stale{color:#B07A1E}
+/* 📊 상태창 안의 연동 피클 섹션 */
+.status-linked{margin-top:12px;border-top:1px dashed #E6EAEF;padding-top:11px}
+.status-linked h3{margin:0 0 8px;font-size:12px;font-weight:900;color:#111827;display:flex;align-items:center;gap:6px}
+.status-linked .pk-card{background:#fff}
+
 /* ---------- 채팅 카드 (기능 그대로 · 톤만 정돈) ---------- */
 .chat-card{display:flex;flex-direction:column;background:#fff}
 .chat-head{
@@ -1650,6 +1708,7 @@ body.chat-closed .chat-card{display:none}
     <div class="sheet-body">
       <div class="status-sum" id="statusSummary"></div>
       <div class="status-list" id="statusList"></div>
+      <div class="status-linked" id="statusLinked"></div>
       <div class="status-note">
         <b>🎬 데모 모드</b>인 비서는 휴게실(셀프 카페)에서 쉬어요. 실제 API 호출이 성공하면 스스로 업무 데스크로 돌아옵니다.
         <br>키가 없거나 호출이 실패(429·401·403·연결 오류)하면 데모로 바뀌고, 그 사유를 위에 그대로 보여줘요.
@@ -3914,6 +3973,7 @@ function renderStatusPanel() {
     : (demo > 0
         ? '데모 모드 ' + demo + '명이 ☕ 휴게실(셀프 카페)에서 쉬고 있어요'
         : '모든 비서가 실제 API로 💻 업무 데스크에서 일하고 있어요');
+  renderStatusLinked();
   if (!total) {
     list.innerHTML = '<div class="status-empty">아직 등록된 비서가 없어요 🌱<br>⚙️ 설정에서 비서를 추가해 주세요.</div>';
     return;
@@ -4749,7 +4809,8 @@ var ZONE_META = {
   desk:    { eyebrow: '구역 요약', title: '💻 업무 데스크' },
   meeting: { eyebrow: '구역 요약', title: '📝 회의실' },
   shelf:   { eyebrow: '구역 요약', title: '📚 자료 책꽂이' },
-  cafe:    { eyebrow: '구역 요약', title: '☕ 라운지 · 휴게실' }
+  cafe:    { eyebrow: '구역 요약', title: '☕ 라운지 · 휴게실' },
+  pickle:  { eyebrow: '연동 피클 · 상세', title: '🤝 연동 피클' }
 };
 var zoneView = 'home';
 var zonePanelTimer = null;
@@ -4808,7 +4869,8 @@ function renderZonePanel() {
       '</div>' +
       (demo > 0
         ? '<p class="zp-empty">🎬 데모 비서는 ☕ 라운지에서 쉬고 있어요. API 키를 넣으면 💻 업무 데스크로 돌아옵니다.</p>'
-        : '<p class="zp-empty">🟢 모든 비서가 실제 API로 💻 업무 데스크에서 일하고 있어요.</p>');
+        : '<p class="zp-empty">🟢 모든 비서가 실제 API로 💻 업무 데스크에서 일하고 있어요.</p>') +
+      pkSectionHTML(true);
     acts = zpActions([
       { act: 'status', label: '📊 상태창', primary: true },
       { act: 'settings', label: '⚙️ 설정' }
@@ -4865,6 +4927,9 @@ function renderZonePanel() {
       }).join('') + '</ul>';
     }
     acts = zpActions([{ act: 'shelf', label: '📚 자료실 열기', primary: true }]);
+  } else if (view === 'pickle') {
+    var pkl = pickleOf(pickleKey);
+    if (pkl) { renderPickleDetail(pkl); return; }
   } else if (view === 'cafe') {
     var resting = cfg.agents.filter(function (c) { return agentMode(c.id) === 'demo'; });
     subText = '휴식 중 ' + resting.length + '명 · ☕ 셀프 카페';
@@ -4925,7 +4990,7 @@ function wireZoneUi() {
       if (t && t.closest && t.closest('.zone-pin')) return;
       if (t && t.id === 'office' && canvas) {
         var p = canvasPoint(e);
-        if (hitAgent(p) || inShelfBox(p)) return;
+        if (hitAgent(p) || hitPickle(p) || inShelfBox(p)) return;
       }
       if (zoneView !== 'home') closeZone();
     });
@@ -4947,8 +5012,296 @@ function wireZoneUi() {
       }
       if (act === 'shelf') { openShelf(); return; }
       if (act === 'close') { closeZone(); return; }
+      if (act === 'pk-office') { openPickleOffice(pickleKey); return; }
+      if (act === 'pk-refresh') { loadPickleData(); toast('연동 피클 상태를 다시 불러오는 중… 🤝'); return; }
     });
   }
+  /* 연동 피클 카드 → 상세 보기 (카드 안의 ↗ 는 오피스로 바로 이동) */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var go = t.closest('[data-pickle-go]');
+    if (go) return;
+    var b = t.closest('[data-pickle]');
+    if (!b) return;
+    if (statusPanelOpen()) closeModal('statusModal');
+    selectPickle(b.dataset.pickle);
+  });
+}
+
+/* ============================================================
+   🤝 연동 피클 — 호야 · 호야1 · 호야2
+   각자 오피스(hoya-office/…)의 data.json 을 그대로 읽어와
+   지금 하는 일을 3D 사무실 안 이름표와 카드에 실시간으로 보여준다.
+   사람 비서(cfg.agents)와는 완전히 분리된 층이라
+   루나·마루의 자리·설정·Firebase 동기화에는 손대지 않는다.
+   ============================================================ */
+var PICKLES = [
+  {
+    key: 'hoya', name: '호야', room: '지휘실', img: 'pickle-hoya.png', artH: 164,
+    office: 'hoya-office/', data: 'hoya-office/data.json',
+    spot: { fx: .600, fy: .258, face: 1, clipY: .253 },
+    fallback: {
+      updated: '2026-11-30 10:40 기준',
+      headline: '11번가 신규 5건 신청 완료 · 발표 대기 19건',
+      brief: '11번가 신규 5건 신청',
+      stats: [{ v: '2', u: '건', l: '11번가 미당첨' }, { v: '11', u: '건', l: '오늘 신규 체험단' }, { v: '19', u: '건', l: '발표 대기 응모' }],
+      items: [
+        { title: '10:35 · 11번가 신규 5건 신청', sub: '간장게장 · 떡볶이떡 · 곡결 오곡 크리스프 · 온수 찜질기 · 리치크림 (12/07 10:00 발표)', tag: '오늘 완료', tone: 'done' },
+        { title: '5분마다 · 텔레그램 호야봇', sub: "새 메시지를 확인하고 '호야' 부르면 답장", tag: '가동 중', tone: 'live' },
+        { title: '12/01 10:05 · 11번가 신규 5건 신청', sub: '12/1에 다시 보고 신청하기로 예약된 일회성 작업', tag: '예약', tone: 'soon' }
+      ]
+    }
+  },
+  {
+    key: 'hoya1', name: '호야1', room: '회의실', img: 'pickle-hoya1.png', artH: 176,
+    office: 'hoya1-office/', data: 'hoya1-office/data.json',
+    spot: { fx: .130, fy: .390, face: 1, clipY: 0 },
+    fallback: {
+      updated: '2026.11.30 10:12',
+      headline: '오늘 3건 완료 · 확인 필요 4건',
+      brief: '아침 메일함 스캔·브리핑',
+      stats: [{ v: '3건', u: '', l: '오늘 완료' }, { v: '4건', u: '', l: '오늘 할 일' }, { v: '5분', u: '', l: '텔레그램 주기' }],
+      items: [
+        { title: '07:52 아침 메일함 스캔 & 브리핑', sub: '밤사이 신규 메일 확인 완료', tag: '완료', tone: 'done' },
+        { title: '5분마다 텔레그램 확인', sub: '호출 감시 스크립트', tag: '가동 중', tone: 'live' },
+        { title: '오늘(11/30) 마감 무료응모 5건', sub: '응모 완료, 발표 대기', tag: '오늘 마감', tone: 'soon' }
+      ]
+    }
+  },
+  {
+    key: 'hoya2', name: '호야2', room: '자료실', img: 'pickle-hoya2.png', artH: 156,
+    office: 'hoya2-office/', data: 'hoya2-office/data.json',
+    spot: { fx: .742, fy: .560, face: -1, clipY: 0 },
+    fallback: {
+      updated: '2026-11-30 15:35 기준',
+      headline: '매일 07:31 아침 브리핑 · 30분마다 주소 감시 가동',
+      brief: '합동 비서실 캐릭터·현황 통합',
+      stats: [{ v: '07:31', u: '', l: '아침 브리핑' }, { v: '30', u: '분', l: '주소 감시 주기' }, { v: '24', u: '시간', l: '하트비트 점검' }],
+      items: [
+        { title: '15:35 · 합동 비서실 연동 피클 통합', sub: '호야 · 호야1 · 호야2 캐릭터와 오피스 현황을 3D 사무실에 연결', tag: '완료', tone: 'done' },
+        { title: '매일 07:31 · 아침 브리핑', sub: '밤사이 들어온 메일·일정과 오늘 날씨를 훑어 정리', tag: '매일', tone: 'live' },
+        { title: '30분마다 · 오피스 주소 변경 감지', sub: '저장소 폴더가 바뀌면 합동 비서실 바로가기 주소를 자동 갱신', tag: '가동 중', tone: 'live' }
+      ]
+    }
+  }
+];
+PICKLES.forEach(function (pk) { pk.st = pk.fallback; pk.liveKind = 'fallback'; pk.phase = Math.random() * Math.PI * 2; });
+var pickleKey = '';
+var pickleRefreshTimer = null;
+
+function pickleOf(key) {
+  for (var i = 0; i < PICKLES.length; i++) if (PICKLES[i].key === key) return PICKLES[i];
+  return null;
+}
+function pkClip(s, n) {
+  s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  return s.length > n ? s.slice(0, n - 1) + '…' : s;
+}
+/* 앞머리의 날짜·시각·이모지를 떼어 '무슨 일'만 남긴다 */
+function pkStrip(t) {
+  return String(t == null ? '' : t)
+    .replace(/^\s*(?:매일|매월|매주|상시|오늘)\s*/, '')
+    .replace(/^\s*\d{1,2}[\/.\-]\d{1,2}(?:\s*\([^)]*\))?\s*·?\s*/, '')
+    .replace(/^\s*\d{1,2}:\d{2}\s*·?\s*/, '')
+    .replace(/^[^0-9A-Za-z가-힣]+/, '')
+    .trim();
+}
+function pkTone(t) {
+  t = String(t || '');
+  if (/완료|done/i.test(t)) return 'done';
+  if (/가동|정상|live|진행|참여/i.test(t)) return 'live';
+  if (/마감|예약|기한|soon/i.test(t)) return 'soon';
+  if (/주의|긴급|urgent|실패/i.test(t)) return 'urgent';
+  return 'note';
+}
+function pkStat(s) {
+  if (!s) return { v: '', u: '', l: '' };
+  return { v: String(s.value == null ? '' : s.value), u: String(s.unit || ''), l: String(s.label || '') };
+}
+
+/* --- 오피스별 data.json → 같은 모양의 상태로 --- */
+function pkAdaptRoomsArray(d) {           /* hoya-office: rooms[] + stats{value,unit,label} */
+  var rooms = Array.isArray(d.rooms) ? d.rooms : [];
+  var room = null;
+  for (var i = 0; i < rooms.length; i++) if (rooms[i] && rooms[i].id === (d.defaultRoom || 'command')) room = rooms[i];
+  if (!room) room = rooms[0] || {};
+  var items = (room.items || []).map(function (it) {
+    return { title: String(it.title || ''), sub: String(it.sub || ''), tag: String(it.tag || ''), tone: it.tone || pkTone(it.tag) };
+  });
+  var done = items.filter(function (it) { return it.tone === 'done'; });
+  var brief = pkStrip((done.length ? done[done.length - 1] : (items[0] || {})).title);
+  return {
+    updated: String(d.updatedLabel || d.updated || ''),
+    headline: String(room.headline || ''), brief: brief || String(room.headline || ''),
+    stats: (room.stats || []).map(pkStat), items: items.slice(0, 5)
+  };
+}
+function pkAdaptRoomsObject(d) {          /* hoya1-office: rooms{key:{stats,items[t,s,tag[]]}} + board */
+  var rooms = d.rooms || {};
+  var room = rooms.command || rooms[Object.keys(rooms)[0]] || {};
+  var items = (room.items || []).map(function (it) {
+    var tg = it.tag || [];
+    return { title: String(it.t || ''), sub: String(it.s || ''), tag: String(tg[1] || ''), tone: pkTone((tg[0] || '') + ' ' + (tg[1] || '')) };
+  });
+  var board = d.board || {};
+  var doneTasks = (board.done && board.done.tasks) || [];
+  var brief = pkStrip((doneTasks[0] || {}).title || (items[0] || {}).title);
+  var headline = (board.doneCount != null || board.todoCount != null)
+    ? '오늘 ' + (board.doneCount || 0) + '건 완료 · 확인 필요 ' + (board.todoCount || 0) + '건'
+    : (room.desc || '');
+  return {
+    updated: String((d.meta || {}).updated || ''),
+    headline: headline, brief: brief || headline,
+    stats: (room.stats || []).map(function (s) { return { v: String(s.v || ''), u: '', l: String(s.l || '') }; }),
+    items: items.slice(0, 5)
+  };
+}
+function pkAdaptStatus(d) {               /* hoya2-office: status{headline,stats} + recent[] */
+  var rooms = Array.isArray(d.rooms) ? d.rooms : [];
+  var room = null;
+  for (var i = 0; i < rooms.length; i++) if (rooms[i] && rooms[i].id === (d.defaultRoom || 'command')) room = rooms[i];
+  if (!room) room = rooms[0] || {};
+  var st = d.status || {};
+  var recent = (d.recent || []).map(function (r) {
+    return { title: (r.time ? r.time + ' · ' : '') + String(r.title || ''), sub: String(r.note || ''), tag: String(r.tag || ''), tone: r.tone || pkTone(r.tag) };
+  });
+  var brief = pkStrip(((d.recent || [])[0] || {}).title);
+  var headline = String(st.headline || room.headline || '');
+  return {
+    updated: String(d.updatedLabel || d.updated || ''),
+    headline: headline, brief: brief || headline,
+    stats: (st.stats || room.stats || []).map(pkStat), items: recent.slice(0, 5)
+  };
+}
+function pkAdapt(key, d) {
+  if (!d || typeof d !== 'object') throw new Error('bad data');
+  if (key === 'hoya') return pkAdaptRoomsArray(d);
+  if (key === 'hoya1') return pkAdaptRoomsObject(d);
+  return pkAdaptStatus(d);
+}
+
+/* --- 실시간 불러오기 (?t= 로 캐시 우회, 60초마다) --- */
+function loadPickleData() {
+  if (!window.fetch) return Promise.resolve();
+  var stamp = Date.now();
+  var jobs = PICKLES.map(function (pk) {
+    return fetch(pk.data + '?t=' + stamp, { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (d) {
+        pk.st = pkAdapt(pk.key, d);
+        pk.liveKind = 'live';
+        pk.fetchedAt = stamp;
+      })
+      .catch(function () {
+        pk.liveKind = (pk.liveKind === 'live') ? 'stale' : 'fallback';
+      });
+  });
+  return Promise.all(jobs).then(function () {
+    try { renderZonePanel(); } catch (e) {}
+    try { renderStatusLinked(); } catch (e) {}
+    if (statusPanelOpen()) { try { renderStatusPanel(); } catch (e) {} }
+  });
+}
+function startPickleRefresh() {
+  if (pickleRefreshTimer) clearInterval(pickleRefreshTimer);
+  pickleRefreshTimer = setInterval(function () {
+    if (!document.hidden) loadPickleData();
+  }, 60000);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) loadPickleData();
+  });
+}
+
+/* --- 카드 · 상세 화면 --- */
+function pkLiveNote(pk) {
+  if (pk.liveKind === 'live') return 'data.json 실시간 연동';
+  if (pk.liveKind === 'stale') return '<span class="stale">연결이 잠깐 끊겨 지난 상태를 보여줘요</span>';
+  return '내장된 상태(오피스 파일을 직접 열면 실시간 연동)';
+}
+function pkCardHTML(pk) {
+  var st = pk.st || pk.fallback;
+  var sub = pkClip(st.brief || st.headline || '상태 확인 중', 24);
+  var badge = (pk.liveKind === 'stale') ? '<span class="pk-tag demo">지난 상태</span>' : '';
+  return '<li class="pk-card">' +
+      '<button type="button" class="pk-main" data-pickle="' + pk.key + '" title="' + esc(pk.name) + ' 지금 하는 일 보기">' +
+        '<span class="pk-ava"><img src="' + pk.img + '" alt="" loading="lazy" decoding="async"></span>' +
+        '<span class="pk-who"><b>' + esc(pk.name) + '</b><span>' + esc(sub) + '</span></span>' +
+      '</button>' + badge +
+      '<a class="pk-go" href="' + pk.office + '" target="_blank" rel="noopener noreferrer" data-pickle-go="' + pk.key + '" title="' + esc(pk.name) + ' 오피스 열기" aria-label="' + esc(pk.name) + ' 오피스 열기">↗</a>' +
+    '</li>';
+}
+function pkSectionHTML(withHead) {
+  var live = PICKLES.filter(function (pk) { return pk.liveKind === 'live'; }).length;
+  var head = '<div class="pk-sec-head"><b>🤝 연동 피클</b><span>' + live + '/' + PICKLES.length + ' 오피스 연결</span></div>';
+  return '<div class="pk-sec">' + (withHead ? head : '') +
+    '<ul class="pk-list">' + PICKLES.map(pkCardHTML).join('') + '</ul></div>';
+}
+function pkDetailHTML(pk) {
+  var st = pk.st || pk.fallback;
+  var stats = (st.stats || []).slice(0, 3).map(function (s) {
+    return '<div class="zp-stat"><b>' + esc(s.v) + '</b><span>' + esc(s.l) + '</span></div>';
+  }).join('');
+  var items = (st.items || []).slice(0, 4).map(function (it) {
+    return '<li class="pk-item"><i class="pk-dot ' + esc(it.tone || 'note') + '"></i>' +
+      '<div class="pk-item-t"><b>' + esc(it.title) + '</b>' +
+      (it.sub ? '<span>' + esc(it.sub) + '</span>' : '') + '</div></li>';
+  }).join('');
+  var head = st.headline && st.headline !== st.brief
+    ? '<p>' + esc(pkClip(st.headline, 90)) + '</p>' : '';
+  return '<div class="pk-detail">' +
+      '<div class="pk-detail-head">' +
+        '<img class="pk-big" src="' + pk.img + '" alt="" decoding="async">' +
+        '<div><b>' + esc(pk.name) + '</b><span>' + esc(pk.room) + ' · ' + esc(pk.office) + '</span></div>' +
+      '</div>' +
+      '<div class="pk-now"><i>지금 하는 일</i><b>' + esc(st.brief || st.headline || '—') + '</b>' + head + '</div>' +
+      (stats ? '<div class="zp-stats">' + stats + '</div>' : '') +
+      (items ? '<ul class="zp-list">' + items + '</ul>' : '') +
+      '<p class="pk-foot">' + (st.updated ? esc(st.updated) + ' · ' : '') + pkLiveNote(pk) + '</p>' +
+    '</div>';
+}
+function renderPickleDetail(pk) {
+  var body = $('#zpBody'), actions = $('#zpActions');
+  var eyebrow = $('#zpEyebrow'), title = $('#zpTitle'), sub = $('#zpSub'), closeBtn = $('#zpClose');
+  if (!body || !actions) return;
+  if (eyebrow) eyebrow.textContent = '연동 피클 · 상세';
+  if (title) title.textContent = '🤝 ' + pk.name;
+  if (sub) sub.textContent = pk.room + ' · ' + pk.office.replace(/\/$/, '') + ' 오피스 현황';
+  if (closeBtn) closeBtn.hidden = false;
+  body.innerHTML = pkDetailHTML(pk);
+  actions.innerHTML = zpActions([
+    { act: 'pk-office', label: '🏢 ' + pk.name + ' 오피스 열기', primary: true },
+    { act: 'pk-refresh', label: '🔄 상태 새로고침' }
+  ]);
+  $$('.zone-pin').forEach(function (b) {
+    b.classList.remove('is-active');
+    b.setAttribute('aria-pressed', 'false');
+  });
+}
+function renderStatusLinked() {
+  var el = $('#statusLinked');
+  if (!el) return;
+  el.innerHTML = '<h3>🤝 연동 피클 · 지금 하는 일</h3>' +
+    '<ul class="pk-list">' + PICKLES.map(pkCardHTML).join('') + '</ul>';
+}
+function selectPickle(key) {
+  var pk = pickleOf(key);
+  if (!pk) return;
+  zoneView = 'pickle';
+  pickleKey = pk.key;
+  renderZonePanel();
+  var panel = $('#zonePanel');
+  if (panel && window.innerWidth <= 900 && panel.scrollIntoView) {
+    try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+  }
+}
+function openPickleOffice(key) {
+  var pk = pickleOf(key);
+  if (!pk) return;
+  window.open(pk.office, '_blank', 'noopener');
 }
 
 /* ============================================================
@@ -5000,7 +5353,13 @@ var STRUCTURE_SUMMARY = [
   '- 🔄 "다음 Gemini 키로 지금 전환" 버튼은 geminiActiveIdx 를 돌려 기본 키 → 예비 #1 → #2 … 순서로 바꿉니다.',
   '- 비서별 개별 키(agentKeys)가 있으면 공통 키보다 먼저 사용합니다.',
   '',
-  '5) 텔레그램 (Vercel 서버리스 · telegram-bridge)',
+  '4-2) 🤝 연동 피클 (호야 · 호야1 · 호야2)',
+  '- hoya-office/ · hoya1-office/ · hoya2-office/ 의 data.json 을 60초마다 ?t= 로 새로 읽어,',
+  '  지금 하는 일을 3D 사무실 이름표·연동 카드·📊 상태창에 보여 줍니다.',
+  '- 사람 비서(cfg.agents)와는 분리된 층입니다 — 자리(지휘실 책상 · 회의실 원탁 · 자료 책상), 캐릭터(pickle-*.png), 현황 fetch 만 따로 관리합니다.',
+  '- 카드/이름표를 누르면 상세(지금 하는 일 · 수치 3개 · 최근 항목), ↗ 는 해당 오피스로 이동. fetch 가 막히면(file://) 내장 상태로 표시합니다.',
+  '',
+  '5) 텔레그램 (Vercel 서버리스 · telegram-bridge)'
   '- POST /api/telegram (텔레그램 → 웹): x-telegram-bot-api-secret-token 검증, 허용 chat_id만 처리.',
   '  settings/main.telegramReceivePaused === true 면 일반 메시지는 조용히 건너뛰고("/id"·"/help" 같은 명령은 동작),',
   '  Firestore의 agents·messages·shelf를 읽어 Gemini로 답하고 messages에 저장 + 텔레그램 회신합니다.',
@@ -5585,6 +5944,10 @@ function boot() {
   bootSync();
 
   preloadCharArt();
+  preloadPickleArt();
+  renderStatusLinked();
+  loadPickleData();
+  startPickleRefresh();
   addMsg('system', '🏢 합동 AI 비서실에 오신 걸 환영해요!');
   cfg.agents.forEach(function (c, i) {
     var prov = PROVIDER_LABEL[c.provider] || 'AI';
@@ -5850,6 +6213,80 @@ function drawAgentWorld(a, t) {
   }
 }
 
+/* ---------------- 🤝 연동 피클 캐릭터 (호야 · 호야1 · 호야2) ---------------- */
+/* 사람 비서와 같은 규칙: 256×256 투명 PNG, 발끝 248/256, CHAR_BOX 로 그리기.
+   자리는 사람 비서의 좌석 목록과 겹치지 않도록 따로 잡았다 —
+   호야는 지휘실 책상 의자, 호야1은 회의실 원탁, 호야2는 자료 책상 앞. */
+var pickleArtCache = {};
+function pickleArt(pk) {
+  var img = pickleArtCache[pk.img];
+  if (!img) {
+    img = new Image();
+    img.decoding = 'async';
+    img.src = pk.img;
+    pickleArtCache[pk.img] = img;
+  }
+  return (img.complete && img.naturalWidth) ? img : null;
+}
+function preloadPickleArt() { PICKLES.forEach(function (pk) { pickleArt(pk); }); }
+
+function pkWorld(pk) {
+  if (!pk.pos) {
+    var s = pk.spot;
+    pk.pos = {
+      x: s.fx * W, y: s.fy * H,
+      face: s.face < 0 ? -1 : 1,
+      clip: (s.clipY || 0) * H
+    };
+  }
+  return pk.pos;
+}
+function pkArtTop(pk) { return CHAR_BOX * (pk.artH / 256); }
+function pkHeadScreenY(pk) { var p = pkWorld(pk); return p.y - pkArtTop(pk); }
+
+function drawPickleWorld(pk, t) {
+  var p = pkWorld(pk);
+  var ph = pk.phase;
+  /* 잔잔한 숨쉬기 — 발끝은 바닥에 붙인 짐스러운 스퀴시 + 살짝 떠오르는 보브 */
+  var breathe = Math.sin(t * 1.75 + ph);
+  var bob = Math.sin(t * 1.2 + ph) * 1.15;
+  var sx = 1 - breathe * 0.016;
+  var sy = 1 + breathe * 0.022;
+
+  /* 발밑 그림자 (지휘실 의자는 책상에 가리므로 먼저 그린다) */
+  shadowEllipse(p.x, p.y + 1, 15.5, 5.2, 0.16);
+
+  var clipY = p.clip;
+  if (clipY) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(p.x - 46, -240, 92, clipY + 240);
+    ctx.clip();
+  }
+  ctx.save();
+  ctx.translate(p.x, p.y - bob);
+  if (p.face < 0) ctx.scale(-1, 1);
+  ctx.scale(sx, sy);
+  var art = pickleArt(pk);
+  if (art) {
+    ctx.drawImage(art, -CHAR_BOX / 2, -CHAR_BOX * CHAR_BOTTOM, CHAR_BOX, CHAR_BOX);
+  } else {
+    /* PNG 오기 전 폴백 — 파란 피클 몸통 */
+    ctx.fillStyle = pk.key === 'hoya1' ? '#2E86D8' : '#BCE4FA';
+    rrPath(-CHAR_BOX * 0.29, -pkArtTop(pk), CHAR_BOX * 0.58, pkArtTop(pk) - 4, CHAR_BOX * 0.26);
+    ctx.fill();
+  }
+  ctx.restore();
+  if (clipY) ctx.restore();
+}
+
+/* 캔버스 위 이름표 — 사람 비서 이름표와 같은 줄에서 겹치지 않게 위로 쌓는다 */
+function pkLabelText(pk, narrow) {
+  var st = pk.st || pk.fallback || {};
+  var brief = pkClip(st.brief || st.headline || '', narrow ? 9 : 15);
+  return brief ? (pk.name + ' · ' + brief) : pk.name;
+}
+
 function drawCharEmoji(ch, x, y, t, a, size) {
   ctx.save();
   ctx.font = (size || 12) + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
@@ -6054,23 +6491,32 @@ function drawNameTags() {
   var narrow = ui.w < 460;
   var items = agentIds().filter(function (id) { return !!agents[id]; }).map(function (id) {
     var demoMark = agentMode(id) === 'demo' && agents[id].zone === 'cafe';
+    var pm = POSE_META[agentPose(agents[id])] || POSE_META.stand;
+    var sp = w2s(agents[id].x, agents[id].y + (pm.lift ? pm.lift + 11 : 6));
     return {
-      a: agents[id],
-      demo: demoMark,
+      x: agents[id].x, px: sp.x, ty: sp.y,
+      demo: demoMark, pk: null,
       txt: agentName(id) + (demoMark ? (narrow ? ' ☕' : ' · ☕ 데모') : '')
     };
   });
+  /* 연동 피클은 머리 위에 이름표 + 지금 하는 일을 짧게 */
+  PICKLES.forEach(function (pk) {
+    var p = pkWorld(pk);
+    var sp = w2s(p.x, pkHeadScreenY(pk));
+    items.push({
+      x: p.x, px: sp.x, ty: sp.y - 16,
+      demo: false, pk: pk, txt: pkLabelText(pk, narrow)
+    });
+  });
   /* 왼쪽부터 놓고, 이름표가 겹치면 위로 한 칸씩 쌓는다 */
-  items.sort(function (p, q) { return p.a.x - q.a.x; });
+  items.sort(function (p, q) { return p.x - q.x; });
   var placed = [];
   items.forEach(function (it) {
-    var pm = POSE_META[agentPose(it.a)] || POSE_META.stand;
-    var p = w2s(it.a.x, it.a.y + (pm.lift ? pm.lift + 11 : 6));
     ctx.save();
     ctx.font = font;
     var w = ctx.measureText(it.txt).width + 16;
-    var x = clamp(p.x - w / 2, 4, ui.w - w - 4);
-    var y = clamp(p.y, 4, ui.h - 16);
+    var x = clamp(it.px - w / 2, 4, ui.w - w - 4);
+    var y = clamp(it.ty, 4, ui.h - 16);
     var box = { x: x, y: y, w: w, h: 14 };
     for (var k = 0; k < 6; k++) {
       var hit = placed.some(function (b) { return rectsOverlap(box, b); });
@@ -6078,9 +6524,15 @@ function drawNameTags() {
       box.y = Math.max(4, box.y - 15);
     }
     placed.push(box);
-    fillRR(box.x, box.y, w, 14, 7, it.demo ? 'rgba(255,246,222,.94)' : 'rgba(255,253,247,.86)');
-    strokeRR(box.x, box.y, w, 14, 7, it.demo ? 'rgba(233,195,120,.75)' : 'rgba(217,185,143,.45)', 1);
-    ctx.fillStyle = it.demo ? '#8A6516' : '#8A6F56';
+    if (it.pk) {
+      fillRR(box.x, box.y, w, 14, 7, 'rgba(240,249,255,.95)');
+      strokeRR(box.x, box.y, w, 14, 7, 'rgba(92,155,205,.6)', 1);
+      ctx.fillStyle = '#2C6A94';
+    } else {
+      fillRR(box.x, box.y, w, 14, 7, it.demo ? 'rgba(255,246,222,.94)' : 'rgba(255,253,247,.86)');
+      strokeRR(box.x, box.y, w, 14, 7, it.demo ? 'rgba(233,195,120,.75)' : 'rgba(217,185,143,.45)', 1);
+      ctx.fillStyle = it.demo ? '#8A6516' : '#8A6F56';
+    }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(it.txt, box.x + w / 2, box.y + 7.5);
@@ -6293,8 +6745,15 @@ function draw(t) {
   ctx.scale(ui.scale, ui.scale);
 
   var ids = agentIds().filter(function (id) { return !!agents[id]; });
-  ids.sort(function (x, y) { return agents[x].y - agents[y].y; });
-  ids.forEach(function (id) { drawAgentWorld(agents[id], t); });
+  /* 사람 비서와 연동 피클을 같은 깊이 순서로 그려 앞뒤가 자연스럽게 겹치게 한다 */
+  var cast = ids.map(function (id) {
+    return { y: agents[id].y, draw: function () { drawAgentWorld(agents[id], t); } };
+  });
+  PICKLES.forEach(function (pk) {
+    cast.push({ y: pkWorld(pk).y, draw: function () { drawPickleWorld(pk, t); } });
+  });
+  cast.sort(function (a, b) { return a.y - b.y; });
+  cast.forEach(function (c) { c.draw(); });
   drawParticles();
 
   ctx.restore();
@@ -6318,6 +6777,18 @@ function hitAgent(p) {
   return bd < 32 ? best : null;
 }
 
+/* 연동 피클 누르기 — 몸통 한가운데를 중심으로 */
+function hitPickle(p) {
+  var best = null, bd = 1e9;
+  PICKLES.forEach(function (pk) {
+    var w = pkWorld(pk);
+    var cy = w.y - pkArtTop(pk) * 0.45;
+    var d = Math.sqrt(Math.pow(p.x - w.x, 2) + Math.pow(p.y - cy, 2));
+    if (d < bd) { bd = d; best = pk.key; }
+  });
+  return bd < 30 ? best : null;
+}
+
 function inShelfBox(p) {
   return p.x >= SHELF_BOX.x && p.x <= SHELF_BOX.x + SHELF_BOX.w &&
          p.y >= SHELF_BOX.y && p.y <= SHELF_BOX.y + SHELF_BOX.h;
@@ -6333,6 +6804,12 @@ function wireCanvas() {
       spawnBurst(agents[id].x, agents[id].y - 52, 'heart', 3);
       return;
     }
+    var pk = hitPickle(p);
+    if (pk) {
+      spawnBurst(pkWorld(pickleOf(pk)).x, pkWorld(pickleOf(pk)).y - 40, 'star', 5);
+      selectPickle(pk);
+      return;
+    }
     if (inShelfBox(p)) {
       openShelf();
       return;
@@ -6340,7 +6817,7 @@ function wireCanvas() {
   });
   canvas.addEventListener('pointermove', function (e) {
     var p = canvasPoint(e);
-    var over = !!hitAgent(p) || inShelfBox(p);
+    var over = !!hitAgent(p) || !!hitPickle(p) || inShelfBox(p);
     canvas.style.cursor = over ? 'pointer' : 'default';
   });
   canvas.addEventListener('pointerleave', function () {
