@@ -4989,6 +4989,8 @@ function wireZoneUi() {
       var t = e.target;
       if (t && t.closest && t.closest('.zone-pin')) return;
       if (t && t.id === 'office' && canvas) {
+        var rect = canvas.getBoundingClientRect();
+        if (hitPickleTag(e.clientX - rect.left, e.clientY - rect.top)) return;
         var p = canvasPoint(e);
         if (hitAgent(p) || hitPickle(p) || inShelfBox(p)) return;
       }
@@ -6486,9 +6488,21 @@ function drawHeart(x, y, s, color) {
 }
 
 /* ---------------- screen overlays ---------------- */
+/* 캔버스에 그려진 연동 피클 이름표의 화면 좌표 — 이름표도 눌러서 상세를 열 수 있게 기억한다 */
+var pickleTagBoxes = {};
+function hitPickleTag(sx, sy) {
+  for (var k in pickleTagBoxes) {
+    if (!pickleTagBoxes.hasOwnProperty(k)) continue;
+    var b = pickleTagBoxes[k];
+    if (sx >= b.x - 2 && sx <= b.x + b.w + 2 && sy >= b.y - 2 && sy <= b.y + b.h + 2) return k;
+  }
+  return null;
+}
+
 function drawNameTags() {
   var font = '800 9.5px "Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif';
   var narrow = ui.w < 460;
+  pickleTagBoxes = {};
   var items = agentIds().filter(function (id) { return !!agents[id]; }).map(function (id) {
     var demoMark = agentMode(id) === 'demo' && agents[id].zone === 'cafe';
     var pm = POSE_META[agentPose(agents[id])] || POSE_META.stand;
@@ -6524,6 +6538,7 @@ function drawNameTags() {
       box.y = Math.max(4, box.y - 15);
     }
     placed.push(box);
+    if (it.pk) pickleTagBoxes[it.pk.key] = box;
     if (it.pk) {
       fillRR(box.x, box.y, w, 14, 7, 'rgba(240,249,255,.95)');
       strokeRR(box.x, box.y, w, 14, 7, 'rgba(92,155,205,.6)', 1);
@@ -6796,6 +6811,9 @@ function inShelfBox(p) {
 
 function wireCanvas() {
   canvas.addEventListener('pointerdown', function (e) {
+    var rect = canvas.getBoundingClientRect();
+    var tagKey = hitPickleTag(e.clientX - rect.left, e.clientY - rect.top);
+    if (tagKey) { selectPickle(tagKey); return; }
     var p = canvasPoint(e);
     var id = hitAgent(p);
     if (id) {
