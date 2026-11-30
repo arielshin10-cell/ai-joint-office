@@ -1,0 +1,5 @@
+# Netlify 배포 설정 — 빌드 과정 없는 정적 사이트라 저장소 루트를 그대로 올립니다.
+# GitHub 저장소를 Netlify에 연결하면 이 파일의 설정으로 바로 배포됩니다.
+[build]
+  publish = "."
+  command = ""

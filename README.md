@@ -1,10 +1,11 @@
 # 🏢 합동 AI 비서실
 
-여러 명의 AI 비서와 함께 일하는 **3D 미니어처 오피스**. 파일 하나짜리 웹 앱(`index.html`)이고, GitHub Pages로 바로 열 수 있어요.
+여러 명의 AI 비서와 함께 일하는 **3D 미니어처 오피스**. 파일 하나짜리 웹 앱(`index.html`)이고, GitHub Pages와 Netlify 어디서든 바로 열 수 있어요.
 
 ## 열기
 
 - 라이브: https://arielshin10-cell.github.io/ai-joint-office/
+- 라이브(Netlify): https://ai-joint-office.netlify.app/
 - 로컬: `index.html`을 브라우저로 열면 됩니다. 빌드 과정이 없어요.
 
 ## 무엇을 하나요
