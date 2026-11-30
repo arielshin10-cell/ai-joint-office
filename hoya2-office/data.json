@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-30T15:35:00+09:00",
-  "updatedLabel": "2026-11-30 15:35 기준",
+  "updated": "2026-11-30T16:00:00+09:00",
+  "updatedLabel": "2026-11-30 16:00 기준",
   "owner": "호야2",
   "officeName": "호야2 오피스",
   "tagline": "호야2님의 일을 챙기는 파란 'ㅂ' 비서실",
@@ -18,6 +18,7 @@
         { "value": "24", "unit": "시간", "label": "하트비트 점검" }
       ],
       "items": [
+        { "title": "오늘 · NVIDIA NIM 무료 API 연결 준비", "sub": "합동 비서실 제공사 추가·검증 완료, 무료 키 발급은 사용자 동의(개발자 프로그램 가입) 대기 중", "tag": "진행 중", "tone": "soon" },
         { "title": "매일 07:31 · 아침 브리핑", "sub": "밤사이 들어온 메일·일정과 오늘 날씨를 훑어, 무엇이 급하고 무엇을 맡겨도 되는지 한 번에 정리합니다", "tag": "매일", "tone": "live" },
         { "title": "30분마다 · 오피스 주소 변경 감지", "sub": "GitHub 저장소의 폴더가 바뀌면 합동 비서실의 🏢 바로가기 주소를 새 주소로 자동으로 맞춥니다", "tag": "가동 중", "tone": "live" },
         { "title": "상시 · 하트비트", "sub": "예약 작업이 제때 도는지 스스로 확인하고, 결과는 앱 알림과 텔레그램으로 보냅니다", "tag": "가동 중", "tone": "live" },
@@ -30,13 +31,14 @@
       "name": "개발실",
       "subtitle": "직접 만든 화면과 연결 통로",
       "pin": { "x": 21, "y": 40 },
-      "headline": "합동 비서실 3D 웹 앱 · 연동 피클 3명 · 텔레그램 브리지 · Firebase 동기화",
+      "headline": "합동 비서실 3D 웹 앱 · NVIDIA NIM 무료 제공사 · 연동 피클 3명 · 텔레그램 브리지 · Firebase 동기화",
       "stats": [
         { "value": "3D", "unit": "", "label": "비서실 화면" },
         { "value": "2", "unit": "개", "label": "텔레그램 API" },
         { "value": "PWA", "unit": "", "label": "홈 화면 설치" }
       ],
       "items": [
+        { "title": "🟢 NVIDIA NIM 무료 제공사 추가", "sub": "합동 비서실에 NVIDIA (NIM) 제공사를 넣었습니다. nvapi-… 무료 키를 넣으면 nemotron 등으로 답하고, api.nvcf.nvidia.com 직접 호출 → 막히면 /api/nvidia 프록시 순서로 시도합니다", "tag": "신규", "tone": "note" },
         { "title": "🤝 연동 피클 3명 · 실시간 현황", "sub": "호야(지휘실 책상) · 호야1(회의실) · 호야2(자료실) — 각자 오피스 data.json을 60초마다 읽어 지금 하는 일을 보여 줍니다", "tag": "신규", "tone": "note" },
         { "title": "합동 AI 비서실 · 3D 웹 앱", "sub": "구역 핀 5개 · 사람 비서 6명 · 채팅 ON/OFF · 📊 상태창 · 🧰 통합 메뉴까지 한 파일로 동작", "tag": "운영 중", "tone": "live" },
         { "title": "텔레그램 브리지 (Vercel)", "sub": "/api/telegram(텔레그램→웹) · /api/notify(웹→텔레그램) 양방향. 봇 토큰은 서버에만 둡니다", "tag": "가동 중", "tone": "live" },
@@ -106,11 +108,11 @@
     }
   ],
   "status": {
-    "headline": "예약 작업 2개가 돌고 있고, 연말 마감·소멸 항목이 2건 있습니다",
+    "headline": "예약 작업 2개가 돌고 있고, NVIDIA NIM 제공사 연결을 준비 중입니다",
     "stats": [
       { "value": "2", "unit": "개", "label": "가동 중인 정기 작업" },
       { "value": "2", "unit": "건", "label": "연말 마감·소멸" },
-      { "value": "7", "unit": "건", "label": "최근 처리 완료" }
+      { "value": "8", "unit": "건", "label": "최근 처리 완료" }
     ]
   },
   "scheduled": [
@@ -130,6 +132,13 @@
     }
   ],
   "recent": [
+    {
+      "time": "15:55",
+      "title": "🟢 NVIDIA NIM 무료 제공사 추가",
+      "note": "합동 비서실에 NVIDIA (NIM) 제공사·키 입력칸 추가. api.nvcf.nvidia.com 직접 호출(키 전달·응답 확인)과 Vercel /api/nvidia 예비 프록시까지 검증",
+      "tag": "완료",
+      "tone": "done"
+    },
     {
       "time": "15:35",
       "title": "🤝 합동 비서실 연동 피클 통합",
