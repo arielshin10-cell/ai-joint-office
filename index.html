@@ -7333,15 +7333,18 @@ function callGemini(key, model, sys, msgs) {
 }
 
 /* NVIDIA NIM — api.nvcf.nvidia.com 직접 호출 → 막히면 프록시 */
-function callNvidiaOnce(url, key, body) {
-  /* 본문을 text/plain 으로 보냅니다 — 프록시가 브라우저 preflight(OPTIONS)를 못 받는 환경(Apps Script 웹앱 등)에서도
-     '단순 요청'이라 그대로 전달됩니다. 키는 헤더와 본문(key 필드)에 함께 실어 보냅니다. */
+function callNvidiaOnce(url, key, body, withAuthHeader) {
+  /* 프록시는 preflight(OPTIONS)를 받지 못하는 경우가 있어(Apps Script 웹앱) **단순 요청**으로 보냅니다:
+     Content-Type: text/plain + Authorization 헤더를 붙이지 않고, 키는 본문 key 필드로만 전달합니다.
+     NVIDIA 직접 호출 때만 Authorization 헤더를 씁니다. */
   var payload = {};
   Object.keys(body || {}).forEach(function (k) { payload[k] = body[k]; });
   payload.key = key;
+  var headers = { 'Content-Type': 'text/plain;charset=UTF-8' };
+  if (withAuthHeader) headers.Authorization = 'Bearer ' + key;
   return fetchJSON(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=UTF-8', 'Authorization': 'Bearer ' + key },
+    headers: headers,
     body: JSON.stringify(payload)
   }).then(function (j) {
     var c = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
@@ -7357,11 +7360,11 @@ function callNvidia(key, model, sys, msgs) {
     max_tokens: 800,
     messages: [{ role: 'system', content: sys }].concat(toProviderMessages(msgs, 'assistant'))
   };
-  /* ① 프록시 → ② 프록시가 없거나 막혔을 때만 NVIDIA 직접(일부 환경에서 CORS 허용) */
-  return callNvidiaOnce(NVIDIA_PROXY_URL, key, body).catch(function (err) {
+  /* ① 프록시(단순 요청) → ② 프록시가 없거나 막혔을 때만 NVIDIA 직접(Authorization 헤더) */
+  return callNvidiaOnce(NVIDIA_PROXY_URL, key, body, false).catch(function (err) {
     var m = String((err && err.message) || err || '');
     if (!/Failed to fetch|NetworkError|Load failed|Network request failed|HTTP 404|HTTP 405|HTTP 500/i.test(m)) throw err;
-    return callNvidiaOnce(NVIDIA_API_URL, key, body).catch(function (err2) {
+    return callNvidiaOnce(NVIDIA_API_URL, key, body, true).catch(function (err2) {
       throw new Error('프록시: ' + m + ' · 직접: ' + String((err2 && err2.message) || err2));
     });
   });
