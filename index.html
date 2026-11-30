@@ -1255,10 +1255,12 @@ body.chat-closed .chat-card{display:none}
   .zp-btn{font-size:11px;padding:6px 11px}
 }
 @media (max-width:480px){
-  /* 💬 채팅 OFF · 🧰 메뉴 · 🏢 호야 · 🏢 호야1 · 📊 상태창 — 5버튼이 390px·360px에서도 한 줄에 잘림 없이 */
-  .office-actions{padding:6px 6px;gap:3px}
-  .action-btn{padding:5px 7px;font-size:10.5px;gap:3px;letter-spacing:-.03em}
-  .action-btn.hoya{gap:3px}
+  /* 💬 채팅 OFF · 🧰 메뉴 · 🏢 호야 · 호야1 · 호야2 · 📊 상태창 — 6버튼이 390px·360px에서도 한 줄에 잘림 없이 */
+  .office-actions{padding:6px 6px;gap:2px}
+  .action-btn{padding:5px 7px;font-size:10.5px;gap:2px;letter-spacing:-.035em}
+  .action-btn.hoya{gap:2px}
+  /* 🏢 아이콘은 '호야' 하나만 두고, 호야1·호야2 는 이름만 (6버튼 한 줄 확보) */
+  #btnHoya1 .ho-ico,#btnHoya2 .ho-ico{display:none}
   .action-btn .ho-ico,.action-btn .st-ico,.action-btn.menu .mn-ico{font-size:11px}
   .action-btn.menu .mn-caret{font-size:8px}
   .action-btn .count-badge{min-width:15px;height:15px;font-size:8.5px;padding:0 3px}
@@ -1354,8 +1356,9 @@ body.chat-closed .chat-card{display:none}
               <button type="button" class="action-menu-item install" id="btnInstall" role="menuitem" data-act="install" title="이 기기의 홈 화면·바탕화면에 추가"><span class="am-ico">📲</span>홈 화면에 추가</button>
             </div>
           </div>
+          <a class="action-btn hoya" id="btnHoya" href="https://arielshin10-cell.github.io/ai-joint-office/hoya-office/" target="_blank" rel="noopener noreferrer" title="호야 오피스 새 창으로 열기"><span class="ho-ico">🏢</span>호야</a>
           <a class="action-btn hoya" id="btnHoya1" href="https://arielshin10-cell.github.io/ai-joint-office/hoya1-office/" target="_blank" rel="noopener noreferrer" title="호야1 오피스 새 창으로 열기"><span class="ho-ico">🏢</span>호야1</a>
-          <a class="action-btn hoya" id="btnHoya" href="https://arielshin10-cell.github.io/ai-joint-office/hoya-office/" target="_blank" rel="noopener noreferrer" title="호야2 오피스 새 창으로 열기"><span class="ho-ico">🏢</span>호야2</a>
+          <a class="action-btn hoya" id="btnHoya2" href="https://arielshin10-cell.github.io/ai-joint-office/hoya2-office/" target="_blank" rel="noopener noreferrer" title="호야2 오피스 새 창으로 열기"><span class="ho-ico">🏢</span>호야2</a>
           <button type="button" class="action-btn status" id="btnStatus" title="비서별 모드·위치·사유 보기"><span class="st-ico">📊</span><span class="st-lbl">상태창</span> <span class="count-badge demo" id="statusBadge">2</span></button>
           <span class="action-spacer"></span>
           <span class="action-note" id="actionNote">비서들이 알아서 움직여요 🐾</span>
@@ -4973,7 +4976,7 @@ var STRUCTURE_SUMMARY = [
   '  · 자료 책꽂이 = 📚 자료실 열기 + 저장된 자료 수·용량',
   '  · 라운지 = 휴식 중(데모 모드) 비서 목록 + ☕ 카페 휴식',
   '- 채팅 카드: 비서 칩, 📥 텔레그램 수신 ON/OFF, 대화록, 대상 칩(전체/비서별), 입력창.',
-  '- 하단 툴바: 💬 채팅 ON/OFF · 🧰 메뉴(📣 회의 소집 · ☕ 카페 휴식 · 📚 자료실 · 📲 홈 화면에 추가) · 🏢 호야(호야 오피스 새 창) · 🏢 호야1(호야1 오피스 새 창) · 📊 상태창.',
+  '- 하단 툴바: 💬 채팅 ON/OFF · 🧰 메뉴(📣 회의 소집 · ☕ 카페 휴식 · 📚 자료실 · 📲 홈 화면에 추가) · 🏢 호야(호야 오피스 새 창) · 호야1(호야1 오피스 새 창) · 호야2(호야2 오피스 새 창) · 📊 상태창.',
   '- 맨 아래: 📦 다른 피클·개발용 코드 공유(HTML 소스 복사·다운로드, 이 구조 요약 복사).',
   '',
   '2) 비서 모델',
@@ -5599,7 +5602,7 @@ function boot() {
   if (shelves.length) {
     addMsg('system', '📚 책꽂이에 자료 ' + shelves.length + '개가 꽂혀 있어요.');
   }
-  addMsg('system', '💡 비서를 콕 누르면 대상 선택 · 🧰 메뉴(📣 회의 소집 · ☕ 카페 휴식 · 📚 자료실 · 📲 홈 화면에 추가) · 🏢 호야 · 🏢 호야1 · 📊 상태창 · 💬 채팅 ON/OFF');
+  addMsg('system', '💡 비서를 콕 누르면 대상 선택 · 🧰 메뉴(📣 회의 소집 · ☕ 카페 휴식 · 📚 자료실 · 📲 홈 화면에 추가) · 🏢 호야 · 호야1 · 호야2 · 📊 상태창 · 💬 채팅 ON/OFF');
   /* 이제부터 들어오는 새 말은 접힌 채팅에서 배지로 알린다 */
   chatBooted = true;
 

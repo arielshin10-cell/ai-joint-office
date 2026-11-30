@@ -41,8 +41,8 @@
   설치 프롬프트를 띄울 수 있는 브라우저(안드로이드 Chrome, PC Chrome·Edge)에서는 누르는 즉시 설치 창이 뜨고, 그 밖의 환경(아이폰 Safari, 삼성 인터넷, 이미 설치됨, 설치 창을 닫은 경우)에서는 **지금 쓰는 기기에 맞춘 안내 모달**이 떠요.
   모달은 기기 탭(`안드로이드 Chrome` · `삼성 인터넷` · `아이폰 Safari` · `PC Chrome·Edge`)을 바꿔 볼 수 있고, `🔗 주소 복사`로 현재 주소를 복사할 수 있어요.
   설치 조건은 `manifest.webmanifest`(이름 `합동 AI 비서실`, `start_url`/`scope` = `/ai-joint-office/`, `display` = `standalone`) · `icon-192.png` · `icon-512.png` · `sw.js`(캐시 없이 네트워크 패스스루)로 충족해요.
-- 🏢 **호야** 는 [호야 오피스](https://arielshin10-cell.github.io/ai-joint-office/hoya-office/)를, 🏢 **호야1** 은 [호야1 오피스](https://arielshin10-cell.github.io/ai-joint-office/hoya1-office/)를 새 창으로 여는 바로가기 버튼이에요.
-- 모바일(390px·360px)에서도 `💬 채팅 OFF` · `🧰 메뉴` · `🏢 호야` · `🏢 호야1` · `📊 상태창` 다섯 버튼이 한 줄에 잘리지 않고 들어가요.
+- 🏢 **호야** 는 [호야 오피스](https://arielshin10-cell.github.io/ai-joint-office/hoya-office/), 🏢 **호야1** 은 [호야1 오피스](https://arielshin10-cell.github.io/ai-joint-office/hoya1-office/), 🏢 **호야2** 는 [호야2 오피스](https://arielshin10-cell.github.io/ai-joint-office/hoya2-office/)를 새 창으로 여는 바로가기 버튼이에요.
+- 모바일(390px·360px)에서도 `💬 채팅 OFF` · `🧰 메뉴` · `🏢 호야` · `호야1` · `호야2` · `📊 상태창` 여섯 버튼이 한 줄에 잘리지 않고 들어가요. (좁은 화면에서는 🏢 아이콘을 '호야' 하나만 남깁니다.)
 
 ## API 키
 
