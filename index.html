@@ -5359,7 +5359,7 @@ var STRUCTURE_SUMMARY = [
   '- 사람 비서(cfg.agents)와는 분리된 층입니다 — 자리(지휘실 책상 · 회의실 원탁 · 자료 책상), 캐릭터(pickle-*.png), 현황 fetch 만 따로 관리합니다.',
   '- 카드/이름표를 누르면 상세(지금 하는 일 · 수치 3개 · 최근 항목), ↗ 는 해당 오피스로 이동. fetch 가 막히면(file://) 내장 상태로 표시합니다.',
   '',
-  '5) 텔레그램 (Vercel 서버리스 · telegram-bridge)'
+  '5) 텔레그램 (Vercel 서버리스 · telegram-bridge)',
   '- POST /api/telegram (텔레그램 → 웹): x-telegram-bot-api-secret-token 검증, 허용 chat_id만 처리.',
   '  settings/main.telegramReceivePaused === true 면 일반 메시지는 조용히 건너뛰고("/id"·"/help" 같은 명령은 동작),',
   '  Firestore의 agents·messages·shelf를 읽어 Gemini로 답하고 messages에 저장 + 텔레그램 회신합니다.',
