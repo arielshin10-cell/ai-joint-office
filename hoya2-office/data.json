@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-30T12:10:00+09:00",
-  "updatedLabel": "2026-11-30 12:10 기준",
+  "updated": "2026-11-30T14:47:00+09:00",
+  "updatedLabel": "2026-11-30 14:47 기준",
   "owner": "호야2",
   "officeName": "호야2 오피스",
   "tagline": "호야2님의 일을 챙기는 파란 'ㅂ' 비서실",
@@ -41,7 +41,8 @@
         { "title": "텔레그램 브리지 (Vercel)", "sub": "/api/telegram(텔레그램→웹) · /api/notify(웹→텔레그램) 양방향. 봇 토큰은 서버에만 둡니다", "tag": "가동 중", "tone": "live" },
         { "title": "Firebase 실시간 동기화", "sub": "같은 구글 계정이면 폰·PC의 대화·자료실·비서 설정이 실시간으로 같아집니다 (ai-joint-office-sync)", "tag": "연결", "tone": "done" },
         { "title": "홈 화면에 추가 (PWA)", "sub": "안드로이드 Chrome·PC Chrome/Edge에서 앱처럼 설치. 그 밖의 기기는 기기별 안내 카드로", "tag": "완료", "tone": "done" },
-        { "title": "🏢 호야2 오피스 · 지금 이 화면", "sub": "3D 오피스 맵 + 구역 5개. data.json만 갱신하면 화면이 바로 바뀝니다", "tag": "신규", "tone": "note" }
+        { "title": "🏢 호야2 오피스 · 지금 이 화면", "sub": "3D 오피스 맵 + 구역 5개. data.json만 갱신하면 화면이 바로 바뀝니다", "tag": "신규", "tone": "note" },
+        { "title": "🔒 채팅 기록 보안 정리 · 비서 정상화", "sub": "동기화된 대화에 남아 있던 봇 토큰 메시지를 지우고, 잘못된 키로 데모(휴게실)에 있던 마루를 Gemini 실제 API로 복귀시켰습니다", "tag": "완료", "tone": "done" }
       ],
       "footnote": "서버 없이 GitHub Pages 정적 파일로 돌아갑니다. 페이지가 바뀌면 이 목록도 같이 갱신됩니다."
     },
@@ -107,7 +108,7 @@
     "stats": [
       { "value": "2", "unit": "개", "label": "가동 중인 정기 작업" },
       { "value": "2", "unit": "건", "label": "연말 마감·소멸" },
-      { "value": "5", "unit": "건", "label": "최근 처리 완료" }
+      { "value": "6", "unit": "건", "label": "최근 처리 완료" }
     ]
   },
   "scheduled": [
@@ -127,6 +128,13 @@
     }
   ],
   "recent": [
+    {
+      "time": "14:44",
+      "title": "🔒 보안 정리 · 마루 실제 API 복귀",
+      "note": "동기화 대화의 봇 토큰 메시지 삭제 · 루나·마루 모두 Gemini 실제 API(책상) 복귀",
+      "tag": "완료",
+      "tone": "done"
+    },
     {
       "time": "12:05",
       "title": "🏢 호야2 오피스 제작",
