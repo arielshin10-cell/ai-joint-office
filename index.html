@@ -1345,9 +1345,61 @@ body.chat-closed .chat-card{display:none}
   .office-scene{aspect-ratio:1402 / 1122;flex:none}
 }
 
+/* ---------- 🔒 화면 진입 전 구글 로그인 잠금 ----------
+   body 에 is-locked 가 붙어 있는 동안에는 비서실 UI(앱·모달·토스트)가
+   한 번도 그려지지 않고 잠금 카드만 보인다. (첫 페인트부터 잠금) */
+body.is-locked{overflow:hidden}
+body.is-locked .app,
+body.is-locked .modal,
+body.is-locked .toast-wrap{
+  visibility:hidden !important;
+  pointer-events:none !important;
+}
+.lockwrap{
+  position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:24px;
+  padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(900px 420px at 8% -10%, #EAF7F1 0%, rgba(234,247,241,0) 60%),
+    radial-gradient(900px 460px at 100% -6%, #EDF3FB 0%, rgba(237,243,251,0) 58%),
+    #F4F6F8;
+}
+body.is-locked .lockwrap{display:flex}
+.lockcard{
+  width:100%;max-width:340px;background:#fff;border-radius:26px;padding:28px 22px 22px;text-align:center;
+  box-shadow:0 18px 44px rgba(31,41,55,.14), 0 2px 6px rgba(31,41,55,.06);
+}
+.lockico{
+  width:56px;height:56px;margin:0 auto 14px;border-radius:18px;display:grid;place-items:center;font-size:26px;
+  background:linear-gradient(160deg,#EAF7F1,#E3EDFF);box-shadow:inset 0 0 0 1px rgba(90,130,190,.16);
+}
+.lockcard h2{margin:0 0 6px;font-size:16px;letter-spacing:-.4px;font-weight:800;color:var(--ink)}
+.lockdesc{margin:0 0 16px;font-size:12.5px;line-height:1.6;color:#5B6472;letter-spacing:-.2px;word-break:keep-all}
+.lockbtn{
+  width:100%;border:0;border-radius:14px;padding:12px;font:inherit;font-weight:800;font-size:13.5px;
+  color:#fff;background:linear-gradient(180deg,#5B9BE8,#3B7FD4);cursor:pointer;
+  box-shadow:0 8px 18px rgba(59,127,212,.26);transition:transform .12s,filter .18s;
+}
+.lockbtn:hover{filter:brightness(1.05)}
+.lockbtn:active{transform:translateY(1px)}
+.lockbtn:disabled{opacity:.6;cursor:default}
+.lockmsg{min-height:16px;margin:10px 0 0;font-size:11.5px;color:#8B95A1;letter-spacing:-.2px;word-break:keep-all}
+.lockmsg.err{color:#C8443C}
+.locknote{margin:14px 0 0;font-size:10.5px;color:#98A1AE;line-height:1.5;letter-spacing:-.1px;word-break:keep-all}
+
 </style>
 </head>
-<body>
+<body class="is-locked">
+<!-- 🔒 화면 진입 전 구글 로그인 잠금 — 본인 계정으로 확인되면 아래 카드가 사라지고 비서실이 열린다 -->
+<div class="lockwrap" id="lockWrap" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="lockcard">
+    <div class="lockico" aria-hidden="true">🔒</div>
+    <h2 id="lockTitle">합동 AI 비서실</h2>
+    <p class="lockdesc">사장님의 비서실이에요.<br>본인 구글 계정으로 로그인하면 열립니다.</p>
+    <button class="lockbtn" id="lockSignIn" type="button" disabled>계정 확인 중…</button>
+    <p class="lockmsg" id="lockMsg" role="status" aria-live="polite"></p>
+    <p class="locknote">비서실 내용은 본인 계정 전용 Firebase에만 저장되고, 공개 페이지에는 남지 않습니다.</p>
+  </div>
+</div>
 <noscript><div style="padding:20px;font-family:sans-serif;text-align:center">이 비서실은 JavaScript가 필요해요. 브라우저에서 JavaScript를 켜 주세요 🐾</div></noscript>
 <div class="app" id="app">
   <header class="topbar">
@@ -7576,6 +7628,30 @@ function publish(payload) {
     const provider = new A.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
 
+    /* ---------- 🔒 화면 진입 전 구글 로그인 잠금 ----------
+       사장님 계정(uid 또는 이메일)으로 확인되기 전에는 비서실 UI를 보여 주지 않는다.
+       다른 계정이면 바로 로그아웃시키고 안내만 남긴다. (이메일 주소는 화면에 쓰지 않는다) */
+    const OWNER_UID = 'EDDzh28FaWMqTqy3rcEQQJt35c43';
+    const OWNER_EMAIL = 'arielshin10@gmail.com';
+    const lockMsgEl = document.getElementById('lockMsg');
+    const lockBtnEl = document.getElementById('lockSignIn');
+    let lockDenied = false;
+    const isOwner = (u) => !!u && (u.uid === OWNER_UID || String(u.email || '').toLowerCase() === OWNER_EMAIL);
+    function setLockMsg(text, kind) {
+      if (!lockMsgEl) return;
+      lockMsgEl.textContent = text || '';
+      lockMsgEl.className = 'lockmsg' + (kind ? ' ' + kind : '');
+    }
+    function setLockBtn(text, disabled) {
+      if (!lockBtnEl) return;
+      lockBtnEl.textContent = text;
+      lockBtnEl.disabled = !!disabled;
+    }
+    function setLocked(on) {
+      if (on) document.body.classList.add('is-locked');
+      else document.body.classList.remove('is-locked');
+    }
+
     const userRef = (uid) => F.doc(db, 'users', uid);
     const settingsRef = (uid) => F.doc(db, 'users', uid, 'settings', 'main');
     const keysRef = (uid) => F.doc(db, 'users', uid, 'settings', 'keys');
@@ -7758,12 +7834,66 @@ function publish(payload) {
     A.getRedirectResult(auth).catch(function (err) {
       const msg = (err && (err.code || err.message)) || String(err);
       reportAuthError(msg);
+      setLockMsg('로그인 결과를 확인하지 못했어요: ' + msg, 'err');
+    });
+
+    /* 🔒 잠금 판정 — 로그인 상태가 바뀔 때마다 화면을 잠그거나 연다. */
+    A.onAuthStateChanged(auth, function (u) {
+      if (!u) {
+        if (!lockDenied) setLockMsg('');
+        setLockBtn('Google로 로그인', false);
+        setLocked(true);
+        return;
+      }
+      if (!isOwner(u)) {
+        lockDenied = true;
+        setLockBtn('Google로 로그인', false);
+        setLockMsg('접근 권한이 없는 계정입니다. 본인 계정으로 다시 로그인해 주세요.', 'err');
+        setLocked(true);
+        try { A.signOut(auth); } catch (e) {}
+        return;
+      }
+      lockDenied = false;
+      setLockMsg('');
+      setLockBtn('Google로 로그인', false);
+      setLocked(false);
     });
 
     publish({ api: api });
+
+    /* 🔒 잠금 카드의 로그인 버튼 — 팝업 우선, 팝업 차단이면 리다이렉트(api.signIn) */
+    if (lockBtnEl) {
+      lockBtnEl.addEventListener('click', function () {
+        setLockMsg('');
+        setLockBtn('로그인 중…', true);
+        Promise.resolve(api.signIn()).catch(function (err) {
+          const c = (err && err.code) || '';
+          setLockBtn('Google로 로그인', false);
+          if (/popup-closed-by-user|cancelled-popup-request/i.test(c)) {
+            setLockMsg('로그인을 취소했어요. 다시 누르면 열립니다.');
+          } else if (/unauthorized-domain/i.test(c)) {
+            setLockMsg('이 사이트 주소가 Firebase 승인 도메인에 없어서 로그인할 수 없어요.', 'err');
+          } else if (/popup-blocked/i.test(c)) {
+            setLockMsg('브라우저가 로그인 창을 막았어요. 팝업을 풀고 다시 눌러 주세요.', 'err');
+          } else {
+            setLockMsg('로그인하지 못했어요: ' + ((err && (err.code || err.message)) || err), 'err');
+          }
+        });
+      });
+    }
   } catch (err) {
     console.warn('[sync] Firebase 초기화 실패', err);
     publish({ error: (err && err.message) || String(err) });
+    /* 잠금은 풀지 않는다 — 모듈을 못 불렀을 때는 새로고침으로만 다시 시도 */
+    if (lockMsgEl) {
+      lockMsgEl.textContent = '로그인 모듈을 불러오지 못했어요. 네트워크를 확인하고 새로고침해 주세요.';
+      lockMsgEl.className = 'lockmsg err';
+    }
+    if (lockBtnEl) {
+      lockBtnEl.disabled = false;
+      lockBtnEl.textContent = '새로고침';
+      lockBtnEl.addEventListener('click', function () { location.reload(); });
+    }
   }
 })();
 </script>
