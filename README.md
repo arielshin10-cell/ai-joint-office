@@ -61,6 +61,8 @@
 - 개인 작업 현황은 공개 저장소 파일이 아니라 Firebase `ai-joint-office-sync` 의 `users/{본인 uid}/offices/{hoya|hoya1|hoya2}` 문서(`json` 필드)에만 있습니다. Firestore 규칙이 본인 uid만 읽고 쓰게 막습니다(비로그인 REST 요청 → 403).
 - `*-office/data.json` 과 `index.html` 안에는 개인 작업 내용을 두지 않습니다. **`data.json` 을 개인 내용으로 다시 푸시하면 그 파일은 공개됩니다** — 갱신은 Firestore 문서의 `json` 필드로 해 주세요.
 - 잠금 모듈은 `office-lock.js` 한 파일을 세 오피스가 함께 씁니다(허용 uid·이메일, 팝업/리다이렉트 로그인 폴백, Firestore 읽기).
+- 🔁 **이전 도구**: `migrate.html` (사장님 계정 로그인 필요, `noindex`) — 공개 저장소의 `data.json` 내용을 Firestore 문서로 복사하고 다시 읽어 대조합니다. 잠금 안내만 있는 빈 파일은 건너뜁니다.
+- ⚠️ **정기 갱신 주의**: 바깥의 갱신 작업이 `hoya-office/data.json` 을 다시 푸시하면 그 파일 내용은 공개됩니다. 그때는 ① `migrate.html` 로 Firestore에 옮기고 ② `data.json` 을 다시 빈 잠금 안내로 되돌려 주세요. 근본적으로는 갱신 작업이 Firestore 문서를 직접 쓰도록 바꾸는 것이 안전합니다(쓰기에는 로그인 자격이 필요).
 
 ## API 키
 
