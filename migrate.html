@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0e1520">
+<title>오피스 데이터 이전 · 관리자</title>
+<style>
+  body{margin:0;padding:20px;background:#0e1520;color:#e8eef7;font:14px/1.5 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;}
+  h1{font-size:17px;margin:0 0 6px;}
+  p.sub{margin:0 0 16px;color:#93a1b3;font-size:12.5px;}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  button{font:inherit;font-weight:800;border:1px solid #4f8ef7;background:rgba(79,142,247,.16);color:#dbe7fb;border-radius:12px;padding:10px 14px;cursor:pointer;}
+  button:disabled{opacity:.45;cursor:default;}
+  pre{background:#161f2c;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px;font-size:12px;white-space:pre-wrap;word-break:break-all;min-height:120px;}
+  #who{font-size:12.5px;color:#7fb0ff;margin:0 0 12px;}
+</style>
+</head>
+<body>
+<h1>🏢 오피스 데이터 → Firestore 이전 (관리자용)</h1>
+<p class="sub">공개 저장소의 data.json을 본인 계정 전용 Firestore 문서 <code>users/{uid}/offices/{hoya|hoya1|hoya2}</code> 로 옮기고, 다시 읽어 대조합니다. 본인 구글 계정으로만 실행됩니다.</p>
+<p id="who">로그인: (안 됨)</p>
+<div class="row">
+  <button id="btnSignIn" type="button">1) 구글 로그인</button>
+  <button id="btnRun" type="button" disabled>2) 이전 실행</button>
+</div>
+<pre id="log"></pre>
+
+<script type="module">
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyD0eri3D8SGTnqXkF_Clz9iyIBUdtf-jpo",
+  authDomain: "ai-joint-office-sync.firebaseapp.com",
+  projectId: "ai-joint-office-sync",
+  storageBucket: "ai-joint-office-sync.firebasestorage.app",
+  messagingSenderId: "724166527282",
+  appId: "1:724166527282:web:4f24141a035c41f872af2b"
+};
+const OWNER_UID = 'EDDzh28FaWMqTqy3rcEQQJt35c43';
+const OFFICES = [
+  { key: 'hoya',  label: '호야 오피스',  path: 'hoya-office/data.json' },
+  { key: 'hoya1', label: '호야1 오피스', path: 'hoya1-office/data.json' },
+  { key: 'hoya2', label: '호야2 오피스', path: 'hoya2-office/data.json' }
+];
+const SDK = 'https://www.gstatic.com/firebasejs/13.4.0';
+
+const logEl = document.getElementById('log');
+const whoEl = document.getElementById('who');
+const btnIn = document.getElementById('btnSignIn');
+const btnRun = document.getElementById('btnRun');
+function log(s) { logEl.textContent += s + '\n'; }
+
+let cur = null;
+try {
+  const [{ initializeApp }, A, F] = await Promise.all([
+    import(SDK + '/firebase-app.js'),
+    import(SDK + '/firebase-auth.js'),
+    import(SDK + '/firebase-firestore.js')
+  ]);
+  const app = initializeApp(FIREBASE_CONFIG);
+  const auth = A.getAuth(app);
+  const db = F.getFirestore(app);
+  const provider = new A.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+
+  function errText(e) { return (e && (e.code || e.message)) || String(e); }
+
+  A.onAuthStateChanged(auth, function (u) {
+    cur = u;
+    if (!u) {
+      whoEl.textContent = '로그인: (안 됨)';
+      btnRun.disabled = true;
+      btnIn.disabled = false;
+      return;
+    }
+    whoEl.textContent = '로그인: ' + (u.email || '') + ' · uid ' + u.uid;
+    if (u.uid !== OWNER_UID) {
+      log('⛔ 이 계정은 소유자가 아닙니다: ' + u.email + ' → 로그아웃합니다.');
+      btnRun.disabled = true;
+      A.signOut(auth);
+      return;
+    }
+    btnRun.disabled = false;
+    btnIn.disabled = true;
+    log('✅ 소유자 계정 확인: ' + u.email);
+  });
+
+  btnIn.addEventListener('click', async function () {
+    btnIn.disabled = true;
+    try { await A.signInWithPopup(auth, provider); }
+    catch (e) { log('로그인 실패: ' + errText(e)); btnIn.disabled = false; }
+  });
+
+  btnRun.addEventListener('click', async function () {
+    if (!cur || cur.uid !== OWNER_UID) { log('먼저 로그인해 주세요.'); return; }
+    btnRun.disabled = true;
+    const uid = cur.uid;
+    log('--- ' + new Date().toISOString() + ' 이전 시작 ---');
+    try {
+      for (const office of OFFICES) {
+        log('· ' + office.label + ' → ' + office.path);
+        const res = await fetch(office.path, { cache: 'no-store' });
+        if (!res.ok) throw new Error(office.path + ' HTTP ' + res.status);
+        const text = await res.text();
+        const data = JSON.parse(text);
+        const label = String(data.updatedLabel || (data.meta && data.meta.updated) || '');
+        await F.setDoc(F.doc(db, 'users', uid, 'offices', office.key), {
+          json: text,
+          officeLabel: office.label,
+          updatedLabel: label,
+          source: 'data.json',
+          updatedAt: F.serverTimestamp()
+        });
+        log('  저장 완료 · ' + text.length + ' bytes · 기준 ' + label);
+      }
+
+      log('--- 다시 읽어 대조 ---');
+      for (const office of OFFICES) {
+        const snap = await F.getDoc(F.doc(db, 'users', uid, 'offices', office.key));
+        if (!snap.exists()) { log('  ✗ ' + office.key + ' 문서 없음'); continue; }
+        const d = snap.data() || {};
+        const src = await (await fetch(office.path, { cache: 'no-store' })).text();
+        let same = false;
+        try { same = JSON.stringify(JSON.parse(d.json)) === JSON.stringify(JSON.parse(src)); } catch (e) {}
+        log('  ' + (same ? '✓' : '✗') + ' ' + office.key + ' · ' + String(d.json || '').length + ' bytes · 동일=' + same + ' · updatedLabel=' + (d.updatedLabel || ''));
+      }
+
+      log('--- 보안 규칙 자체 점검 (다른 uid 접근은 막혀야 정상) ---');
+      const other = 'ZZZZZZZZZZZZZZZZZZZZZZZZZZZZ';
+      try {
+        await F.getDoc(F.doc(db, 'users', other, 'settings', 'main'));
+        log('  ⚠️ 다른 uid 문서 읽기가 허용됨 (규칙 확인 필요)');
+      } catch (e) {
+        log('  ✓ 다른 uid 읽기 차단: ' + errText(e));
+      }
+      try {
+        await F.setDoc(F.doc(db, 'users', other, 'settings', 'probe'), { probe: true });
+        log('  ⚠️ 다른 uid 쓰기가 허용됨 (규칙 확인 필요)');
+      } catch (e) {
+        log('  ✓ 다른 uid 쓰기 차단: ' + errText(e));
+      }
+      try {
+        await F.getDoc(F.doc(db, 'users', uid, 'offices', 'hoya'));
+        log('  ✓ 본인 uid offices 읽기 허용');
+      } catch (e) {
+        log('  ✗ 본인 uid offices 읽기 실패: ' + errText(e));
+      }
+      log('=== 완료 ===');
+    } catch (e) {
+      log('✗ 실패: ' + errText(e));
+    } finally {
+      btnRun.disabled = false;
+    }
+  });
+} catch (e) {
+  log('Firebase를 불러오지 못했습니다: ' + ((e && e.message) || e));
+}
+</script>
+</body>
+</html>
