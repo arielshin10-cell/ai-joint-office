@@ -7881,6 +7881,14 @@ function publish(payload) {
         });
       });
     }
+
+    /* 연결이 오래 걸릴 때 버튼이 '계정 확인 중…' 에 갇히지 않도록 */
+    setTimeout(function () {
+      if (!lockBtnEl || !lockBtnEl.disabled) return;
+      if (!document.body.classList.contains('is-locked')) return;
+      setLockBtn('Google로 로그인', false);
+      if (lockMsgEl && !lockMsgEl.textContent) setLockMsg('연결이 조금 느려요. 버튼을 눌러 다시 시도해 주세요.');
+    }, 12000);
   } catch (err) {
     console.warn('[sync] Firebase 초기화 실패', err);
     publish({ error: (err && err.message) || String(err) });
