@@ -93,6 +93,7 @@ try {
 
   btnRun.addEventListener('click', async function () {
     if (!cur || cur.uid !== OWNER_UID) { log('먼저 로그인해 주세요.'); return; }
+    if (!window.confirm('공개 저장소의 data.json 내용을 Firestore 문서로 복사합니다. 계속할까요?')) return;
     btnRun.disabled = true;
     const uid = cur.uid;
     log('--- ' + new Date().toISOString() + ' 이전 시작 ---');
@@ -103,6 +104,11 @@ try {
         if (!res.ok) throw new Error(office.path + ' HTTP ' + res.status);
         const text = await res.text();
         const data = JSON.parse(text);
+        const roomList = Array.isArray(data.rooms) ? data.rooms : (data.rooms ? Object.keys(data.rooms) : []);
+        if (data.locked === true || !roomList.length) {
+          log('  건너뜀 — 잠금 안내만 있는 빈 파일입니다(기존 Firestore 문서를 덮어쓰지 않음)');
+          continue;
+        }
         const label = String(data.updatedLabel || (data.meta && data.meta.updated) || '');
         await F.setDoc(F.doc(db, 'users', uid, 'offices', office.key), {
           json: text,

@@ -433,15 +433,59 @@
     .hotspot{font-size:10.5px;padding:5px 9px;gap:5px;}
     .hotspot .hdot{width:5px;height:5px;}
   }
+
+  /* ---------- 🔒 구글 로그인 잠금 ---------- */
+  body.is-locked{overflow:hidden;}
+  body.is-locked .wrap{display:none;}
+  .lockwrap{
+    position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;padding:24px;
+    background:
+      radial-gradient(900px 420px at 50% -140px, rgba(34,197,94,0.10), transparent 70%),
+      var(--bg);
+  }
+  body.is-locked .lockwrap{display:flex;}
+  .lockcard{
+    width:100%;max-width:340px;background:#1d1f1a;border:1px solid rgba(255,255,255,.1);
+    border-radius:22px;padding:28px 22px 22px;text-align:center;
+    box-shadow:0 20px 44px -20px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .lockico{
+    width:56px;height:56px;margin:0 auto 14px;border-radius:18px;display:grid;place-items:center;font-size:26px;
+    background:linear-gradient(160deg,rgba(34,197,94,.22),rgba(34,197,94,.08));
+    box-shadow:inset 0 0 0 1px rgba(34,197,94,.32);
+  }
+  .lockcard h2{margin:0 0 6px;font-size:16px;letter-spacing:-.02em;font-weight:800;color:#e9ece5;}
+  .lockdesc{margin:0 0 16px;font-size:12.5px;line-height:1.6;color:#9aa093;letter-spacing:-.01em;word-break:keep-all;}
+  .lockbtn{
+    width:100%;border:1px solid rgba(34,197,94,.45);border-radius:14px;padding:12px;font:inherit;font-weight:800;font-size:13.5px;
+    color:#eafff2;background:linear-gradient(180deg,rgba(34,197,94,.3),rgba(34,197,94,.16));cursor:pointer;
+    box-shadow:0 10px 22px -12px rgba(34,197,94,.8);transition:transform .12s,filter .18s;
+  }
+  .lockbtn:hover{filter:brightness(1.08);}
+  .lockbtn:active{transform:translateY(1px);}
+  .lockbtn:disabled{opacity:.6;cursor:default;}
+  .lockmsg{min-height:16px;margin:10px 0 0;font-size:11.5px;color:#9aa093;letter-spacing:-.01em;word-break:keep-all;}
+  .lockmsg.err{color:#f2685c;}
+  .locknote{margin:14px 0 0;font-size:10.5px;color:#6f756a;line-height:1.5;letter-spacing:-.01em;word-break:keep-all;}
 </style>
 </head>
-<body>
+<body class="is-locked" data-office="hoya1">
+<div class="lockwrap" id="lockWrap" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="lockcard">
+    <div class="lockico" aria-hidden="true">🔒</div>
+    <h2 id="lockTitle">호야1 오피스</h2>
+    <p class="lockdesc">사장님의 일 현황이 담긴 화면이에요.<br>본인 구글 계정으로 로그인하면 열립니다.</p>
+    <button class="lockbtn" id="lockSignIn" type="button">Google로 로그인</button>
+    <p class="lockmsg" id="lockMsg" role="status" aria-live="polite"></p>
+    <p class="locknote">내용은 본인 계정 전용 Firebase에만 저장되고, 공개 페이지에는 남지 않습니다.</p>
+  </div>
+</div>
 <div class="wrap">
 
   <header class="top">
     <div class="brand">
       <h1><span class="bldg">🏢</span> 호야1 오피스</h1>
-      <p class="sub">호야1님의 일을 대신 굴러가는 작은 사무실<span class="date" id="date-label">2026.11.30 (월)</span></p>
+      <p class="sub">호야1님의 일을 대신 굴러가는 작은 사무실<span class="date" id="date-label"></span></p>
     </div>
     <div class="live"><span class="dot"></span>LIVE</div>
   </header>
@@ -505,7 +549,7 @@
 
   <footer class="foot">
     <span><span class="fdot"></span>호야1 오피스 · 자동 보고</span>
-    <span id="updated-label">업데이트 2026.11.30 10:12</span>
+    <span id="updated-label">업데이트 확인 중</span>
   </footer>
 
 </div>
@@ -637,26 +681,20 @@
     if (u && meta.updated) u.textContent = "업데이트 " + meta.updated;
   }
 
-  fetch("./data.json?t=" + Date.now(), { cache: "no-store" })
-    .then(function(res){
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return res.json();
-    })
-    .then(function(d){
-      d = d || {};
-      rooms = d.rooms || {};
-      renderMeta(d.meta);
-      renderBoard(d.board);
-      var on = document.querySelector('.hotspot[aria-pressed="true"]');
-      var key = on ? on.getAttribute("data-room") : "";
-      select(rooms[key] ? key : (Object.keys(rooms)[0] || ""));
-    })
-    .catch(function(err){
-      panel.innerHTML = "";
-      panel.appendChild(el("p","panel-desc","데이터를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요."));
-      if (window.console && console.warn) console.warn("office data load failed:", err);
-    });
+  /* 로그인 잠금이 풀리면 office-lock.js 가 이 함수를 부릅니다.
+     내용은 본인 구글 계정 전용 Firebase 문서(users/{uid}/offices/hoya1)에서만 옵니다. */
+  window.renderOfficeData = function(d){
+    if (!d || typeof d !== "object") return false;
+    rooms = d.rooms || {};
+    renderMeta(d.meta);
+    renderBoard(d.board);
+    var on = document.querySelector('.hotspot[aria-pressed="true"]');
+    var key = on ? on.getAttribute("data-room") : "";
+    select(rooms[key] ? key : (Object.keys(rooms)[0] || ""));
+    return true;
+  };
 })();
 </script>
+<script type="module" src="../office-lock.js"></script>
 </body>
 </html>

@@ -3241,6 +3241,7 @@ function startSession(user) {
       addMsg('system', '☁️ 구글 계정(' + (user.email || '') + ')으로 연결됐어요. 채팅·책꽂이·비서 설정이 폰과 PC에 실시간으로 맞춰져요.');
     }
     scrollChatToBottom();
+    loadPickleData();
   }).catch(function (err) {
     SYNC.applying = false;
     console.warn('[sync] 초기 동기화 실패', err);
@@ -3254,6 +3255,7 @@ function endSession() {
   SYNC.on = false;
   SYNC.user = null;
   setSyncStatus('off');
+  loadPickleData();          /* 로그아웃하면 연동 피클 현황은 다시 잠금 안내로 */
 }
 
 function detachSyncListeners() {
@@ -5046,7 +5048,7 @@ function wireZoneUi() {
 
 /* ============================================================
    🤝 연동 피클 — 호야 · 호야1 · 호야2
-   각자 오피스(hoya-office/…)의 data.json 을 그대로 읽어와
+   각자 오피스(hoya-office/…)의 현황을 본인 계정 전용 Firestore 문서에서 읽어와
    지금 하는 일을 3D 사무실 안 이름표와 카드에 실시간으로 보여준다.
    사람 비서(cfg.agents)와는 완전히 분리된 층이라
    루나·마루의 자리·설정·Firebase 동기화에는 손대지 않는다.
@@ -5054,54 +5056,27 @@ function wireZoneUi() {
 var PICKLES = [
   {
     key: 'hoya', name: '호야', room: '지휘실', img: 'pickle-hoya.png', artH: 164,
-    office: 'hoya-office/', data: 'hoya-office/data.json',
-    spot: { fx: .600, fy: .258, face: 1, clipY: .253 },
-    fallback: {
-      updated: '2026-11-30 10:40 기준',
-      headline: '11번가 신규 5건 신청 완료 · 발표 대기 19건',
-      brief: '11번가 신규 5건 신청',
-      stats: [{ v: '2', u: '건', l: '11번가 미당첨' }, { v: '11', u: '건', l: '오늘 신규 체험단' }, { v: '19', u: '건', l: '발표 대기 응모' }],
-      items: [
-        { title: '10:35 · 11번가 신규 5건 신청', sub: '간장게장 · 떡볶이떡 · 곡결 오곡 크리스프 · 온수 찜질기 · 리치크림 (12/07 10:00 발표)', tag: '오늘 완료', tone: 'done' },
-        { title: '5분마다 · 텔레그램 호야봇', sub: "새 메시지를 확인하고 '호야' 부르면 답장", tag: '가동 중', tone: 'live' },
-        { title: '12/01 10:05 · 11번가 신규 5건 신청', sub: '12/1에 다시 보고 신청하기로 예약된 일회성 작업', tag: '예약', tone: 'soon' }
-      ]
-    }
+    office: 'hoya-office/',
+    spot: { fx: .600, fy: .258, face: 1, clipY: .253 }
   },
   {
     key: 'hoya1', name: '호야1', room: '회의실', img: 'pickle-hoya1.png', artH: 176,
-    office: 'hoya1-office/', data: 'hoya1-office/data.json',
-    spot: { fx: .130, fy: .390, face: 1, clipY: 0 },
-    fallback: {
-      updated: '2026.11.30 10:12',
-      headline: '오늘 3건 완료 · 확인 필요 4건',
-      brief: '아침 메일함 스캔·브리핑',
-      stats: [{ v: '3건', u: '', l: '오늘 완료' }, { v: '4건', u: '', l: '오늘 할 일' }, { v: '5분', u: '', l: '텔레그램 주기' }],
-      items: [
-        { title: '07:52 아침 메일함 스캔 & 브리핑', sub: '밤사이 신규 메일 확인 완료', tag: '완료', tone: 'done' },
-        { title: '5분마다 텔레그램 확인', sub: '호출 감시 스크립트', tag: '가동 중', tone: 'live' },
-        { title: '오늘(11/30) 마감 무료응모 5건', sub: '응모 완료, 발표 대기', tag: '오늘 마감', tone: 'soon' }
-      ]
-    }
+    office: 'hoya1-office/',
+    spot: { fx: .130, fy: .390, face: 1, clipY: 0 }
   },
   {
     key: 'hoya2', name: '호야2', room: '자료실', img: 'pickle-hoya2.png', artH: 156,
-    office: 'hoya2-office/', data: 'hoya2-office/data.json',
-    spot: { fx: .742, fy: .560, face: -1, clipY: 0 },
-    fallback: {
-      updated: '2026-11-30 15:35 기준',
-      headline: '매일 07:31 아침 브리핑 · 30분마다 주소 감시 가동',
-      brief: '합동 비서실 캐릭터·현황 통합',
-      stats: [{ v: '07:31', u: '', l: '아침 브리핑' }, { v: '30', u: '분', l: '주소 감시 주기' }, { v: '24', u: '시간', l: '하트비트 점검' }],
-      items: [
-        { title: '15:35 · 합동 비서실 연동 피클 통합', sub: '호야 · 호야1 · 호야2 캐릭터와 오피스 현황을 3D 사무실에 연결', tag: '완료', tone: 'done' },
-        { title: '매일 07:31 · 아침 브리핑', sub: '밤사이 들어온 메일·일정과 오늘 날씨를 훑어 정리', tag: '매일', tone: 'live' },
-        { title: '30분마다 · 오피스 주소 변경 감지', sub: '저장소 폴더가 바뀌면 합동 비서실 바로가기 주소를 자동 갱신', tag: '가동 중', tone: 'live' }
-      ]
-    }
+    office: 'hoya2-office/',
+    spot: { fx: .742, fy: .560, face: -1, clipY: 0 }
   }
 ];
-PICKLES.forEach(function (pk) { pk.st = pk.fallback; pk.liveKind = 'fallback'; pk.phase = Math.random() * Math.PI * 2; });
+/* 🔒 로그인 전에는 비공개 현황 대신 이 안내만 보여 줍니다.
+   실제 현황은 본인 계정 전용 Firestore users/{uid}/offices/{hoya|hoya1|hoya2} 에만 있습니다. */
+var PICKLE_LOCKED_LABEL = '🔒 구글 로그인 후 현황 확인';
+function pkLockedState() {
+  return { updated: '', headline: PICKLE_LOCKED_LABEL, brief: PICKLE_LOCKED_LABEL, stats: [], items: [] };
+}
+PICKLES.forEach(function (pk) { pk.st = pkLockedState(); pk.liveKind = 'locked'; pk.phase = Math.random() * Math.PI * 2; });
 var pickleKey = '';
 var pickleRefreshTimer = null;
 
@@ -5135,7 +5110,7 @@ function pkStat(s) {
   return { v: String(s.value == null ? '' : s.value), u: String(s.unit || ''), l: String(s.label || '') };
 }
 
-/* --- 오피스별 data.json → 같은 모양의 상태로 --- */
+/* --- 오피스별 원본 데이터 → 같은 모양의 상태로 --- */
 function pkAdaptRoomsArray(d) {           /* hoya-office: rooms[] + stats{value,unit,label} */
   var rooms = Array.isArray(d.rooms) ? d.rooms : [];
   var room = null;
@@ -5196,30 +5171,38 @@ function pkAdapt(key, d) {
   return pkAdaptStatus(d);
 }
 
-/* --- 실시간 불러오기 (?t= 로 캐시 우회, 60초마다) --- */
+/* --- 현황 불러오기: 본인 구글 로그인(Firestore)일 때만, 60초마다 --- */
+function pickleSignedIn() {
+  return !!(SYNC && SYNC.on && SYNC.user && SYNC.api && typeof SYNC.api.getOffice === 'function');
+}
+function refreshPickleViews() {
+  try { renderZonePanel(); } catch (e) {}
+  try { renderStatusLinked(); } catch (e) {}
+  if (statusPanelOpen()) { try { renderStatusPanel(); } catch (e) {} }
+}
 function loadPickleData() {
-  if (!window.fetch) return Promise.resolve();
+  if (!pickleSignedIn()) {
+    PICKLES.forEach(function (pk) { pk.st = pkLockedState(); pk.liveKind = 'locked'; });
+    refreshPickleViews();
+    return Promise.resolve();
+  }
   var stamp = Date.now();
   var jobs = PICKLES.map(function (pk) {
-    return fetch(pk.data + '?t=' + stamp, { cache: 'no-store' })
-      .then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.json();
-      })
-      .then(function (d) {
+    return SYNC.api.getOffice(pk.key)
+      .then(function (docData) {
+        if (!docData) throw new Error('no-data');
+        var d = docData.json ? JSON.parse(docData.json) : docData;
         pk.st = pkAdapt(pk.key, d);
         pk.liveKind = 'live';
         pk.fetchedAt = stamp;
       })
-      .catch(function () {
-        pk.liveKind = (pk.liveKind === 'live') ? 'stale' : 'fallback';
+      .catch(function (err) {
+        if (pk.liveKind === 'live') { pk.liveKind = 'stale'; return; }   /* 잠깐 끊기면 지난 상태 유지 */
+        pk.st = pkLockedState();
+        pk.liveKind = 'locked';
       });
   });
-  return Promise.all(jobs).then(function () {
-    try { renderZonePanel(); } catch (e) {}
-    try { renderStatusLinked(); } catch (e) {}
-    if (statusPanelOpen()) { try { renderStatusPanel(); } catch (e) {} }
-  });
+  return Promise.all(jobs).then(refreshPickleViews);
 }
 function startPickleRefresh() {
   if (pickleRefreshTimer) clearInterval(pickleRefreshTimer);
@@ -5233,14 +5216,16 @@ function startPickleRefresh() {
 
 /* --- 카드 · 상세 화면 --- */
 function pkLiveNote(pk) {
-  if (pk.liveKind === 'live') return 'data.json 실시간 연동';
+  if (pk.liveKind === 'live') return 'Firestore 연동 · 본인 계정 로그인';
   if (pk.liveKind === 'stale') return '<span class="stale">연결이 잠깐 끊겨 지난 상태를 보여줘요</span>';
-  return '내장된 상태(오피스 파일을 직접 열면 실시간 연동)';
+  return '🔒 본인 구글 계정으로 로그인하면 현황이 보여요';
 }
 function pkCardHTML(pk) {
-  var st = pk.st || pk.fallback;
-  var sub = pkClip(st.brief || st.headline || '상태 확인 중', 24);
-  var badge = (pk.liveKind === 'stale') ? '<span class="pk-tag demo">지난 상태</span>' : '';
+  var st = pk.st || pkLockedState();
+  var locked = pk.liveKind !== 'live' && pk.liveKind !== 'stale';
+  var sub = locked ? PICKLE_LOCKED_LABEL : pkClip(st.brief || st.headline || '상태 확인 중', 24);
+  var badge = locked ? '<span class="pk-tag demo">🔒</span>'
+    : (pk.liveKind === 'stale') ? '<span class="pk-tag demo">지난 상태</span>' : '';
   return '<li class="pk-card">' +
       '<button type="button" class="pk-main" data-pickle="' + pk.key + '" title="' + esc(pk.name) + ' 지금 하는 일 보기">' +
         '<span class="pk-ava"><img src="' + pk.img + '" alt="" loading="lazy" decoding="async"></span>' +
@@ -5251,12 +5236,24 @@ function pkCardHTML(pk) {
 }
 function pkSectionHTML(withHead) {
   var live = PICKLES.filter(function (pk) { return pk.liveKind === 'live'; }).length;
-  var head = '<div class="pk-sec-head"><b>🤝 연동 피클</b><span>' + live + '/' + PICKLES.length + ' 오피스 연결</span></div>';
+  var note = pickleSignedIn() ? (live + '/' + PICKLES.length + ' 오피스 연결') : '🔒 구글 로그인 후 현황 확인';
+  var head = '<div class="pk-sec-head"><b>🤝 연동 피클</b><span>' + note + '</span></div>';
   return '<div class="pk-sec">' + (withHead ? head : '') +
     '<ul class="pk-list">' + PICKLES.map(pkCardHTML).join('') + '</ul></div>';
 }
 function pkDetailHTML(pk) {
-  var st = pk.st || pk.fallback;
+  var st = pk.st || pkLockedState();
+  if (pk.liveKind !== 'live' && pk.liveKind !== 'stale') {
+    return '<div class="pk-detail">' +
+        '<div class="pk-detail-head">' +
+          '<img class="pk-big" src="' + pk.img + '" alt="" decoding="async">' +
+          '<div><b>' + esc(pk.name) + '</b><span>' + esc(pk.room) + ' · ' + esc(pk.office) + '</span></div>' +
+        '</div>' +
+        '<div class="pk-now"><i>지금 하는 일</i><b>' + PICKLE_LOCKED_LABEL + '</b>' +
+          '<p>' + esc(pk.name) + '의 현황은 본인 구글 계정으로 로그인해야 보여요. 오른쪽 ☁️ 동기화에서 로그인해 주세요.</p></div>' +
+        '<p class="pk-foot">' + pkLiveNote(pk) + '</p>' +
+      '</div>';
+  }
   var stats = (st.stats || []).slice(0, 3).map(function (s) {
     return '<div class="zp-stat"><b>' + esc(s.v) + '</b><span>' + esc(s.l) + '</span></div>';
   }).join('');
@@ -5375,7 +5372,7 @@ var STRUCTURE_SUMMARY = [
   '  직접 호출이 막히면(네트워크·CORS·404) Vercel 의 /api/nvidia 프록시로 한 번 더 시도합니다.',
   '',
   '4-2) 🤝 연동 피클 (호야 · 호야1 · 호야2)',
-  '- hoya-office/ · hoya1-office/ · hoya2-office/ 의 data.json 을 60초마다 ?t= 로 새로 읽어,',
+  '- 본인 구글 로그인 시 Firestore users/{uid}/offices/{hoya|hoya1|hoya2} 를 60초마다 읽어,',
   '  지금 하는 일을 3D 사무실 이름표·연동 카드·📊 상태창에 보여 줍니다.',
   '- 사람 비서(cfg.agents)와는 분리된 층입니다 — 자리(지휘실 책상 · 회의실 원탁 · 자료 책상), 캐릭터(pickle-*.png), 현황 fetch 만 따로 관리합니다.',
   '- 카드/이름표를 누르면 상세(지금 하는 일 · 수치 3개 · 최근 항목), ↗ 는 해당 오피스로 이동. fetch 가 막히면(file://) 내장 상태로 표시합니다.',
@@ -6303,7 +6300,8 @@ function drawPickleWorld(pk, t) {
 
 /* 캔버스 위 이름표 — 사람 비서 이름표와 같은 줄에서 겹치지 않게 위로 쌓는다 */
 function pkLabelText(pk, narrow) {
-  var st = pk.st || pk.fallback || {};
+  if (pk.liveKind !== 'live' && pk.liveKind !== 'stale') return pk.name + ' · ' + PICKLE_LOCKED_LABEL;
+  var st = pk.st || {};
   var brief = pkClip(st.brief || st.headline || '', narrow ? 9 : 15);
   return brief ? (pk.name + ' · ' + brief) : pk.name;
 }
@@ -7678,6 +7676,11 @@ function publish(payload) {
       },
       listenSettings(cb, onError) {
         return F.onSnapshot(settingsRef(uid()), (s) => cb(s.exists() ? s.data() : null), (e) => onError && onError(e));
+      },
+
+      /* 🏢 연동 피클 오피스 현황 — 본인 계정 전용 Firestore 문서 */
+      getOffice(key) {
+        return F.getDoc(F.doc(db, 'users', uid(), 'offices', String(key || ''))).then((s) => (s.exists() ? s.data() : null));
       },
 
       getKeys() {
